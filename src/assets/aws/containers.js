@@ -11,39 +11,13 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
+import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
-import { server, slab, container } from "./props.js";
+import { server, slab, container, building } from "./props.js";
 
 const group = "containers";
 
 /* ---------- shared pieces ---------- */
-
-/** A small building with windows, a door and a gable roof: on-premises. */
-function building(ctx, { x, y, z, w, d, h, wall = "stone", roof = "red" }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 1, material: wall });
-  // Windows and a door on the front (left) face.
-  let front = "";
-  for (const u of [3, w - 9]) front += `<rect x="${u}" y="5" width="6" height="6" rx="0.8" ${ctx.paint({ fill: "blue-top", stroke: "ink", sw: 0.8 })}/>`;
-  front += `<rect x="${w / 2 - 3.5}" y="${h - 12}" width="7" height="12" rx="1" ${ctx.paint({ fill: "charcoal-left", stroke: "ink", sw: 0.8 })}/>`;
-  out += onFace(ctx, "left", x, y + d, z + h, front);
-  let side = "";
-  for (const u of [4, d - 10]) side += `<rect x="${u}" y="5" width="6" height="6" rx="0.8" ${ctx.paint({ fill: "blue-right", stroke: "ink", sw: 0.8 })}/>`;
-  out += onFace(ctx, "right", x + w, y + d, z + h, side);
-  // Gable roof, ridge along x.
-  const x0 = x - 1.5, x1 = x + w + 1.5, y0 = y - 2, y1 = y + d + 2, Z = z + h, R = Z + d * 0.45, ym = y + d / 2;
-  out += polyhedron(ctx, {
-    material: roof,
-    faces: [
-      { pts: [[x0, y0, Z], [x1, y0, Z], [x1, ym, R], [x0, ym, R]] },
-      { pts: [[x0, y1, Z], [x1, y1, Z], [x1, ym, R], [x0, ym, R]] },
-      { pts: [[x0, y0, Z], [x0, y1, Z], [x0, ym, R]] },
-      { pts: [[x1, y0, Z], [x1, y1, Z], [x1, ym, R]] },
-      { pts: [[x0, y0, Z], [x1, y0, Z], [x1, y1, Z], [x0, y1, Z]] },
-    ],
-  });
-  return out;
-}
 
 /** Spokes and hub of a ship's wheel, in local face coordinates around (0, 0). */
 function wheelMarks(ctx, r, spokes = 7, rot = -Math.PI / 2) {

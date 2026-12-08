@@ -32,8 +32,17 @@ const CONTAINERS = [
   ["AWS App2Container", "⚪"],
 ];
 
+// The Storage list from the catalog (COMP-910), in order.
+const STORAGE = [
+  ["Amazon S3"], ["Amazon S3 Glacier", "⚪"], ["Amazon S3 Express One Zone", "⚪"], ["Amazon S3 Tables", "⚪"],
+  ["Amazon S3 Vectors", "⚪"], ["Amazon EBS"], ["Amazon EFS"], ["Amazon FSx for Windows File Server"],
+  ["Amazon FSx for Lustre"], ["Amazon FSx for NetApp ONTAP"], ["Amazon FSx for OpenZFS"], ["Amazon File Cache"],
+  ["AWS Storage Gateway"], ["AWS Backup"], ["Amazon Data Lifecycle Manager"], ["Amazon EBS Recycle Bin"],
+  ["AWS Snowball Edge", "🟡"], ["AWS Data Transfer Terminal"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -69,9 +78,11 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("the Containers group draws every item itself: none was drawn in Compute", () => {
-  // Group 2 can only refer to group 1; no Containers item is listed in Compute.
-  for (const make of awsServicesOf("containers")) assert.equal(make.meta.refersTo, null, make.meta.name);
+test("Containers and Storage draw every item themselves: none was drawn in an earlier group", () => {
+  // A group can only refer to a lower-numbered group; no Containers or Storage item is listed there.
+  for (const key of ["containers", "storage"]) {
+    for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
+  }
 });
 
 test("every service has its own drawing, ⚪ items included", () => {
@@ -102,7 +113,7 @@ test("drawings carry no label, badge, status tag or base", () => {
   for (const name of Object.keys(AWS_CATALOG)) {
     const svg = awsAssetSVG(name);
     assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
-    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|EC2|ECS|EKS|ECR|ROSA)/, name);
+    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx)/, name);
     assert.match(svg, new RegExp(`data-aws-group="${AWS_CATALOG[name].meta.group}"`), name);
   }
   // The catalog marks are not part of the data either.
@@ -131,8 +142,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 33);
-  assert.deepEqual(awsServicesOf("storage"), []);
+  assert.equal(AWS_SERVICES.length, 51);
+  assert.deepEqual(awsServicesOf("databases"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {

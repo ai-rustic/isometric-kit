@@ -155,7 +155,9 @@ try {
       return { key: g.key, shown: shown.length, expected: kit.awsServicesOf(g.key).length * 2,
         only: shown.every((c) => c.dataset.group === g.key), pressed: btn.getAttribute("aria-pressed") };
     });
-    const emptyDisabled = document.querySelector('.aws-filter button[data-group="storage"]').disabled === (kit.awsServicesOf("storage").length === 0);
+    // The first group without assets yet must be disabled.
+    const empty = kit.AWS_GROUPS.find((g) => kit.awsServicesOf(g.key).length === 0);
+    const emptyDisabled = !empty || document.querySelector(`.aws-filter button[data-group="${empty.key}"]`).disabled;
     document.querySelector('.aws-filter button[data-group=""]').click();
     return { total, light: per("light"), dark: per("dark"), labels, groups, emptyDisabled, all: visible().length,
       swatches: document.querySelectorAll("#aws-light .swatches > div").length };
