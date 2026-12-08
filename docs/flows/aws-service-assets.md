@@ -22,7 +22,7 @@ flowchart TD
 2. **Vẽ vật riêng** — Mỗi mục có một vật riêng gợi ý chức năng, kể cả mục ⚪. Ví dụ: Spot Instances là chồng xu và thẻ giá, Nitro Enclaves là két sắt. Vật nằm trong ô 56 × 56 trên nền.
 3. **Dịch vụ trùng nhóm** — Dịch vụ đã vẽ ở nhóm số nhỏ hơn thì nhóm sau chỉ tham chiếu. Thông tin đi kèm ghi nhóm gốc.
 4. **Danh sách nhóm** — Nhóm mới được ghi vào danh mục chung. Trang xem thử và lệnh xuất SVG tự đọc danh mục này.
-5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Có bảng 30 màu nhóm và nút lọc theo nhóm.
+5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Vùng hình cao bằng nhau, hình đứng trên cạnh dưới, nên tên dịch vụ ở mọi thẻ thẳng hàng. Có bảng 30 màu nhóm và nút lọc theo nhóm.
 6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mỗi dịch vụ có hình khác nhau, không lỗi console. Với mỗi nhóm đã có asset, bộ lọc chỉ hiện thẻ của nhóm đó trên màn hình. Kiểm tra chụp ảnh sáng và tối riêng cho từng nhóm.
 
 ## Hướng dẫn cho nhóm mới
@@ -40,6 +40,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-909 | Tên dịch vụ ở mọi thẻ thẳng hàng |
 | 08/12 | COMP-909 | Thêm 10 asset Containers. Sửa lỗi bộ lọc nhóm không ẩn thẻ trên màn hình. Kiểm tra bộ lọc và chụp ảnh cho từng nhóm |
 | 08/12 | COMP-908 | Theo quyết định của member: bỏ nhãn tên, đế, huy hiệu ⚪ và thẻ trạng thái. Mỗi mục ⚪ có vật riêng |
 | 08/12 | COMP-908 | Bỏ đế mặc định. Đế thành tùy chọn |

@@ -166,6 +166,16 @@ try {
   for (const g of aws.groups) {
     check(g.only && g.shown === g.expected && g.pressed === "true", `AWS: the ${g.key} filter shows only ${g.key} cards (${g.shown})`);
   }
+  // Card text lines up: every service name starts at the same height in its card, and no drawing overflows its area.
+  const align = await page.evaluate(() => {
+    const cards = [...document.querySelectorAll("#aws .card")].filter((c) => getComputedStyle(c).display !== "none");
+    const offs = new Set(cards.map((c) => Math.round(c.querySelector("b").getBoundingClientRect().top - c.getBoundingClientRect().top)));
+    const overflow = cards.filter((c) => { const a = c.querySelector(".aws-art"), s = a.querySelector("svg");
+      return s.getBoundingClientRect().height > a.getBoundingClientRect().height + 0.5; }).map((c) => c.dataset.asset ?? "?");
+    return { offs: [...offs], overflow };
+  });
+  check(align.offs.length === 1, `AWS: service names start at the same height in every card (${align.offs.join(", ")} px)`);
+  check(align.overflow.length === 0, `AWS: every drawing fits its drawing area${align.overflow.length ? " -> " + align.overflow.join(", ") : ""}`);
   check(aws.emptyDisabled, "AWS: groups without assets cannot be selected");
   check(aws.all === aws.total * 2, "AWS: 'Tất cả' shows every card again");
   for (const theme of ["light", "dark"]) {

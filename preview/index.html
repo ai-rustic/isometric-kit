@@ -27,7 +27,8 @@
   .aws-filter button:disabled { opacity: .45; cursor: default; }
   .aws-filter i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid #1d1b18; display: inline-block; }
   .aws-filter small { font-weight: 400; opacity: .75; }
-  .aws-art { display: flex; justify-content: center; width: 100%; }
+  /* Fixed-height drawing area, drawings standing on its bottom edge: every card name starts at the same height. */
+  .aws-art { display: flex; justify-content: center; align-items: flex-end; width: 100%; height: 150px; flex: none; }
   .aws .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .aws .card svg { max-height: 210px; }
   .aws .card b { font-size: 11px; text-align: center; }
