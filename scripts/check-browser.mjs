@@ -139,71 +139,78 @@ try {
     await page.keyboard.press("ArrowLeft");
     check((await sec.locator(".iso-stage").getAttribute("data-step")) === "1", `${theme}: Left arrow key goes back`);
   }
-  // 6. AWS section: every catalog item has a card per theme, tags fit, the group filter works for every group.
-  const aws = await page.evaluate(async () => {
-    const kit = await import("/src/index.js");
-    const total = Object.keys(kit.AWS_CATALOG).length;
-    const per = (t) => document.querySelectorAll(`#aws-${t} .card`).length;
-    // The drawings carry no text labels: names live on the card.
-    const labels = document.querySelectorAll("#aws .iso-pill, #aws .iso-aws-badge, #aws .iso-aws-status").length;
-    // Measure what is on screen, not the attribute: CSS can override `hidden`.
-    const visible = () => [...document.querySelectorAll("#aws .card")].filter((c) => getComputedStyle(c).display !== "none");
-    const groups = kit.AWS_GROUPS.filter((g) => kit.awsServicesOf(g.key).length).map((g) => {
-      const btn = document.querySelector(`.aws-filter button[data-group="${g.key}"]`);
-      btn.click();
-      const shown = visible();
-      return { key: g.key, shown: shown.length, expected: kit.awsServicesOf(g.key).length * 2,
-        only: shown.every((c) => c.dataset.group === g.key), pressed: btn.getAttribute("aria-pressed") };
-    });
-    // The first group without assets yet must be disabled.
-    const empty = kit.AWS_GROUPS.find((g) => kit.awsServicesOf(g.key).length === 0);
-    const emptyDisabled = !empty || document.querySelector(`.aws-filter button[data-group="${empty.key}"]`).disabled;
-    document.querySelector('.aws-filter button[data-group=""]').click();
-    return { total, light: per("light"), dark: per("dark"), labels, groups, emptyDisabled, all: visible().length,
-      swatches: document.querySelectorAll("#aws-light .swatches > div").length };
-  });
-  check(aws.light === aws.total && aws.dark === aws.total, `AWS: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
-  check(aws.swatches === 30, `AWS: the palette shows 30 group colours (${aws.swatches})`);
-  check(aws.labels === 0, `AWS: no name pill, badge or status tag inside the drawings (${aws.labels})`);
-  for (const g of aws.groups) {
-    check(g.only && g.shown === g.expected && g.pressed === "true", `AWS: the ${g.key} filter shows only ${g.key} cards (${g.shown})`);
-  }
-  // Card text lines up: every service name starts at the same height in its card, and no drawing overflows its area.
-  const align = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll("#aws .card")].filter((c) => getComputedStyle(c).display !== "none");
-    const offs = new Set(cards.map((c) => Math.round(c.querySelector("b").getBoundingClientRect().top - c.getBoundingClientRect().top)));
-    const overflow = cards.filter((c) => { const a = c.querySelector(".aws-art"), s = a.querySelector("svg");
-      return s.getBoundingClientRect().height > a.getBoundingClientRect().height + 0.5; }).map((c) => c.dataset.asset ?? "?");
-    // Every text line of the card (name, function, asset id) is centred, wrapped lines included.
-    const offCentre = [];
-    for (const c of cards) {
-      const box = c.getBoundingClientRect(), mid = box.left + box.width / 2;
-      for (const el of c.querySelectorAll("b, span, code")) {
-        const r = document.createRange();
-        r.selectNodeContents(el);
-        const lines = [...r.getClientRects()].filter((q) => q.width > 0);
-        if (lines.some((q) => Math.abs(q.left + q.width / 2 - mid) > 3)) offCentre.push(`${c.dataset.asset ?? "?"} <${el.tagName.toLowerCase()}>`);
+  // 6. AWS sections ("Dịch vụ AWS" and "AWS theo icon"): every catalog item has a card per theme,
+  //    no labels inside the drawings, the group filter works for every group, card text lines up.
+  async function checkAwsSection({ sec, label, catalog, servicesOf, swatches }) {
+    const aws = await page.evaluate(async ({ sec, catalog, servicesOf }) => {
+      const kit = await import("/src/index.js");
+      const total = Object.keys(kit[catalog]).length;
+      const per = (t) => document.querySelectorAll(`#${sec}-${t} .card`).length;
+      // The drawings carry no text labels: names live on the card.
+      const labels = document.querySelectorAll(`#${sec} .iso-pill, #${sec} .iso-aws-badge, #${sec} .iso-aws-status`).length;
+      const texts = document.querySelectorAll(`#${sec} svg text`).length;
+      // Measure what is on screen, not the attribute: CSS can override `hidden`.
+      const visible = () => [...document.querySelectorAll(`#${sec} .card`)].filter((c) => getComputedStyle(c).display !== "none");
+      const groups = kit.AWS_GROUPS.filter((g) => kit[servicesOf](g.key).length).map((g) => {
+        const btn = document.querySelector(`#${sec} .aws-filter button[data-group="${g.key}"]`);
+        btn.click();
+        const shown = visible();
+        return { key: g.key, shown: shown.length, expected: kit[servicesOf](g.key).length * 2,
+          only: shown.every((c) => c.dataset.group === g.key), pressed: btn.getAttribute("aria-pressed") };
+      });
+      // The first group without assets yet must be disabled.
+      const empty = kit.AWS_GROUPS.find((g) => kit[servicesOf](g.key).length === 0);
+      const emptyDisabled = !empty || document.querySelector(`#${sec} .aws-filter button[data-group="${empty.key}"]`).disabled;
+      document.querySelector(`#${sec} .aws-filter button[data-group=""]`).click();
+      return { total, light: per("light"), dark: per("dark"), labels, texts, groups, emptyDisabled, all: visible().length,
+        swatches: document.querySelectorAll(`#${sec}-light .swatches > div`).length };
+    }, { sec, catalog, servicesOf });
+    check(aws.total > 0 && aws.light === aws.total && aws.dark === aws.total, `${label}: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
+    if (swatches) check(aws.swatches === 30, `${label}: the palette shows 30 group colours (${aws.swatches})`);
+    check(aws.labels === 0, `${label}: no name pill, badge or status tag inside the drawings (${aws.labels})`);
+    if (!swatches) check(aws.texts === 0, `${label}: no text inside the drawings (${aws.texts})`);
+    for (const g of aws.groups) {
+      check(g.only && g.shown === g.expected && g.pressed === "true", `${label}: the ${g.key} filter shows only ${g.key} cards (${g.shown})`);
+    }
+    // Card text lines up: every service name starts at the same height in its card, and no drawing overflows its area.
+    const align = await page.evaluate((sec) => {
+      const cards = [...document.querySelectorAll(`#${sec} .card`)].filter((c) => getComputedStyle(c).display !== "none");
+      const offs = new Set(cards.map((c) => Math.round(c.querySelector("b").getBoundingClientRect().top - c.getBoundingClientRect().top)));
+      const overflow = cards.filter((c) => { const a = c.querySelector(".aws-art"), s = a.querySelector("svg");
+        return s.getBoundingClientRect().height > a.getBoundingClientRect().height + 0.5; }).map((c) => c.dataset.asset ?? "?");
+      // Every text line of the card (name, function, asset id) is centred, wrapped lines included.
+      const offCentre = [];
+      for (const c of cards) {
+        const box = c.getBoundingClientRect(), mid = box.left + box.width / 2;
+        for (const el of c.querySelectorAll("b, span, code")) {
+          const r = document.createRange();
+          r.selectNodeContents(el);
+          const lines = [...r.getClientRects()].filter((q) => q.width > 0);
+          if (lines.some((q) => Math.abs(q.left + q.width / 2 - mid) > 3)) offCentre.push(`${c.dataset.asset ?? "?"} <${el.tagName.toLowerCase()}>`);
+        }
+      }
+      return { offs: [...offs], overflow, offCentre };
+    }, sec);
+    check(align.offs.length === 1, `${label}: service names start at the same height in every card (${align.offs.join(", ")} px)`);
+    check(align.offCentre.length === 0, `${label}: every text line in a card is centred${align.offCentre.length ? " -> " + align.offCentre.slice(0, 6).join(", ") + (align.offCentre.length > 6 ? ` (+${align.offCentre.length - 6})` : "") : ""}`);
+    check(align.overflow.length === 0, `${label}: every drawing fits its drawing area${align.overflow.length ? " -> " + align.overflow.join(", ") : ""}`);
+    check(aws.emptyDisabled, `${label}: groups without assets cannot be selected`);
+    check(aws.all === aws.total * 2, `${label}: 'Tất cả' shows every card again`);
+    for (const theme of ["light", "dark"]) {
+      await page.locator(`#${sec}-${theme}`).screenshot({ path: `${OUT}/${sec}-${theme}.png` });
+    }
+    await page.locator(`#${sec} .aws-filter`).screenshot({ path: `${OUT}/${sec}-filter.png` });
+    // One screenshot per group and theme, filter applied.
+    for (const g of aws.groups) {
+      await page.locator(`#${sec} .aws-filter button[data-group="${g.key}"]`).click();
+      for (const theme of ["light", "dark"]) {
+        await page.locator(`#${sec}-${theme}`).screenshot({ path: `${OUT}/${sec}-${g.key}-${theme}.png` });
       }
     }
-    return { offs: [...offs], overflow, offCentre };
-  });
-  check(align.offs.length === 1, `AWS: service names start at the same height in every card (${align.offs.join(", ")} px)`);
-  check(align.offCentre.length === 0, `AWS: every text line in a card is centred${align.offCentre.length ? " -> " + align.offCentre.slice(0, 6).join(", ") + (align.offCentre.length > 6 ? ` (+${align.offCentre.length - 6})` : "") : ""}`);
-  check(align.overflow.length === 0, `AWS: every drawing fits its drawing area${align.overflow.length ? " -> " + align.overflow.join(", ") : ""}`);
-  check(aws.emptyDisabled, "AWS: groups without assets cannot be selected");
-  check(aws.all === aws.total * 2, "AWS: 'Tất cả' shows every card again");
-  for (const theme of ["light", "dark"]) {
-    await page.locator(`#aws-${theme}`).screenshot({ path: `${OUT}/aws-${theme}.png` });
+    await page.locator(`#${sec} .aws-filter button[data-group=""]`).click();
   }
-  await page.locator(".aws-filter").screenshot({ path: `${OUT}/aws-filter.png` });
-  // One screenshot per group and theme, filter applied.
-  for (const g of aws.groups) {
-    await page.locator(`.aws-filter button[data-group="${g.key}"]`).click();
-    for (const theme of ["light", "dark"]) {
-      await page.locator(`#aws-${theme}`).screenshot({ path: `${OUT}/aws-${g.key}-${theme}.png` });
-    }
-  }
-  await page.locator('.aws-filter button[data-group=""]').click();
+  await checkAwsSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", servicesOf: "awsServicesOf", swatches: true });
+  await checkAwsSection({ sec: "aws-icons", label: "AWS theo icon", catalog: "AWS_ICON_CATALOG", servicesOf: "awsIconServicesOf", swatches: false });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
 
