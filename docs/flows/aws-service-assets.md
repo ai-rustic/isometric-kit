@@ -41,6 +41,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-917 | Theo góp ý của member: IAM, Cognito, Verified Permissions bỏ hình người. Vẽ lại IAM Roles Anywhere và Firewall Manager |
 | 08/12 | COMP-917 | Thêm 29 asset Bảo mật và danh tính |
 | 08/12 | COMP-916 | Thêm 13 asset Tích hợp ứng dụng |
 | 08/12 | COMP-915 | Thêm 26 asset Phân tích dữ liệu lớn |

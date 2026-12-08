@@ -114,12 +114,6 @@ function idCard(ctx, { x, y, z, w = 28, h = 20, stripe = `${SEC}-top`, shirt = "
 /** Height of an ID card of height h on its foot. */
 const cardH = (h = 20) => h + 3;
 
-/** A person: a body and a head, 22·s tall. */
-function person(ctx, { cx, cy, z, s = 1, shirt = "purple" }) {
-  return cylinder(ctx, { cx, cy, z, r: 5 * s, h: 13 * s, material: shirt }) +
-    sphere(ctx, { cx, cy, cz: z + 13 * s + 4.5 * s, r: 4.5 * s, fill: "skin-top" });
-}
-
 /** Outline of a shield, 18·s wide and 22·s tall, (ox, oz) its bottom tip. */
 const shieldPts = (ox, oz, s) =>
   [[0, 0], [9, 7], [9, 15], [6, 19], [0, 22], [-6, 19], [-9, 15], [-9, 7]].map(([u, v]) => [ox + u * s, oz + v * s]);
@@ -168,11 +162,11 @@ function bricks(ctx, w, h, rowH = 4, brickW = 8) {
   return f;
 }
 
-/** A brick wall running along x: d deep, h tall. */
+/** A brick wall: w along x, d along y, h tall. */
 function brickWall(ctx, { x, y, z, w, d = 5, h, material = "red" }) {
   let out = roundedBox(ctx, { x, y, z, w, d, h, r: 0.8, material });
-  out += onFace(ctx, "left", x, y + d, z + h, bricks(ctx, w, h));
-  out += onFace(ctx, "right", x + w, y + d, z + h, bricks(ctx, d, h, 4, 5));
+  out += onFace(ctx, "left", x, y + d, z + h, bricks(ctx, w, h, 4, w > 8 ? 8 : 5));
+  out += onFace(ctx, "right", x + w, y + d, z + h, bricks(ctx, d, h, 4, d > 8 ? 8 : 5));
   return out;
 }
 
@@ -252,11 +246,8 @@ function appTile(ctx, { x, y, z, material = "blue" }) {
 /* ---------- props ---------- */
 
 function iamProp(ctx, c) {
-  // An ID card with a portrait and a person beside it: who someone is and what they may do.
-  const z = c.z;
-  let out = idCard(ctx, { x: c.x - 24, y: c.y - 8, z, w: 32, h: 22, mark: (W, H) => tick(ctx, W - 5, H - 4, 0.8) });
-  out += person(ctx, { cx: c.x + 20, cy: c.y + 2, z, shirt: SEC });
-  return out;
+  // An ID card with a portrait and a check: who someone is and what they may do.
+  return idCard(ctx, { x: c.x - 18, y: c.y - 4, z: c.z, w: 36, h: 24, mark: (W, H) => tick(ctx, W - 5, H - 4, 0.8) });
 }
 
 function identityCenterProp(ctx, c) {
@@ -278,12 +269,14 @@ function accessAnalyzerProp(ctx, c) {
 }
 
 function rolesAnywhereProp(ctx, c) {
-  // A building outside the cloud gets an ID card that the cloud accepts: identity for outside workloads.
+  // A building outside AWS on the left sends its ID card along an arrow to the cloud on the right:
+  // a workload outside AWS gets an identity the cloud accepts.
   const z = c.z;
-  let out = roundedBox(ctx, { x: c.x + 14, y: c.y - 16, z, w: 4, d: 4, h: 12, r: 1, material: "metal" });
-  out += cloud(ctx, { ox: c.x + 16, y: c.y - 18, oz: z + 12, s: 0.8, material: "blue" });
-  out += link(ctx, [c.x - 18, c.y + 14, z + 22], [c.x + 10, c.y - 14, z + 20]);
-  out += idCard(ctx, { x: c.x - 6, y: c.y - 6, z, w: 18, h: 13, shirt: "orange-left" });
+  let out = roundedBox(ctx, { x: c.x + 16, y: c.y - 22, z, w: 4, d: 4, h: 12, r: 1, material: "metal" });
+  out += cloud(ctx, { ox: c.x + 18, y: c.y - 24, oz: z + 12, s: 0.85, material: "blue" });
+  out += groundLine(ctx, c.x, c.y, z, "M-10 8L16 -14M10.5 -14.5L16 -14L15.5 -8.5", { sw: 3.6 });
+  out += groundLine(ctx, c.x, c.y, z, "M-10 8L16 -14M10.5 -14.5L16 -14L15.5 -8.5", { color: `${SEC}-left`, sw: 2.2 });
+  out += idCard(ctx, { x: c.x - 6, y: c.y - 8, z, w: 18, h: 14, shirt: "orange-left", mark: (W, H) => tick(ctx, W - 3.5, H - 3, 0.5, "green-left", 1.2) });
   out += building(ctx, { x: c.x - 28, y: c.y + 6, z, w: 18, d: 16, h: 14, wall: "stone", roof: "red" });
   return out;
 }
@@ -306,11 +299,11 @@ function stsProp(ctx, c) {
 }
 
 function cognitoProp(ctx, c) {
-  // A phone shows a sign-in with a portrait and a check; its user stands beside it.
+  // A phone shows a sign-in screen with a portrait, two fields and a check: app users signing in.
   const z = c.z;
-  let out = foot(ctx, { x: c.x - 4, y: c.y - 5, w: 22, z });
+  let out = foot(ctx, { x: c.x - 11, y: c.y - 1, w: 22, z });
   out += panel(ctx, {
-    x: c.x - 4, y: c.y - 6, z: z + 3, w: 22, h: 34, t: 3, material: "charcoal",
+    x: c.x - 11, y: c.y - 2, z: z + 3, w: 22, h: 34, t: 3, material: "charcoal",
     draw: (W, H) => {
       let f = `<rect x="2" y="3" width="${W - 4}" height="${H - 7}" rx="1.2" ${ctx.paint({ fill: "blue-top", stroke: "ink", sw: 0.6 })}/>`;
       f += `<circle cx="${W / 2}" cy="${f2(H * 0.3)}" r="5.5" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.6 })}/>`;
@@ -322,7 +315,6 @@ function cognitoProp(ctx, c) {
       return f;
     },
   });
-  out += person(ctx, { cx: c.x - 18, cy: c.y + 14, z, shirt: "orange" });
   return out;
 }
 
@@ -377,11 +369,11 @@ function ramProp(ctx, c) {
 }
 
 function verifiedPermissionsProp(ctx, c) {
-  // A policy checklist, allowed rows ticked and one row crossed, beside the user it decides for.
+  // A policy checklist, allowed rows ticked and one row crossed: who may do what in an app.
   const z = c.z;
-  let out = foot(ctx, { x: c.x - 22, y: c.y - 9, w: 30, z });
+  let out = foot(ctx, { x: c.x - 15, y: c.y - 1, w: 30, z });
   out += panel(ctx, {
-    x: c.x - 24, y: c.y - 10, z: z + 3, w: 34, h: 32, t: 2, material: "paperwhite",
+    x: c.x - 17, y: c.y - 2, z: z + 3, w: 34, h: 32, t: 2, material: "paperwhite",
     draw: (W, H) => {
       let f = `<rect x="0.6" y="0.6" width="${W - 1.2}" height="5" ${ctx.paint({ fill: `${SEC}-top` })}/>`;
       [true, true, false, true].forEach((ok, r) => {
@@ -393,7 +385,6 @@ function verifiedPermissionsProp(ctx, c) {
       return f;
     },
   });
-  out += person(ctx, { cx: c.x + 18, cy: c.y + 14, z, shirt: "teal" });
   return out;
 }
 
@@ -551,18 +542,20 @@ function incidentResponseProp(ctx, c) {
 }
 
 function firewallManagerProp(ctx, c) {
-  // A console sets the rules for three small brick walls at once: firewalls managed in one place.
+  // A console on the left sends the same rules to three brick walls standing in a row on the right:
+  // firewalls managed in one place.
   const z = c.z;
-  let out = foot(ctx, { x: c.x - 26, y: c.y - 17, w: 20, z });
+  let out = foot(ctx, { x: c.x - 27, y: c.y + 9, w: 20, z });
   out += panel(ctx, {
-    x: c.x - 28, y: c.y - 18, z: z + 3, w: 24, h: 18, t: 2, material: "charcoal",
+    x: c.x - 29, y: c.y + 8, z: z + 3, w: 24, h: 20, t: 2, material: "charcoal",
     draw: (W, H) => `<rect x="2" y="2" width="${W - 4}" height="${H - 4}" rx="1" ${ctx.paint({ fill: "teal-top", stroke: "ink", sw: 0.6 })}/>` +
       [0, 1, 2].map((r) => `<rect x="4" y="${4.5 + r * 4}" width="3" height="2.4" ${ctx.paint({ fill: "red-top", stroke: "ink", sw: 0.4 })}/><path d="M9 ${f2(5.7 + r * 4)}h${W - 14}" ${ctx.paint({ stroke: "paperwhite-top", sw: 0.9 })}/>`).join(""),
   });
-  const from = [c.x - 16, c.y - 16, z + 21];
-  const walls = [[c.x + 4, c.y - 22], [c.x + 8, c.y - 2], [c.x - 14, c.y + 16]];
-  for (const [wx, wy] of walls) out += link(ctx, from, [wx + 8, wy + 2, z + 10]);
-  for (const [wx, wy] of walls) out += brickWall(ctx, { x: wx, y: wy, z, w: 18, d: 4, h: 10 });
+  const from = [c.x - 5, c.y + 9, z + 16];
+  const walls = [c.x - 1, c.x + 10, c.x + 21];
+  for (const wx of walls) out += brickWall(ctx, { x: wx, y: c.y - 26, z, w: 4, d: 20, h: 16 });
+  // Each link ends on the near end of its wall.
+  for (const wx of walls) out += link(ctx, from, [wx + 2, c.y - 6, z + 9]);
   return out;
 }
 
@@ -728,7 +721,7 @@ export const awsSecurityHub = svc("security-hub", "AWS Security Hub", "Quản l�
 export const awsSecurityHubCspm = svc("security-hub-cspm", "AWS Security Hub CSPM", "Quản lý tư thế bảo mật cloud", hubCspmProp, 28);
 export const awsSecurityLake = svc("security-lake", "Amazon Security Lake", "Data lake bảo mật", securityLakeProp, 32);
 export const awsSecurityIncidentResponse = svc("security-incident-response", "AWS Security Incident Response", "Ứng phó sự cố bảo mật", incidentResponseProp, 21);
-export const awsFirewallManager = svc("firewall-manager", "AWS Firewall Manager", "Quản trị firewall tập trung", firewallManagerProp, 21);
+export const awsFirewallManager = svc("firewall-manager", "AWS Firewall Manager", "Quản trị firewall tập trung", firewallManagerProp, 23);
 export const awsNetworkFirewall = svc("network-firewall", "AWS Network Firewall", "Firewall mạng", networkFirewallProp, 38);
 export const awsNetworkSecurityManager = svc("network-security-manager", "AWS Network Security Manager", "Quản lý chính sách bảo mật mạng", networkSecurityManagerProp, 33);
 export const awsWaf = svc("waf", "AWS WAF", "Web Application Firewall", wafProp, 33);
