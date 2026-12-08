@@ -6,30 +6,105 @@
  * the ground and keeps inside ±28.
  */
 
-import { roundedBox, onFace, slab, rod, arcPts, arrowPts } from "./parts.js";
+import { arcPts, gearPts, arrowPts } from "./parts.js";
 import { iconService } from "./define.js";
+import { polyPath, openPath } from "../../core/context.js";
+import { shadeFor } from "../../core/shapes.js";
 
 const group = "blockchain";
 const M = "aws-blockchain";
 
+/* ---------- front-facing plane ---------- */
+
+/*
+ * The "front" plane is the vertical plane that faces the viewer: u runs to
+ * the screen right (along x − y), v runs up (z), k comes toward the viewer
+ * (along x + y). u is scaled so one unit of u is as long on screen as one
+ * unit of v: a circle in this plane stays a circle on screen, so round icon
+ * glyphs (rings, gears, bubbles) keep their shape.
+ */
+const S2 = Math.SQRT1_2, Q = Math.sqrt(2 / 3);
+const fw = (cx, cy, u, v, k = 0) => [cx + (u * Q + k) * S2, cy + (k - u * Q) * S2, v];
+/** Screen points of a 2D outline in the front plane at depth k. */
+const fscr = (ctx, cx, cy, pts, k = 0) => pts.map(([u, v]) => ctx.P(...fw(cx, cy, u, v, k)));
+
+/**
+ * A flat shape standing in the front plane, `t` thick, its back face at
+ * depth k. Only the edges that face up show their thickness.
+ */
+function fslab(ctx, { cx, cy, k = 0, t = 4, pts, material = M }) {
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    area += a[0] * b[1] - b[0] * a[1];
+  }
+  const sign = area >= 0 ? 1 : -1;
+  const walls = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length];
+    const du = b[0] - a[0], dv = b[1] - a[1], len = Math.hypot(du, dv) || 1;
+    const nu = (sign * dv) / len, nv = (-sign * du) / len;
+    if (nv <= 1e-6) continue;
+    const quad = [fw(cx, cy, a[0], a[1], k), fw(cx, cy, b[0], b[1], k), fw(cx, cy, b[0], b[1], k + t), fw(cx, cy, a[0], a[1], k + t)];
+    walls.push({ quad, n: [nu * S2, -nu * S2, nv], depth: a[1] + b[1] });
+  }
+  walls.sort((p, q) => p.depth - q.depth);
+  let out = `<path d="${polyPath(fscr(ctx, cx, cy, pts, k))}" ${ctx.paint({ fill: `${material}-right`, stroke: "ink" })}/>`;
+  for (const wl of walls) {
+    const fill = `${material}-${shadeFor(wl.n)}`;
+    out += `<path d="${polyPath(wl.quad.map((p) => ctx.P(...p)))}" ${ctx.paint({ fill, stroke: fill, sw: 0.6 })}/>`;
+  }
+  out += `<path d="${polyPath(fscr(ctx, cx, cy, pts, k + t))}" ${ctx.paint({ fill: `${material}-left`, stroke: "ink" })}/>`;
+  return out;
+}
+
+/** A band of width w along a circle arc in the front plane, with an optional arrow head at a1. */
+function fArcPts(cu, cv, R, a0, a1, { w = 4, head = false, hw = 11, hl = 8, n = 24 } = {}) {
+  const dir = Math.sign(a1 - a0) || 1, rad = (a) => (a * Math.PI) / 180;
+  const at = (r, a) => [cu + r * Math.cos(rad(a)), cv + r * Math.sin(rad(a))];
+  const pts = arcPts(cu, cv, R + w / 2, a0, a1, n);
+  if (head) pts.push(at(R + hw / 2, a1), at(R, a1 + (dir * hl * 180) / (Math.PI * R)), at(R - hw / 2, a1));
+  return pts.concat(arcPts(cu, cv, R - w / 2, a1, a0, n));
+}
+
+/** An open line through 2D points on the front face at depth k, drawn white with an ink edge. */
+function fline(ctx, cx, cy, k, pts, sw = 2.4, color = "paperwhite-top") {
+  const d = openPath(fscr(ctx, cx, cy, pts, k));
+  return `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: sw + 1.6 })}/><path d="${d}" ${ctx.paint({ stroke: color, sw })}/>`;
+}
+
+/** A flat disc in the front plane at depth k (no thickness). */
+const fdisc = (ctx, cx, cy, k, cu, cv, r, fill) =>
+  `<path d="${polyPath(fscr(ctx, cx, cy, arcPts(cu, cv, r, 0, 360, 24), k))}" ${ctx.paint({ fill, stroke: "ink", sw: 1 })}/>`;
+
+/** A gear standing in the front plane with a hub hole. */
+function fgear(ctx, { cx, cy, k = 0, t = 4, cu, cv, r, teeth = 8, material = M, hub = M + "-right" }) {
+  return fslab(ctx, { cx, cy, k, t, material, pts: gearPts(cu, cv, r * 0.76, r, teeth) }) + fdisc(ctx, cx, cy, k + t, cu, cv, r * 0.34, hub);
+}
+
+/** Outline of a rounded square centred on (cu, cv), side s. */
+const rsq = (cu, cv, s, r) => {
+  const h = s / 2 - r;
+  return [...arcPts(cu + h, cv - h, r, -90, 0, 4), ...arcPts(cu + h, cv + h, r, 0, 90, 4), ...arcPts(cu - h, cv + h, r, 90, 180, 4), ...arcPts(cu - h, cv - h, r, 180, 270, 4)];
+};
+
 /* ---------- props ---------- */
 
-/** Managed Blockchain: three linked blocks and an arrow out, inside a broken ring. */
+/** Managed Blockchain: a chain of three blocks and an arrow out, inside a ring broken at both sides. */
 function managedBlockchainProp(ctx, c) {
-  const cz = 23, R = 21, w = 3.5;
-  const band = (a0, a1) => [...arcPts(c.x - 2, cz, R + w / 2, a0, a1, 16), ...arcPts(c.x - 2, cz, R - w / 2, a1, a0, 16)];
-  // The ring: its top half behind the chain, its bottom half in front.
-  let out = slab(ctx, { y: c.y - 10, t: 3, material: M, pts: band(28, 152) });
-  const s = 11, z = cz - s / 2, y = c.y - s / 2;
-  const xs = [c.x - 24, c.x - 9, c.x + 6];
-  for (let k = 0; k < xs.length; k++) {
-    if (k) out += rod(ctx, [xs[k - 1] + s - 1, c.y, cz], [xs[k] + 1, c.y, cz], { material: "paperwhite", w: 3 });
-    out += roundedBox(ctx, { x: xs[k], y, z, w: s, d: s, h: s, r: 1.2, material: M });
-    out += onFace(ctx, "left", xs[k], y + s, z + s, `<rect x="2.8" y="2.8" width="${s - 5.6}" height="${s - 5.6}" rx="0.8" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.9 })}/>`);
+  const cx = c.x, cy = c.y, cz = 28, R = 28;
+  // The ring: an arc over the chain and an arc under it.
+  let out = fslab(ctx, { cx, cy, k: -8, t: 4, pts: fArcPts(-4, cz, R, 38, 142, { w: 5 }) });
+  out += fslab(ctx, { cx, cy, k: -8, t: 4, pts: fArcPts(-4, cz, R, 218, 322, { w: 5 }) });
+  // The chain: short links between three blocks, each block with a square window.
+  const s = 13, us = [-30, -13, 4], k = -1, t = 8;
+  out += fslab(ctx, { cx, cy, k: k + 1, t: 4, pts: [[us[0], cz - 1.8], [us[2], cz - 1.8], [us[2], cz + 1.8], [us[0], cz + 1.8]] });
+  for (const u of us) {
+    out += fslab(ctx, { cx, cy, k, t, pts: rsq(u, cz, s, 2) });
+    out += `<path d="${polyPath(fscr(ctx, cx, cy, rsq(u, cz, s * 0.45, 1), k + t))}" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>`;
   }
-  // The arrow leaving the last block, with two dashes before it.
-  out += slab(ctx, { y: c.y - 1.5, t: 3, material: M, pts: arrowPts([c.x + 19, cz], [c.x + 28, cz], 3.2, 9, 6) });
-  out += slab(ctx, { y: c.y + 4, t: 3, material: M, pts: band(208, 332) });
+  // The arrow leaving the last block.
+  out += fslab(ctx, { cx, cy, k: k + 1, t: 4, pts: arrowPts([10, cz], [31, cz], 4.5, 12, 9) });
   return out;
 }
 
@@ -37,7 +112,7 @@ function managedBlockchainProp(ctx, c) {
 
 const svc = (id, name, desc, icon, prop, propH) => iconService({ id, group, name, desc, icon, prop, propH });
 
-export const awsIconManagedBlockchain = svc("managed-blockchain", "Amazon Managed Blockchain", "Quản lý hạ tầng blockchain", "Amazon-Managed-Blockchain", managedBlockchainProp, 46);
+export const awsIconManagedBlockchain = svc("managed-blockchain", "Amazon Managed Blockchain", "Quản lý hạ tầng blockchain", "Amazon-Managed-Blockchain", managedBlockchainProp, 59);
 
 /** Group 26 in the icon set, catalog order. */
 export const ICON_BLOCKCHAIN_SERVICES = Object.freeze([awsIconManagedBlockchain]);

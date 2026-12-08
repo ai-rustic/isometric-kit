@@ -35,12 +35,14 @@ flowchart TD
 ## Giới hạn
 - Nét mảnh của icon thành tấm dày. Chi tiết rất nhỏ trong icon bị bỏ.
 - Tấm đứng nhìn theo góc 30°, nên hình tròn đứng trông thành hình elip.
+- Hình cao hơn 56 đơn vị được tự thu nhỏ quanh tâm đế. Mọi asset giữ cùng chiều cao khung như bộ cũ.
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
-- Một số hình còn kém rõ ở cỡ nhỏ: IVS, Firehose, Compute Optimizer, Health Dashboard, Trusted Advisor, Device Management.
+- Một số hình còn hơi rối ở cỡ nhỏ: Kinesis Data Streams, Secrets Manager, WAF, Config, Systems Manager, Ground Station.
 - Màu chính theo nhóm của danh mục, không theo màu của icon gốc. Ví dụ: Compute Optimizer có màu nhóm chi phí.
 
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-939 | Rà soát lần 2: so từng hình với icon gốc, vẽ lại hình chưa đạt, thêm giới hạn chiều cao chung |
 | 08/12 | COMP-939 | Thêm 226 asset cho 27 nhóm còn lại, đủ 248 asset |
 | 08/12 | COMP-940 | Tạo luồng: khung chung, 15 asset Compute, 7 asset Containers, mục AWS theo icon trên trang xem thử |

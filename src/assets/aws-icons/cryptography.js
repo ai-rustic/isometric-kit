@@ -37,12 +37,19 @@ function starPts(cu, cv, R, k = 0.45) {
   return pts;
 }
 
-/** Faint text lines on a face, local units. */
+/** A rectangle outline from (u0, v0) to (u1, v1) in a 2D plane. */
+const rect = (u0, v0, u1, v1) => [[u0, v0], [u1, v0], [u1, v1], [u0, v1]];
+
+/** Raised bars (text lines, dashes) on an upright face at y: each item is [u, v, length]. */
+const bars = (ctx, y, list, { hgt = 3.4, t = 1.8, material = "paperwhite" } = {}) =>
+  list.map(([u, v, L]) => slab(ctx, { y, t, material, pts: rect(u, v, u + L, v + hgt) })).join("");
+
+/** Text lines on a face, local units. */
 function textLines(ctx, u, v, w, n, gap = 5) {
   let f = "";
   for (let k = 0; k < n; k++) {
     const len = k % 2 ? w * 0.65 : w;
-    f += `<path d="M${u} ${v + k * gap}h${len.toFixed(1)}" ${ctx.paint({ stroke: "ink", sw: 1.3, opacity: 0.6 })}/>`;
+    f += `<path d="M${u} ${v + k * gap}h${len.toFixed(1)}" ${ctx.paint({ stroke: "ink", sw: 1.7, opacity: 0.85 })}/>`;
   }
   return f;
 }
@@ -68,16 +75,21 @@ function key(ctx, { cu, cv, y, R, L, dir = -90, t = 4, material = M }) {
   return out;
 }
 
+/** Outline of a check mark of half-width s and stroke width w centred on (u, v). */
+function ribbonCheck(u, v, s, w) {
+  const h = w / 2;
+  return [[u - s - h * 0.7, v + h * 0.7], [u - 0.3 * s, v - 0.65 * s + h * 1.4], [u + s - h * 0.7, v + 0.7 * s + h * 0.7], [u + s + h * 0.7, v + 0.7 * s - h * 0.7], [u - 0.3 * s, v - 0.65 * s - h * 1.4], [u - s + h * 0.7, v - h * 0.7]];
+}
+
 /* ---------- props ---------- */
 
-/** KMS: an upright key in front of a card with two round marks and lines. */
+/** KMS: an upright key beside a card with two round marks and a dashed line. */
 function kmsProp(ctx, c) {
-  const x = c.x - 10, z = 6, w = 36, h = 24, y = c.y - 10;
-  let out = slab(ctx, { y, t: 3, material: "paperwhite", pts: roundRectPts(x, z, w, h, 2.5) });
-  out += onFace(ctx, "left", x, y + 3, z + h,
-    [9, 17].map((u) => `<circle cx="${u}" cy="8" r="3" ${ctx.paint({ fill: M + "-left", stroke: "ink", sw: 1.1 })}/>`).join("") +
-    textLines(ctx, 6, 15, w - 12, 2, 4));
-  out += key(ctx, { cu: c.x - 12, cv: 38, y: c.y - 2, R: 9, L: 37, t: 4.5 });
+  const x = c.x - 8, z = 8, w = 36, h = 26, y = c.y - 10, yf = y + 3.5;
+  let out = slab(ctx, { y, t: 3.5, material: "paperwhite", pts: roundRectPts(x, z, w, h, 2.5) });
+  for (const u of [x + 8, x + 17]) out += slab(ctx, { y: yf, t: 1.8, material: M, smooth: true, pts: circlePts(u, z + h - 8, 3.6, 18) });
+  out += bars(ctx, yf, [[x + 4, z + 6, 5], [x + 11, z + 6, 5], [x + 18, z + 6, 5], [x + 25, z + 6, 5]], { material: M });
+  out += key(ctx, { cu: c.x - 15, cv: 37, y: c.y - 2, R: 10, L: 37, t: 5 });
   return out;
 }
 
@@ -95,13 +107,13 @@ function cloudHsmProp(ctx, c) {
   return out;
 }
 
-/** Certificate Manager: a window with a star and text lines below it. */
+/** Certificate Manager: a window with a title bar, a large star and text lines below it. */
 function acmProp(ctx, c) {
-  const x = c.x - 26, z = 4, w = 48, h = 40, y = c.y - 6;
-  let out = slab(ctx, { y, t: 3, material: M, pts: roundRectPts(x, z, w, h, 2) });
-  out += onFace(ctx, "left", x, y + 3, z + h,
-    `<path d="M0 6H${w}" ${ctx.paint({ stroke: "ink", sw: 1.3 })}/>` + textLines(ctx, 9, 30, 20, 2, 4.5));
-  out += slab(ctx, { y: y + 3, t: 2.5, material: "yellow", pts: starPts(x + w / 2 - 2, z + h - 17, 8.5) });
+  const x = c.x - 26, z = 4, w = 48, h = 40, y = c.y - 6, yf = y + 4;
+  let out = slab(ctx, { y, t: 4, material: M, pts: roundRectPts(x, z, w, h, 2) });
+  out += onFace(ctx, "left", x, yf, z + h, `<path d="M0 6.5H${w}" ${ctx.paint({ stroke: "ink", sw: 1.6 })}/>`);
+  out += slab(ctx, { y: yf, t: 2.5, material: "yellow", pts: starPts(x + w / 2, z + 25, 9.5) });
+  out += bars(ctx, yf, [[x + 10, z + 11, 28], [x + 10, z + 5, 18]]);
   return out;
 }
 
@@ -119,42 +131,39 @@ function privateCaProp(ctx, c) {
   return out;
 }
 
-/** Payment Cryptography: a payment card lying flat, a key leaning on it. */
+/** Payment Cryptography: an upright payment card with a chip and a dashed line, a key over its top. */
 function paymentProp(ctx, c) {
-  const x = c.x - 26, y = c.y - 8, w = 42, d = 30;
-  let out = plate(ctx, { z: 0, h: 2.5, material: M, pts: roundRectPts(x, y, w, d, 3) });
-  out += onFace(ctx, "top", x, y, 2.5,
-    `<rect x="5" y="6" width="9" height="6" rx="1" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 1 })}/>` +
-    `<path d="M5 22H${w - 5}" ${ctx.paint({ stroke: "ink", sw: 1.6, dash: "6 3" })}/>`);
-  out += key(ctx, { cu: c.x - 6, cv: 30, y: c.y - 1, R: 8, L: 32, dir: -55, t: 4, material: "paperwhite" });
+  const x = c.x - 26, z = 3, w = 46, h = 30, y = c.y - 8, yf = y + 3.5;
+  let out = slab(ctx, { y, t: 3.5, material: M, pts: roundRectPts(x, z, w, h, 3) });
+  out += slab(ctx, { y: yf, t: 1.8, material: "yellow", pts: rect(x + 5, z + 14, x + 15, z + 21) });
+  out += bars(ctx, yf, [[x + 5, z + 5, 7], [x + 15, z + 5, 7], [x + 25, z + 5, 7], [x + 35, z + 5, 6]]);
+  out += key(ctx, { cu: c.x + 3, cv: 38, y: c.y - 1, R: 9, L: 28, dir: -45, t: 4.5, material: "paperwhite" });
   return out;
 }
 
-/** Artifact: a document inside a broken ring, an arrow pointing down out of it. */
+/** Artifact: a document inside a broken ring, an arrow pointing down out of it through the gap. */
 function artifactProp(ctx, c) {
-  const cv = 24, R = 22, w = 3.6, y = c.y - 6;
-  let out = slab(ctx, { y, t: 3.5, material: M, smooth: true, pts: [...arcPts(c.x, cv, R + w / 2, -62, 242, 28), ...arcPts(c.x, cv, R - w / 2, 242, -62, 28)] });
-  const dx = c.x - 9, dz = 15, dw = 18, dh = 24, f = 6;
-  out += slab(ctx, { y: y + 1, t: 3, material: "paperwhite", pts: [[dx, dz], [dx + dw, dz], [dx + dw, dz + dh - f], [dx + dw - f, dz + dh], [dx, dz + dh]] });
-  out += onFace(ctx, "left", dx, y + 4, dz + dh,
-    `<path d="M${dw - f} 0V${f}H${dw}Z" ${ctx.paint({ fill: "paperwhite-right", stroke: "ink", sw: 0.9 })}/>` + textLines(ctx, 3.5, 9, 10, 3, 4));
-  out += slab(ctx, { y: y + 1, t: 3, material: M, pts: arrowPts([c.x, 13.5], [c.x, 0], 3.5, 10, 6) });
+  const cv = 27, R = 22, w = 5, y = c.y - 6;
+  let out = slab(ctx, { y, t: 4, material: M, smooth: true, pts: [...arcPts(c.x, cv, R + w / 2, -64, 244, 28), ...arcPts(c.x, cv, R - w / 2, 244, -64, 28)] });
+  const dx = c.x - 10, dz = 16, dw = 20, dh = 26, f = 7;
+  out += slab(ctx, { y: y + 1, t: 3.5, material: "paperwhite", pts: [[dx, dz], [dx + dw, dz], [dx + dw, dz + dh - f], [dx + dw - f, dz + dh], [dx, dz + dh]] });
+  out += onFace(ctx, "left", dx, y + 4.5, dz + dh,
+    `<path d="M${dw - f} 0V${f}H${dw}Z" ${ctx.paint({ fill: "paperwhite-right", stroke: "ink", sw: 1 })}/>` + textLines(ctx, 4, 10, 11, 3, 4.5));
+  out += slab(ctx, { y: y + 1, t: 3.5, material: M, pts: arrowPts([c.x, 15], [c.x, 0.5], 4.5, 12, 7) });
   return out;
 }
 
-/** Audit Manager: a checklist document and three arrows on the ground in front. */
+/** Audit Manager: a checklist document with form fields, a row of three arrows along its foot. */
 function auditManagerProp(ctx, c) {
-  const x = c.x - 22, y = c.y - 12, w = 34, h = 44, f = 8;
-  let out = slab(ctx, { y, t: 3, material: M, pts: [[x, 0], [x + w, 0], [x + w, h - f], [x + w - f, h], [x, h]] });
-  out += onFace(ctx, "left", x, y + 3, h,
-    `<path d="M${w - f} 0V${f}H${w}Z" ${ctx.paint({ fill: M + "-right", stroke: "ink", sw: 0.9 })}/>` +
-    `<path d="M5 11L8.5 14.5L15 7" ${ctx.paint({ stroke: "ink", sw: 2 })}/>` +
-    `<rect x="17" y="17" width="9" height="5" rx="1" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>` +
-    `<path d="M5 24H14" ${ctx.paint({ stroke: "ink", sw: 1.6 })}/>` +
-    `<rect x="15" y="27" width="${w - 11}" height="5" rx="1" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>`);
+  const x = c.x - 24, y = c.y - 12, w = 34, z = 12, h = 40, f = 9, yf = y + 3.5;
+  let out = slab(ctx, { y, t: 3.5, material: M, pts: [[x, z], [x + w, z], [x + w, z + h - f], [x + w - f, z + h], [x, z + h]] });
+  out += onFace(ctx, "left", x, yf, z + h, `<path d="M${w - f} 0V${f}H${w}Z" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>`);
+  out += slab(ctx, { y: yf, t: 1.8, material: "paperwhite", pts: ribbonCheck(x + 9, z + h - 11, 4.5, 3) });
+  out += bars(ctx, yf, [[x + 17, z + h - 17, 9], [x + 5, z + 15, 11]], { hgt: 4 });
+  out += bars(ctx, yf + 1.8, [[x + 17, z + 13.5, 25]], { hgt: 5, t: 2 });
   for (let k = 0; k < 3; k++) {
-    const a = [c.x - 26 + k * 18, c.y + 15], b = [c.x - 11 + k * 18, c.y + 15];
-    out += plate(ctx, { z: 0, h: 3, material: "paperwhite", pts: arrowPts(a, b, 4.5, 12, 7) });
+    const a = [c.x - 27 + k * 18, 6.5], b = [c.x - 10 + k * 18, 6.5];
+    out += slab(ctx, { y: c.y - 2, t: 4, material: "paperwhite", pts: arrowPts(a, b, 4.6, 13, 7.5) });
   }
   return out;
 }
@@ -167,9 +176,9 @@ export const awsIconKms = svc("kms", "AWS Key Management Service (KMS)", "Quản
 export const awsIconCloudHsm = svc("cloudhsm", "AWS CloudHSM", "Hardware Security Module", "AWS-CloudHSM", cloudHsmProp, 36);
 export const awsIconCertificateManager = svc("certificate-manager", "AWS Certificate Manager (ACM)", "Quản lý chứng chỉ TLS/SSL", "AWS-Certificate-Manager", acmProp, 44);
 export const awsIconPrivateCertificateAuthority = svc("private-certificate-authority", "AWS Private Certificate Authority", "Cơ quan cấp chứng chỉ riêng", "AWS-Private-Certificate-Authority", privateCaProp, 48);
-export const awsIconPaymentCryptography = svc("payment-cryptography", "AWS Payment Cryptography", "Mã hóa hệ thống thanh toán", "AWS-Payment-Cryptography", paymentProp, 38);
-export const awsIconArtifact = svc("artifact", "AWS Artifact", "Tài liệu kiểm toán và tuân thủ", "AWS-Artifact", artifactProp, 48);
-export const awsIconAuditManager = svc("audit-manager", "AWS Audit Manager", "Tự động hóa kiểm toán", "AWS-Audit-Manager", auditManagerProp, 44);
+export const awsIconPaymentCryptography = svc("payment-cryptography", "AWS Payment Cryptography", "Mã hóa hệ thống thanh toán", "AWS-Payment-Cryptography", paymentProp, 49);
+export const awsIconArtifact = svc("artifact", "AWS Artifact", "Tài liệu kiểm toán và tuân thủ", "AWS-Artifact", artifactProp, 52);
+export const awsIconAuditManager = svc("audit-manager", "AWS Audit Manager", "Tự động hóa kiểm toán", "AWS-Audit-Manager", auditManagerProp, 52);
 
 /** Group 11 in the icon set, catalog order. */
 export const ICON_CRYPTOGRAPHY_SERVICES = Object.freeze([

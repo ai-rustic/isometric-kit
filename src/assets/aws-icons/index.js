@@ -44,7 +44,7 @@ import { ICON_QUANTUM_SERVICES } from "./quantum.js";
 import { ICON_SPACE_SERVICES } from "./space.js";
 import { ICON_CUSTOMER_ENABLEMENT_SERVICES } from "./customer-enablement.js";
 
-export { AWS_ICON_PACKAGE, iconService as awsDefineIconService } from "./define.js";
+export { AWS_ICON_PACKAGE, AWS_ICON_MAX_PROP_H, iconService as awsDefineIconService } from "./define.js";
 export * as awsIconParts from "./parts.js";
 export * from "./compute.js";
 export * from "./containers.js";

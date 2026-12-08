@@ -17,7 +17,7 @@ const M = "aws-containers";
 /* ---------- shared pieces ---------- */
 
 /** The K block of the EKS icons, standing inside a shell. */
-const kBlock = (ctx, cx, cy, z, w, h) => slab(ctx, { y: cy - 3, t: 6, material: "paperwhite", pts: kPts(cx, z, w, h) });
+const kBlock = (ctx, cx, cy, z, w, h) => slab(ctx, { y: cy - 4, t: 8, material: "paperwhite", pts: kPts(cx, z, w, h) });
 
 /** A globe: a ball with meridians and parallels. */
 function globe(ctx, cx, cy, cz, r) {
@@ -52,45 +52,48 @@ function office(ctx, { x, y, w, d, h }) {
 /* ---------- props ---------- */
 
 const ecsProp = (ctx, c) =>
-  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => cube(ctx, { cx, cy, z, s: 20, material: "paperwhite" }) });
+  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => cube(ctx, { cx, cy, z, s: 23, material: "paperwhite" }) });
 
 const ecsAnywhereProp = (ctx, c) =>
-  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => globe(ctx, cx, cy, z + 12, 12) });
+  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => globe(ctx, cx, cy, z + 14, 14) });
 
 const eksProp = (ctx, c) =>
-  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 18, 24) });
+  shell(ctx, { x: c.x - 25, y: c.y - 25, s: 50, h: 32, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 23, 30) });
 
 function eksAnywhereProp(ctx, c) {
-  let out = shell(ctx, { x: c.x - 28, y: c.y - 28, s: 35, h: 24, t: 3, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 13, 17) });
+  let out = shell(ctx, { x: c.x - 28, y: c.y - 28, s: 35, h: 24, t: 3, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 17, 22) });
   out += office(ctx, { x: c.x + 9, y: c.y + 6, w: 19, d: 20, h: 26 });
   return out;
 }
 
 function eksDistroProp(ctx, c) {
-  let out = shell(ctx, { x: c.x - 28, y: c.y - 28, s: 35, h: 24, t: 3, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 13, 17) });
+  let out = shell(ctx, { x: c.x - 28, y: c.y - 28, s: 35, h: 24, t: 3, material: M, inner: (cx, cy, z) => kBlock(ctx, cx, cy, z, 17, 22) });
   out += gear(ctx, { cx: c.x + 15, y: c.y + 10, cz: 13, r: 13, t: 4.5, teeth: 8, material: "paperwhite" });
   return out;
 }
 
-/** ECR: a block split along a stepped seam into three pieces. */
+/** ECR: one cube split along a stepped seam into three pieces (left half, lower right, upper right). */
 function ecrProp(ctx, c) {
-  const x = c.x - 18, y = c.y - 18, s = 36, h = 34, g = 1.5;
+  const s = 40, x = c.x - s / 2, y = c.y - s / 2, h = 40, g = 1.8, m = 18;
   let out = roundedBox(ctx, { x, y, z: 0, w: s / 2 - g, d: s, h, r: 2, material: M });
-  out += roundedBox(ctx, { x: c.x + g, y, z: 0, w: s / 2 - g, d: s, h: 19, r: 2, material: M });
-  out += roundedBox(ctx, { x: c.x + g, y, z: 19 + 2 * g, w: s / 2 - g, d: s - 9, h: h - 19 - 2 * g, r: 2, material: M });
-  // The step left open in front of the top piece.
-  out += onFace(ctx, "top", c.x + g, y + s - 9, 19, `<rect width="${s / 2 - g}" height="9" rx="1.5" ${ctx.paint({ fill: M + "-right", opacity: 0.5 })}/>`);
+  out += roundedBox(ctx, { x: c.x + g, y, z: 0, w: s / 2 - g, d: s, h: m, r: 2, material: M });
+  out += roundedBox(ctx, { x: c.x + g, y, z: m + 2 * g, w: s / 2 - g, d: s, h: h - m - 2 * g, r: 2, material: M });
   return out;
 }
 
-/** ROSA: a ring broken in two, a clip over each break. */
+/** ROSA: a thick ring broken in two, a paperwhite clip bridging each break. */
 function rosaProp(ctx, c) {
-  const cz = 24, Ro = 21, Ri = 14.5, y = c.y - 3, t = 6;
-  const arc = (a0, a1) => slab(ctx, { y, t, material: M, smooth: true, pts: [...arcPts(c.x, cz, Ro, a0, a1, 20), ...arcPts(c.x, cz, Ri, a1, a0, 20)] });
-  let out = arc(58, 212) + arc(238, 392);
+  const cz = 26, Ro = 25, Ri = 16.5, y = c.y - 3, t = 7;
+  const arc = (a0, a1) => slab(ctx, { y, t, material: M, smooth: true, pts: [...arcPts(c.x, cz, Ro, a0, a1, 24), ...arcPts(c.x, cz, Ri, a1, a0, 24)] });
+  let out = arc(57, 213) + arc(237, 393);
+  // Each clip is a short bar across the ring, tilted along the break.
   for (const a of [45, 225]) {
-    const r = (Ro + Ri) / 2, u = c.x + r * Math.cos((a * Math.PI) / 180), v = cz + r * Math.sin((a * Math.PI) / 180);
-    out += roundedBox(ctx, { x: u - 5.5, y: y - 2, z: v - 5.5, w: 11, d: t + 4, h: 11, r: 1.5, material: "red" });
+    const r = (Ro + Ri) / 2, k = (a * Math.PI) / 180, ux = Math.cos(k), uz = Math.sin(k);
+    const pu = c.x + r * ux, pz = cz + r * uz, L = 8, W = 3.4;
+    const tu = -uz, tz = ux; // tangent direction
+    const pts = [[pu - ux * L - tu * W, pz - uz * L - tz * W], [pu + ux * L - tu * W, pz + uz * L - tz * W],
+      [pu + ux * L + tu * W, pz + uz * L + tz * W], [pu - ux * L + tu * W, pz - uz * L + tz * W]];
+    out += slab(ctx, { y: y - 1.5, t: t + 3, material: "paperwhite", pts });
   }
   return out;
 }
@@ -104,8 +107,8 @@ export const awsIconEcsAnywhere = svc("ecs-anywhere", "Amazon ECS Anywhere", "EC
 export const awsIconEks = svc("eks", "Amazon EKS", "Kubernetes được quản lý", "Amazon-Elastic-Kubernetes-Service", eksProp, 35);
 export const awsIconEksAnywhere = svc("eks-anywhere", "Amazon EKS Anywhere", "Kubernetes trên hạ tầng riêng", "Amazon-EKS-Anywhere", eksAnywhereProp, 27);
 export const awsIconEksDistro = svc("eks-distro", "Amazon EKS Distro", "Bản phân phối Kubernetes", "Amazon-EKS-Distro", eksDistroProp, 27);
-export const awsIconEcr = svc("ecr", "Amazon ECR", "Kho container image", "Amazon-Elastic-Container-Registry", ecrProp, 34);
-export const awsIconRosa = svc("rosa", "Red Hat OpenShift Service on AWS (ROSA)", "OpenShift được quản lý", "Red-Hat-OpenShift-Service-on-AWS", rosaProp, 45);
+export const awsIconEcr = svc("ecr", "Amazon ECR", "Kho container image", "Amazon-Elastic-Container-Registry", ecrProp, 40);
+export const awsIconRosa = svc("rosa", "Red Hat OpenShift Service on AWS (ROSA)", "OpenShift được quản lý", "Red-Hat-OpenShift-Service-on-AWS", rosaProp, 51);
 
 /** Group 2 in the icon set, catalog order. */
 export const ICON_CONTAINERS_SERVICES = Object.freeze([

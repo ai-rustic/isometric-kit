@@ -80,36 +80,52 @@ function armsPts(cu, cv, R, w, n = 6, rot = 90) {
   return pts;
 }
 
-/** The letters F, S and x as three standing blocks, 18 high, starting at u0. */
-function fsxLetters(ctx, { u0, y, t = 3.5, material = M }) {
-  const F = [[0, 0], [3.6, 0], [3.6, 7.4], [9, 7.4], [9, 10.6], [3.6, 10.6], [3.6, 14.6], [10, 14.6], [10, 18], [0, 18]];
-  // S: a centre line round two bowls, stacked.
-  const w = 3.4, R = 3.65, top = [5.5, 18 - w / 2 - R], bot = [5.5, w / 2 + R], line = [];
-  for (let k = 0; k <= 14; k++) { const a = ((25 + (245 * k) / 14) * Math.PI) / 180; line.push([top[0] + R * Math.cos(a), top[1] + R * Math.sin(a)]); }
-  for (let k = 1; k <= 14; k++) { const a = ((90 - (245 * k) / 14) * Math.PI) / 180; line.push([bot[0] + R * Math.cos(a), bot[1] + R * Math.sin(a)]); }
-  const S = strokePts(line, w).map(([u, v]) => [u + 13.5, v]);
-  const X = [[0, 0], [3.6, 0], [5, 3.3], [6.4, 0], [10, 0], [6.9, 5.5], [10, 11], [6.4, 11], [5, 7.7], [3.6, 11], [0, 11], [3.1, 5.5]].map(([u, v]) => [u + 28, v]);
-  return [F, S, X].map((p) => slab(ctx, { y, t, material, pts: p.map(([u, v]) => [u0 + u, v]) })).join("");
+/**
+ * The F, S and x letter outlines in a u–v plane (v up), 18 high, starting at
+ * u = 0: F 9 wide, S 10 wide, a lower-case x 9 wide and 12 high.
+ */
+function fsxLetterPts() {
+  const w = 3.2;
+  const F = [[0, 0], [w, 0], [w, 7.6], [7.6, 7.6], [7.6, 10.6], [w, 10.6], [w, 14.8], [9, 14.8], [9, 18], [0, 18]];
+  // S: a centre line round two bowls, stacked, turned into a stroke.
+  const R = 3.4, top = [5, 18 - w / 2 - R], bot = [5, w / 2 + R], line = [];
+  for (let k = 0; k <= 14; k++) { const a = ((20 + (250 * k) / 14) * Math.PI) / 180; line.push([top[0] + R * Math.cos(a), top[1] + R * Math.sin(a)]); }
+  for (let k = 1; k <= 14; k++) { const a = ((90 - (250 * k) / 14) * Math.PI) / 180; line.push([bot[0] + R * Math.cos(a), bot[1] + R * Math.sin(a)]); }
+  const S = strokePts(line, w).map(([u, v]) => [u + 11.5, v]);
+  const X = [[0, 0], [3.4, 0], [4.5, 3.6], [5.6, 0], [9, 0], [6.3, 6], [9, 12], [5.6, 12], [4.5, 8.4], [3.4, 12], [0, 12], [2.7, 6]].map(([u, v]) => [u + 24.5, v]);
+  return [F, S, X];
 }
 
-/** The FSx block row used by the four FSx icons: letters at the back left. */
-const fsxBase = (ctx, c) => fsxLetters(ctx, { u0: c.x - 28, y: c.y - 10 });
+/**
+ * The shared FSx sign: a standing board in the group colour with raised
+ * paperwhite F, S and x on its front, and free space at the lower right for
+ * the service's own symbol. `glyph(u, y, v)` draws that symbol on the front
+ * face: u = left edge of the free space, y = front face, v = bottom.
+ */
+function fsxSign(ctx, c, glyph) {
+  const x = c.x - 27, y = c.y - 5, w = 54, d = 6, h = 30;
+  let out = roundedBox(ctx, { x, y, z: 0, w, d, h, r: 2, material: M });
+  const u0 = x + 3.5, v0 = 7;
+  for (const pts of fsxLetterPts()) out += slab(ctx, { y: y + d, t: 2, material: "paperwhite", smooth: pts.length > 20, pts: pts.map(([u, v]) => [u0 + u, v0 + v]) });
+  out += glyph(u0 + 36, y + d, 4);
+  return out;
+}
 
 /* ---------- props ---------- */
 
 /** S3: a bucket with its bail and rivet. */
 const s3Prop = (ctx, c) => bucket(ctx, { cx: c.x, cy: c.y, r0: 15, r1: 21, h: 32 });
 
-/** S3 Glacier: the bucket with a snowflake standing at its front right. */
+/** S3 Glacier: the bucket set back, a big snowflake standing at its front right. */
 function glacierProp(ctx, c) {
-  let out = bucket(ctx, { cx: c.x - 5, cy: c.y - 5, r0: 14, r1: 19.5, h: 30 });
-  out += slab(ctx, { y: c.y + 14, t: 3, material: "blue", pts: armsPts(c.x + 14, 13, 13, 3.6) });
+  let out = bucket(ctx, { cx: c.x - 9, cy: c.y - 9, r0: 13, r1: 18.5, h: 30 });
+  out += slab(ctx, { y: c.y + 12, t: 3.5, material: "paperwhite", pts: armsPts(c.x + 14, 12, 12, 4.4) });
   return out;
 }
 
 /** Outward arrows lying on the ground along the four axes; returns [back, front]. */
 function outArrows(ctx, { cx, cy, near, far, material = M }) {
-  const A = (a, b) => plate(ctx, { z: 0, h: 2.5, material, pts: arrowPts(a, b, 4.5, 11, 7) });
+  const A = (a, b) => plate(ctx, { z: 0, h: 3, material, pts: arrowPts(a, b, 6, 15, 9) });
   return [
     A([cx - near, cy], [cx - far, cy]) + A([cx, cy - near], [cx, cy - far]),
     A([cx + near, cy], [cx + far, cy]) + A([cx, cy + near], [cx, cy + far]),
@@ -118,111 +134,108 @@ function outArrows(ctx, { cx, cy, near, far, material = M }) {
 
 /** EBS: a single volume (cylinder) with four arrows pointing out to the corners. */
 function ebsProp(ctx, c) {
-  const [back, front] = outArrows(ctx, { cx: c.x, cy: c.y, near: 15, far: 28 });
-  return back + cylinder(ctx, { cx: c.x, cy: c.y, z: 0, r: 10, h: 26, material: M }) + front;
+  const [back, front] = outArrows(ctx, { cx: c.x, cy: c.y, near: 14, far: 28 });
+  return back + cylinder(ctx, { cx: c.x, cy: c.y, z: 0, r: 11, h: 30, material: M }) + front;
 }
 
 /** EFS: a cloud holding a folder, four arrows pointing out to its corners. */
 function efsProp(ctx, c) {
-  const y = c.y - 3, cz = 22;
-  let out = slab(ctx, { y, t: 6, material: M, smooth: true, pts: cloudPts(c.x, 9, 0.8) });
-  for (const [du, dv] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) {
-    const a = [c.x + du * 13, cz + dv * 13], b = [c.x + du * 24, cz + dv * 24];
-    out += slab(ctx, { y: y + 1.5, t: 3, material: M, pts: arrowPts(a, b, 4.2, 11, 7.5) });
-  }
-  const folder = [[-9, 13], [9, 13], [9, 24], [0, 24], [-2, 26.5], [-9, 26.5]];
-  out += slab(ctx, { y: y + 6, t: 2.5, material: "paperwhite", pts: folder.map(([u, v]) => [c.x + u, v]) });
+  const y = c.y - 3, cz = 25;
+  const arrow = (du, dv) => slab(ctx, { y: y + 1, t: 4.5, material: M, pts: arrowPts([c.x + du * 15, cz + dv * 13], [c.x + du * 27, cz + dv * 24], 5.5, 13.5, 8.5) });
+  // Back arrows (upper ones) first, the cloud, then the lower ones.
+  let out = arrow(-1, 1) + arrow(1, 1);
+  out += slab(ctx, { y, t: 7, material: M, smooth: true, pts: cloudPts(c.x - 2, 10, 0.88) });
+  const folder = [[-10.5, 15], [10.5, 15], [10.5, 29], [0.5, 29], [-1.5, 32], [-10.5, 32]];
+  out += slab(ctx, { y: y + 7, t: 2.5, material: "paperwhite", pts: folder.map(([u, v]) => [c.x - 1 + u, v]) });
+  out += arrow(-1, -1) + arrow(1, -1);
   return out;
 }
 
-/** FSx for Windows File Server: the FSx letters and a laptop. */
-function fsxWindowsProp(ctx, c) {
-  let out = fsxBase(ctx, c);
-  const x = c.x + 11, y = c.y - 2;
-  out += roundedBox(ctx, { x, y, z: 0, w: 16, d: 2.5, h: 12, r: 0.8, material: "paperwhite" });
-  out += onFace(ctx, "left", x, y + 2.5, 12, `<rect x="2" y="2" width="12" height="8" rx="0.8" ${ctx.paint({ fill: M + "-right", stroke: "ink", sw: 0.8 })}/>`);
-  out += roundedBox(ctx, { x: x - 1, y: y + 3, z: 0, w: 18, d: 10, h: 2, r: 1, material: "paperwhite" });
+/** FSx for Windows File Server: the FSx sign with a laptop at the lower right. */
+const fsxWindowsProp = (ctx, c) => fsxSign(ctx, c, (u, y, v) => {
+  let out = slab(ctx, { y, t: 2.5, material: "paperwhite", pts: [[u + 1, v + 4], [u + 14, v + 4], [u + 14, v + 14], [u + 1, v + 14]] });
+  out += onFace(ctx, "left", u + 3, y + 2.5, v + 12, `<rect width="9" height="6" rx="0.6" ${ctx.paint({ fill: M + "-right", stroke: "ink", sw: 0.8 })}/>`);
+  out += slab(ctx, { y, t: 3.5, material: "paperwhite", pts: [[u - 1, v], [u + 16, v], [u + 16, v + 2.6], [u - 1, v + 2.6]] });
   return out;
-}
+});
 
-/** FSx for Lustre: the FSx letters and a dashed gauge dial with its needle. */
-function fsxLustreProp(ctx, c) {
-  let out = fsxBase(ctx, c);
-  const u = c.x + 19, y = c.y - 2, t = 3, R = 9.5;
-  // A half-round dial standing on its flat edge.
-  out += slab(ctx, { y, t, material: "paperwhite", smooth: true, pts: arcPts(u, 0, R, 0, 180, 20) });
-  const seg = (a0, a1, r) => {
-    const p = (a) => [r * Math.cos((a * Math.PI) / 180), -r * Math.sin((a * Math.PI) / 180)].map(f2).join(" ");
-    return `M${p(a0)}A${r} ${r} 0 0 0 ${p(a1)}`;
-  };
-  const dial = [[8, 52], [64, 116], [128, 172]].map(([a0, a1]) => seg(a0, a1, R - 2.6)).join("");
-  out += onFace(ctx, "left", u, y + t, 0,
-    `<path d="${dial}" ${ctx.paint({ stroke: M + "-right", sw: 2.6, cap: "butt" })}/>` +
-    `<path d="M0 0L5 -5.5" ${ctx.paint({ stroke: "ink", sw: 1.8 })}/>` +
-    `<circle r="1.6" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.8 })}/>`);
+/** FSx for Lustre: the FSx sign with a half-round gauge and needle. */
+const fsxLustreProp = (ctx, c) => fsxSign(ctx, c, (u, y, v) => {
+  const cu = u + 8, R = 9.5, r = 6;
+  let out = slab(ctx, { y, t: 2.5, material: "paperwhite", smooth: true, pts: [...arcPts(cu, v, R, 180, 0, 18), ...arcPts(cu, v, r, 0, 180, 14)] });
+  // The needle from the hub up to the right, and the hub.
+  const a = (48 * Math.PI) / 180, nu = Math.sin(a) * 1.5, nv = -Math.cos(a) * 1.5;
+  out += slab(ctx, { y: y + 1.5, t: 2, material: "yellow", pts: [[cu + nu, v + 1.5 + nv], [cu + 9 * Math.cos(a), v + 1.5 + 9 * Math.sin(a)], [cu - nu, v + 1.5 - nv]] });
+  out += slab(ctx, { y: y + 1.5, t: 2, material: "yellow", smooth: true, pts: arcPts(cu, v + 1.5, 2.4, 0, 360, 12).slice(0, -1) });
   return out;
-}
+});
 
-/** FSx for NetApp ONTAP: the FSx letters and a small cloud with an N. */
-function fsxOntapProp(ctx, c) {
-  let out = fsxBase(ctx, c);
-  const u = c.x + 19, y = c.y - 2;
-  out += slab(ctx, { y, t: 4, material: M, smooth: true, pts: cloudPts(u, 0, 0.42) });
-  const N = [[0, 0], [2.6, 0], [2.6, 6], [6.4, 0], [9, 0], [9, 10], [6.4, 10], [6.4, 4], [2.6, 10], [0, 10]];
-  out += slab(ctx, { y: y + 4, t: 1.8, material: "paperwhite", pts: N.map(([a, b]) => [u - 4.5 + a * 0.9, 1.5 + b * 0.9]) });
+/** FSx for NetApp ONTAP: the FSx sign with a cloud carrying an N. */
+const fsxOntapProp = (ctx, c) => fsxSign(ctx, c, (u, y, v) => {
+  let out = slab(ctx, { y, t: 2.5, material: "paperwhite", smooth: true, pts: cloudPts(u + 7.5, v, 0.36) });
+  const N = [[0, 0], [2.2, 0], [2.2, 4.6], [5.3, 0], [7.5, 0], [7.5, 9], [5.3, 9], [5.3, 4.4], [2.2, 9], [0, 9]];
+  out += slab(ctx, { y: y + 2.5, t: 1.2, material: M, pts: N.map(([a, b]) => [u + 4.2 + a * 0.9, v + 1.2 + b * 0.9]) });
   return out;
-}
+});
 
-/** FSx for OpenZFS: the FSx letters, a small z and two bars. */
-function fsxOpenZfsProp(ctx, c) {
-  let out = fsxBase(ctx, c);
-  const u = c.x + 11, y = c.y - 2;
-  const Z = [[0, 0], [10, 0], [10, 3], [4.4, 3], [10, 9], [10, 12], [0, 12], [0, 9], [5.6, 9], [0, 3]];
-  out += slab(ctx, { y, t: 4, material: M, pts: Z.map(([a, b]) => [u + a, b]) });
-  out += roundedBox(ctx, { x: u + 12, y, z: 6.5, w: 7, d: 4, h: 2.6, r: 0.6, material: "paperwhite" });
-  out += roundedBox(ctx, { x: u + 12, y, z: 1.5, w: 9, d: 4, h: 2.6, r: 0.6, material: "paperwhite" });
+/** FSx for OpenZFS: the FSx sign with a small z and two bars beside it. */
+const fsxOpenZfsProp = (ctx, c) => fsxSign(ctx, c, (u, y, v) => {
+  const Z = [[0, 0], [8.5, 0], [8.5, 2.6], [3.8, 2.6], [8.5, 8.4], [8.5, 11], [0, 11], [0, 8.4], [4.7, 8.4], [0, 2.6]];
+  let out = slab(ctx, { y, t: 2.5, material: "paperwhite", pts: Z.map(([a, b]) => [u + a, v + b]) });
+  out += slab(ctx, { y, t: 2.5, material: "paperwhite", pts: [[u + 10.5, v + 6], [u + 16.5, v + 6], [u + 16.5, v + 8.4], [u + 10.5, v + 8.4]] });
+  out += slab(ctx, { y, t: 2.5, material: "paperwhite", pts: [[u + 10.5, v + 1.5], [u + 16.5, v + 1.5], [u + 16.5, v + 3.9], [u + 10.5, v + 3.9]] });
   return out;
-}
+});
 
-/** File Cache: an open folder with a rocket on its front, flames below. */
+/** File Cache: a wide folder with a rocket on its front, flames below it. */
 function fileCacheProp(ctx, c) {
   const P = (pts, du = 0) => pts.map(([u, v]) => [c.x + u + du, v]);
-  let out = slab(ctx, { y: c.y - 8, t: 3, material: M, pts: P([[-22, 0], [20, 0], [20, 36], [-4, 36], [-7, 41], [-22, 41]]) });
-  out += slab(ctx, { y: c.y - 5, t: 3, material: "paperwhite", pts: P([[-22, 0], [20, 0], [23, 31], [-19, 31]]) });
-  const rocket = [[0, 34], [3.5, 28], [3.5, 18], [7.5, 13], [7.5, 10], [3.5, 12], [-3.5, 12], [-7.5, 10], [-7.5, 13], [-3.5, 18], [-3.5, 28]];
-  out += slab(ctx, { y: c.y - 2, t: 3, material: M, pts: P(rocket) });
-  for (const [du, top] of [[-3.5, 8.5], [0, 9.5], [3.5, 8.5]]) {
-    out += slab(ctx, { y: c.y - 2, t: 2, material: "yellow", pts: P([[-0.8, top - 6], [0.8, top - 6], [0.8, top], [-0.8, top]], du) });
+  let out = slab(ctx, { y: c.y - 9, t: 4, material: M, pts: P([[-25, 0], [25, 0], [25, 36], [-4, 36], [-8, 41], [-25, 41]]) });
+  out += slab(ctx, { y: c.y - 5, t: 3, material: "paperwhite", pts: P([[-25, 0], [25, 0], [27, 32], [-23, 32]]) });
+  // The rocket, nose up, with fins; three flame bars under it.
+  const rocket = [[0, 30], [3.2, 27], [4.6, 22], [4.6, 16], [9, 11], [9, 8], [4.6, 10], [-4.6, 10], [-9, 8], [-9, 11], [-4.6, 16], [-4.6, 22], [-3.2, 27]];
+  out += slab(ctx, { y: c.y - 2, t: 3, material: M, pts: P(rocket, 1) });
+  out += onFace(ctx, "left", c.x + 1, c.y + 1, 22, `<circle r="2.2" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.9 })}/>`);
+  for (const [du, len] of [[-4, 5], [0, 7.5], [4, 5]]) {
+    out += slab(ctx, { y: c.y - 2, t: 2.5, material: M, pts: P([[-1.3, 8.5 - len], [1.3, 8.5 - len], [1.3, 8.5], [-1.3, 8.5]], du + 1) });
   }
   return out;
 }
 
-/** Storage Gateway: a cloud with an arched tunnel running down from it. */
+/** Storage Gateway: a cloud with an arched doorway standing in front of it. */
 function gatewayProp(ctx, c) {
-  let out = slab(ctx, { y: c.y - 12, t: 6, material: M, smooth: true, pts: cloudPts(c.x, 16, 1.0) });
-  const Ro = 12, Ri = 7, v = 24;
-  const arch = [[-Ro, 0], [-Ri, 0], [-Ri, v], ...arcPts(0, v, Ri, 180, 0, 14).slice(1, -1), [Ri, v], [Ri, 0], [Ro, 0], [Ro, v], ...arcPts(0, v, Ro, 0, 180, 18).slice(1, -1), [-Ro, v]];
-  out += slab(ctx, { y: c.y - 4, t: 16, material: "paperwhite", pts: arch.map(([a, b]) => [c.x + a, b]) });
+  let out = slab(ctx, { y: c.y - 11, t: 6, material: M, smooth: true, pts: cloudPts(c.x, 18, 1.0) });
+  const Ro = 13, Ri = 7.5, v = 23;
+  const arch = [[-Ro, 0], [-Ri, 0], [-Ri, v], ...arcPts(0, v, Ri, 180, 0, 16).slice(1, -1), [Ri, v], [Ri, 0], [Ro, 0], [Ro, v], ...arcPts(0, v, Ro, 0, 180, 20).slice(1, -1), [-Ro, v]];
+  out += slab(ctx, { y: c.y - 3, t: 6, material: "paperwhite", smooth: true, pts: arch.map(([a, b]) => [c.x + a, b]) });
   return out;
 }
 
-/** Backup: five nodes on a pentagon, a round arrow in the middle. */
+/** Backup: five nodes on a pentagon lying on the ground, a round arrow standing in the middle. */
 function backupProp(ctx, c) {
-  const y = c.y, cz = 25, R = 21;
+  const R = 24, zn = 5;
+  // Pentagon corners on the ground; one corner points to the front (+x +y).
   const nodes = [0, 1, 2, 3, 4].map((k) => {
-    const a = ((90 + k * 72) * Math.PI) / 180;
-    return [c.x + R * Math.cos(a), y, cz + R * Math.sin(a)];
+    const a = ((45 + k * 72) * Math.PI) / 180;
+    return [c.x + R * Math.cos(a), c.y + R * Math.sin(a), zn];
   });
-  let out = "";
-  for (let k = 0; k < 5; k++) out += rod(ctx, nodes[k], nodes[(k + 1) % 5], { material: "stone" });
-  // The round arrow: an open ring and a head at its end.
-  const r1 = 12, r0 = 8;
-  out += slab(ctx, { y: y + 1, t: 4, material: "paperwhite", pts: [...arcPts(c.x, cz, r1, 60, 330, 22), ...arcPts(c.x, cz, r0, 330, 60, 22)] });
-  const t = (60 * Math.PI) / 180, m = (r0 + r1) / 2;
-  const hx = c.x + m * Math.cos(t), hz = cz + m * Math.sin(t);
-  out += slab(ctx, { y: y + 1, t: 4, material: "paperwhite", pts: [[hx - 6 * Math.cos(t), hz - 6 * Math.sin(t)], [hx + 6 * Math.cos(t), hz + 6 * Math.sin(t)], [hx - 5 * Math.sin(t) - 1, hz + 5 * Math.cos(t) - 1]] });
-  for (const p of nodes) out += ball(ctx, p, 5.5, M);
-  return out;
+  const depth = (p) => p[0] + p[1];
+  const edges = nodes.map((p, k) => [p, nodes[(k + 1) % 5]]);
+  const ring = () => {
+    const cz = 16, r1 = 15, r0 = 9, a0 = 75, a1 = 345, y = c.y - 2;
+    let o = slab(ctx, { y, t: 4, material: "paperwhite", smooth: true, pts: [...arcPts(c.x, cz, r1, a0, a1, 26), ...arcPts(c.x, cz, r0, a1, a0, 26)] });
+    const t = (a0 * Math.PI) / 180, m = (r0 + r1) / 2, ux = Math.cos(t), uz = Math.sin(t);
+    const hx = c.x + m * ux - 0.5 * uz, hz = cz + m * uz + 0.5 * ux;
+    // The head points along the ring into its gap (clockwise).
+    o += slab(ctx, { y, t: 4, material: "paperwhite", pts: [[hx + 7.5 * ux, hz + 7.5 * uz], [hx + 10 * uz, hz - 10 * ux], [hx - 7.5 * ux, hz - 7.5 * uz]] });
+    return o;
+  };
+  const parts = [
+    ...edges.map(([a, b]) => ({ d: (depth(a) + depth(b)) / 2 - 0.1, f: () => rod(ctx, a, b, { material: M, w: 3.4 }) })),
+    ...nodes.map((p) => ({ d: depth(p), f: () => ball(ctx, p, 5.5, M) })),
+    { d: depth([c.x, c.y]) + 1, f: ring },
+  ].sort((p, q) => p.d - q.d);
+  return parts.map((p) => p.f()).join("");
 }
 
 /** Snowball Edge: a rugged case with a carry handle, a screen and a gear. */
@@ -238,15 +251,15 @@ function snowballProp(ctx, c) {
   return out;
 }
 
-/** Data Transfer Terminal: a cloud with two arrows going up, a map pin below. */
+/** Data Transfer Terminal: a cloud with two arrows going up, a big map pin below it. */
 function dataTransferTerminalProp(ctx, c) {
-  const y = c.y - 8;
-  let out = slab(ctx, { y, t: 6, material: M, smooth: true, pts: cloudPts(c.x, 16, 0.95) });
-  for (const du of [-3, 5]) out += slab(ctx, { y: y + 6, t: 2.5, material: "paperwhite", pts: arrowPts([c.x + du, 27], [c.x + du, 43], 3.4, 8.5, 6) });
-  // The pin: a circle drawn to a point at the ground.
-  const v = 13, r = 8.5, py = c.y + 2;
-  out += slab(ctx, { y: py, t: 5, material: "yellow", smooth: true, pts: [[c.x, 0], ...arcPts(c.x, v, r, -38, 218, 24)] });
-  out += onFace(ctx, "left", c.x, py + 5, v, `<circle r="3.4" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>`);
+  const y = c.y - 6;
+  let out = slab(ctx, { y, t: 6, material: M, smooth: true, pts: cloudPts(c.x, 18, 0.95) });
+  for (const du of [-4, 6]) out += slab(ctx, { y: y + 6, t: 3, material: "paperwhite", pts: arrowPts([c.x + du, 26], [c.x + du, 46], 4, 10, 7) });
+  // The pin: a circle drawn to a point at the ground, in front of the cloud.
+  const v = 15, r = 10, px = c.x + 6, py = c.y + 3;
+  out += slab(ctx, { y: py, t: 5, material: "yellow", smooth: true, pts: [[px, 0], ...arcPts(px, v, r, -40, 220, 26)] });
+  out += onFace(ctx, "left", px, py + 5, v, `<circle r="4" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 1 })}/>`);
   return out;
 }
 
@@ -256,17 +269,17 @@ const svc = (id, name, desc, icon, prop, propH) => iconService({ id, group, name
 
 export const awsIconS3 = svc("s3", "Amazon S3", "Object storage", "Amazon-Simple-Storage-Service", s3Prop, 32);
 export const awsIconS3Glacier = svc("s3-glacier", "Amazon S3 Glacier", "Lưu trữ dữ liệu dài hạn", "Amazon-Simple-Storage-Service-Glacier", glacierProp, 30);
-export const awsIconEbs = svc("ebs", "Amazon EBS", "Block storage", "Amazon-Elastic-Block-Store", ebsProp, 26);
-export const awsIconEfs = svc("efs", "Amazon EFS", "File storage co giãn", "Amazon-EFS", efsProp, 46);
-export const awsIconFsxWindows = svc("fsx-windows", "Amazon FSx for Windows File Server", "File storage cho Windows", "Amazon-FSx-for-WFS", fsxWindowsProp, 18);
-export const awsIconFsxLustre = svc("fsx-lustre", "Amazon FSx for Lustre", "File system hiệu năng cao", "Amazon-FSx-for-Lustre", fsxLustreProp, 18);
-export const awsIconFsxOntap = svc("fsx-ontap", "Amazon FSx for NetApp ONTAP", "File storage NetApp", "Amazon-FSx-for-NetApp-ONTAP", fsxOntapProp, 18);
-export const awsIconFsxOpenZfs = svc("fsx-openzfs", "Amazon FSx for OpenZFS", "File storage OpenZFS", "Amazon-FSx-for-OpenZFS", fsxOpenZfsProp, 18);
+export const awsIconEbs = svc("ebs", "Amazon EBS", "Block storage", "Amazon-Elastic-Block-Store", ebsProp, 30);
+export const awsIconEfs = svc("efs", "Amazon EFS", "File storage co giãn", "Amazon-EFS", efsProp, 49);
+export const awsIconFsxWindows = svc("fsx-windows", "Amazon FSx for Windows File Server", "File storage cho Windows", "Amazon-FSx-for-WFS", fsxWindowsProp, 30);
+export const awsIconFsxLustre = svc("fsx-lustre", "Amazon FSx for Lustre", "File system hiệu năng cao", "Amazon-FSx-for-Lustre", fsxLustreProp, 30);
+export const awsIconFsxOntap = svc("fsx-ontap", "Amazon FSx for NetApp ONTAP", "File storage NetApp", "Amazon-FSx-for-NetApp-ONTAP", fsxOntapProp, 30);
+export const awsIconFsxOpenZfs = svc("fsx-openzfs", "Amazon FSx for OpenZFS", "File storage OpenZFS", "Amazon-FSx-for-OpenZFS", fsxOpenZfsProp, 30);
 export const awsIconFileCache = svc("file-cache", "Amazon File Cache", "Bộ nhớ đệm file hiệu năng cao", "Amazon-File-Cache", fileCacheProp, 41);
-export const awsIconStorageGateway = svc("storage-gateway", "AWS Storage Gateway", "Kết nối lưu trữ on-premises và cloud", "AWS-Storage-Gateway", gatewayProp, 50);
-export const awsIconBackup = svc("backup", "AWS Backup", "Sao lưu tập trung", "AWS-Backup", backupProp, 51);
+export const awsIconStorageGateway = svc("storage-gateway", "AWS Storage Gateway", "Kết nối lưu trữ on-premises và cloud", "AWS-Storage-Gateway", gatewayProp, 52);
+export const awsIconBackup = svc("backup", "AWS Backup", "Sao lưu tập trung", "AWS-Backup", backupProp, 32);
 export const awsIconSnowballEdge = svc("snowball-edge", "AWS Snowball Edge", "Thiết bị truyền tải và xử lý dữ liệu", "AWS-Snowball-Edge", snowballProp, 32);
-export const awsIconDataTransferTerminal = svc("data-transfer-terminal", "AWS Data Transfer Terminal", "Truyền dữ liệu vật lý tốc độ cao", "AWS-Data-Transfer-Terminal", dataTransferTerminalProp, 48);
+export const awsIconDataTransferTerminal = svc("data-transfer-terminal", "AWS Data Transfer Terminal", "Truyền dữ liệu vật lý tốc độ cao", "AWS-Data-Transfer-Terminal", dataTransferTerminalProp, 50);
 
 /** Group 3 in the icon set, catalog order. */
 export const ICON_STORAGE_SERVICES = Object.freeze([

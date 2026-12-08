@@ -33,47 +33,46 @@ function foldedSheet(ctx, { y, t, u0, u1, v0, v1, f, material }) {
 
 /* ---------- props ---------- */
 
-/** Cost Explorer: a line chart on four uprights, a magnifier in front. */
+/** Cost Explorer: a line chart on four uprights, a big magnifier in front. */
 function costExplorerProp(ctx, c) {
   const y = c.y - 8, P = (u, z) => [c.x + u, y, z];
   let out = "";
-  for (const u of [-20, -7, 6, 19]) out += rod(ctx, P(u, 2), P(u, 48), { material: "stone", w: 2 });
-  const pts = [[-20, 24], [-7, 14], [6, 32], [19, 42]];
-  for (let i = 1; i < pts.length; i++) out += rod(ctx, P(...pts[i - 1]), P(...pts[i]), { material: M, w: 2.8 });
-  for (const p of pts) out += ball(ctx, P(...p), 4.2, M);
-  // The magnifier: a glass disc in a ring, the handle going down to the right.
-  const my = c.y + 8, mu = c.x + 6, mz = 16, R = 9.5;
-  out += rod(ctx, [mu + 7, my + 1.5, mz - 7], [mu + 17, my + 1.5, mz - 17], { material: "charcoal", w: 4 });
-  out += onFace(ctx, "left", mu, my + 1.5, mz, `<circle r="${R - 2}" ${ctx.paint({ fill: "blue-top", opacity: 0.55 })}/>`);
-  out += slab(ctx, { y: my, t: 3, material: "paperwhite", smooth: true, pts: ringPts(mu, mz, R, R - 3.2, 0, 180, 14) });
-  out += slab(ctx, { y: my, t: 3, material: "paperwhite", smooth: true, pts: ringPts(mu, mz, R, R - 3.2, 180, 360, 14) });
+  for (const u of [-21, -7, 7, 21]) out += rod(ctx, P(u, 2), P(u, 50), { material: "stone", w: 2.8 });
+  const pts = [[-21, 26], [-7, 15], [7, 33], [21, 44]];
+  for (let i = 1; i < pts.length; i++) out += rod(ctx, P(...pts[i - 1]), P(...pts[i]), { material: M, w: 3.6 });
+  for (const p of pts) out += ball(ctx, P(...p), 5.2, M);
+  // The magnifier: a glass disc in a thick ring, the handle going down to the right.
+  const my = c.y + 8, mu = c.x + 5, mz = 18, R = 12;
+  out += rod(ctx, [mu + 8.5, my + 2, mz - 8.5], [mu + 19, my + 2, mz - 19], { material: "charcoal", w: 5.5 });
+  out += onFace(ctx, "left", mu, my + 2, mz, `<circle r="${R - 3}" ${ctx.paint({ fill: "blue-top", opacity: 0.55 })}/>`);
+  out += slab(ctx, { y: my, t: 4, material: "paperwhite", smooth: true, pts: ringPts(mu, mz, R, R - 4, 0, 180, 16) });
+  out += slab(ctx, { y: my, t: 4, material: "paperwhite", smooth: true, pts: ringPts(mu, mz, R, R - 4, 180, 360, 16) });
   return out;
 }
 
-/** Budgets: an open envelope holding a sheet with a rising arrow. */
+/** Budgets: an open envelope (back flap peaking up) holding a sheet with a rising arrow. */
 function budgetsProp(ctx, c) {
-  let out = slab(ctx, { y: c.y - 8, t: 3, material: M, pts: [[c.x - 22, 0], [c.x + 22, 0], [c.x + 22, 24], [c.x - 22, 24]] });
-  const sy = c.y - 4, sw = 15, top = 48;
-  out += slab(ctx, { y: sy, t: 2, material: "paperwhite", pts: [[c.x - sw, 6], [c.x + sw, 6], [c.x + sw, top], [c.x - sw, top]] });
-  out += onFace(ctx, "left", c.x - sw, sy + 2, top,
-    `<path d="M6 22L12 15L17 19L24 9" ${ctx.paint({ stroke: "ink", sw: 1.8 })}/>` +
-    `<path d="M19 9H24V14" ${ctx.paint({ stroke: "ink", sw: 1.8 })}/>`);
-  out += slab(ctx, { y: c.y, t: 4, material: M, pts: [[c.x - 22, 0], [c.x + 22, 0], [c.x + 22, 26], [c.x, 11], [c.x - 22, 26]] });
-  out += onFace(ctx, "left", c.x - 22, c.y + 4, 0, `<path d="M1 -1L16 -12M43 -1L28 -12" ${ctx.paint({ stroke: "ink", sw: 1.1 })}/>`);
+  let out = slab(ctx, { y: c.y - 9, t: 3, material: M, pts: [[c.x - 24, 0], [c.x + 24, 0], [c.x + 24, 26], [c.x, 40], [c.x - 24, 26]] });
+  const sy = c.y - 5, sw = 16, top = 50;
+  out += slab(ctx, { y: sy, t: 2.5, material: "paperwhite", pts: [[c.x - sw, 6], [c.x + sw, 6], [c.x + sw, top], [c.x - sw, top]] });
+  out += onFace(ctx, "left", c.x - sw, sy + 2.5, top,
+    `<path d="M5 22L12 13L18 18L26 7M20 7H26V13" ${ctx.paint({ stroke: M + "-left", sw: 3 })}/>`);
+  out += slab(ctx, { y: c.y, t: 4, material: M, pts: [[c.x - 24, 0], [c.x + 24, 0], [c.x + 24, 28], [c.x, 12], [c.x - 24, 28]] });
+  out += onFace(ctx, "left", c.x - 24, c.y + 4, 0, `<path d="M2 -2L18 -13M46 -2L30 -13" ${ctx.paint({ stroke: "paperwhite-top", sw: 2 })}/>`);
   return out;
 }
 
 /** Cost and Usage Report: four nodes on a bus wired into a folded report. */
 function curProp(ctx, c) {
-  const y = c.y - 4, t = 5, u0 = c.x - 4, u1 = c.x + 22, v1 = 46;
-  let out = foldedSheet(ctx, { y, t, u0, u1, v0: 2, v1, f: 8, material: M });
-  const lines = [10, 16, 22, 28, 34].map((v, i) => `M4 ${v}H${i % 2 ? 14 : 20}`).join("");
-  out += onFace(ctx, "left", u0, y + t, v1, `<path d="${lines}" ${ctx.paint({ stroke: "paperwhite-top", sw: 1.8 })}/>`);
-  const by = c.y + 2, P = (u, z) => [c.x + u, by, z];
-  out += rod(ctx, P(-12, 40), P(-12, 10), { material: "stone", w: 2.2 });
-  out += rod(ctx, P(-12, 25), P(-4, 25), { material: "stone", w: 2.2 });
-  for (const z of [40, 30, 20, 10]) out += rod(ctx, P(-21, z), P(-12, z), { material: "stone", w: 2.2 });
-  for (const z of [40, 30, 20, 10]) out += ball(ctx, P(-22, z), 4, "paperwhite");
+  const y = c.y - 4, t = 6, u0 = c.x - 4, u1 = c.x + 24, v1 = 48;
+  let out = foldedSheet(ctx, { y, t, u0, u1, v0: 2, v1, f: 9, material: M });
+  const lines = [12, 19, 26, 33, 40].map((v, i) => `M4 ${v}H${i % 2 ? 14 : 21}`).join("");
+  out += onFace(ctx, "left", u0, y + t, v1, `<path d="${lines}" ${ctx.paint({ stroke: "paperwhite-top", sw: 2.6 })}/>`);
+  const by = c.y + 3, P = (u, z) => [c.x + u, by, z];
+  out += rod(ctx, P(-12, 41), P(-12, 9), { material: "stone", w: 3 });
+  out += rod(ctx, P(-12, 25), P(-4, 25), { material: "stone", w: 3 });
+  for (const z of [41, 30.3, 19.6, 9]) out += rod(ctx, P(-21, z), P(-12, z), { material: "stone", w: 3 });
+  for (const z of [41, 30.3, 19.6, 9]) out += ball(ctx, P(-22, z), 5, "paperwhite");
   return out;
 }
 
@@ -81,7 +80,7 @@ function curProp(ctx, c) {
 function billingConductorProp(ctx, c) {
   const P = (u, z) => [c.x + u, c.y, z];
   let out = "";
-  for (const z of [32, 24, 16]) out += rod(ctx, P(-27, z), P(-14, z), { material: M, w: 2.4 });
+  for (const z of [33, 25, 17]) out += rod(ctx, P(-27, z), P(-14, z), { material: M, w: 3.4 });
   const y = c.y - 3, t = 5, u0 = c.x - 12, u1 = c.x + 18, v1 = 48;
   out += foldedSheet(ctx, { y, t, u0, u1, v0: 2, v1, f: 9, material: "paperwhite" });
   // The table: a raised panel with a header bar and a grid of cells.
@@ -95,20 +94,22 @@ function billingConductorProp(ctx, c) {
   return out;
 }
 
-/** Compute Optimizer: half a brain beside a gear, a small cloud in front. */
+/** Compute Optimizer: the left half of a brain joined to the right half of a gear, a cloud in front. */
 function computeOptimizerProp(ctx, c) {
-  let out = slab(ctx, { y: c.y - 9, t: 5, material: "paperwhite", pts: gearPts(c.x + 9, 30, 11, 15, 9) });
-  out += onFace(ctx, "left", c.x + 9, c.y - 4, 30, `<circle r="5" ${ctx.paint({ fill: "paperwhite-right", stroke: "ink", sw: 1 })}/>`);
+  const cu = c.x + 2, cv = 28;
+  // The gear sits behind; its left half is hidden by the brain.
+  let out = slab(ctx, { y: c.y - 10, t: 6, material: "paperwhite", pts: gearPts(cu, cv, 16, 21, 10) });
+  out += onFace(ctx, "left", cu, c.y - 4, cv, `<circle r="8" ${ctx.paint({ fill: "paperwhite-right", stroke: "ink", sw: 1 })}/>`);
   // Left half of a brain: a bumpy half disc closed along its middle line.
-  const cu = c.x - 2, cv = 26, R = 20, brain = [];
+  const R = 24, brain = [];
   for (let k = 0; k <= 48; k++) {
-    const a = ((90 + (180 * k) / 48) * Math.PI) / 180, r = R + 1.8 * Math.cos(7 * (a - Math.PI / 2));
+    const a = ((90 + (180 * k) / 48) * Math.PI) / 180, r = R - 2.6 + 2.6 * Math.abs(Math.cos(2.5 * (a - Math.PI / 2)));
     brain.push([cu + r * Math.cos(a), cv + r * Math.sin(a)]);
   }
-  out += slab(ctx, { y: c.y - 4, t: 7, material: M, smooth: true, pts: brain });
-  const folds = "M-4 -14C-10 -14 -10 -6 -16 -6M-4 -2C-9 -2 -12 4 -18 2M-4 9C-9 9 -10 14 -14 16";
-  out += onFace(ctx, "left", cu, c.y + 3, cv, `<path d="${folds}" ${ctx.paint({ stroke: "paperwhite-top", sw: 1.8 })}/>`);
-  out += slab(ctx, { y: c.y + 5, t: 5, material: "paperwhite", smooth: true, pts: cloudPts(c.x + 14, 1, 0.42) });
+  out += slab(ctx, { y: c.y - 4, t: 8, material: M, smooth: true, pts: brain });
+  const folds = "M-3 -15C-10 -15 -11 -7 -18 -7M-3 -2C-9 -2 -13 4 -20 2M-3 10C-9 10 -11 15 -15 18";
+  out += onFace(ctx, "left", cu, c.y + 4, cv, `<path d="${folds}" ${ctx.paint({ stroke: "paperwhite-top", sw: 2.6 })}/>`);
+  out += slab(ctx, { y: c.y + 6, t: 5, material: "paperwhite", smooth: true, pts: cloudPts(c.x + 15, 1, 0.5) });
   return out;
 }
 
@@ -143,17 +144,17 @@ function sustainabilityProp(ctx, c) {
   }
   out += onFace(ctx, "left", x, y + d, h, face);
   // The leaf: a pointed oval tilted up to the right, with a stem and a vein.
-  const a = [c.x + 4, 6], b = [c.x + 26, 26], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const a = [c.x + 2, 4], b = [c.x + 27, 30], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
   const ux = (b[0] - a[0]) / L, uz = (b[1] - a[1]) / L, side = [], other = [];
   for (let k = 0; k <= 16; k++) {
-    const s = k / 16, wv = 8 * Math.sin(Math.PI * s), px = a[0] + ux * L * s, pz = a[1] + uz * L * s;
+    const s = k / 16, wv = 10 * Math.sin(Math.PI * s), px = a[0] + ux * L * s, pz = a[1] + uz * L * s;
     side.push([px - uz * wv, pz + ux * wv]);
     other.unshift([px + uz * wv, pz - ux * wv]);
   }
   const ly = c.y + 2;
-  out += rod(ctx, [c.x - 3, ly + 1.5, 0], [a[0] + 2, ly + 1.5, a[1] + 2], { material: "green", w: 2.4 });
-  out += slab(ctx, { y: ly, t: 3, material: "green", smooth: true, pts: [...side, ...other.slice(1, -1)] });
-  out += onFace(ctx, "left", 0, ly + 3, 0, `<path d="M${a[0] + 3} ${-a[1] - 3}L${b[0] - 3} ${-b[1] + 3}" ${ctx.paint({ stroke: "ink", sw: 1 })}/>`);
+  out += rod(ctx, [c.x - 4, ly + 2, 0], [a[0] + 2, ly + 2, a[1] + 2], { material: M, w: 3 });
+  out += slab(ctx, { y: ly, t: 4, material: M, smooth: true, pts: [...side, ...other.slice(1, -1)] });
+  out += onFace(ctx, "left", 0, ly + 4, 0, `<path d="M${a[0] + 3} ${-a[1] - 3}L${b[0] - 4} ${-b[1] + 4}" ${ctx.paint({ stroke: "paperwhite-top", sw: 2 })}/>`);
   return out;
 }
 
@@ -161,11 +162,11 @@ function sustainabilityProp(ctx, c) {
 
 const svc = (id, name, desc, icon, prop, propH) => iconService({ id, group, name, desc, icon, prop, propH });
 
-export const awsIconCostExplorer = svc("cost-explorer", "AWS Cost Explorer", "Phân tích chi phí", "AWS-Cost-Explorer", costExplorerProp, 48);
-export const awsIconBudgets = svc("budgets", "AWS Budgets", "Quản lý ngân sách", "AWS-Budgets", budgetsProp, 48);
-export const awsIconCostAndUsageReport = svc("cost-and-usage-report", "AWS Cost and Usage Report", "Báo cáo sử dụng và chi phí", "AWS-Cost-and-Usage-Report", curProp, 46);
+export const awsIconCostExplorer = svc("cost-explorer", "AWS Cost Explorer", "Phân tích chi phí", "AWS-Cost-Explorer", costExplorerProp, 51);
+export const awsIconBudgets = svc("budgets", "AWS Budgets", "Quản lý ngân sách", "AWS-Budgets", budgetsProp, 50);
+export const awsIconCostAndUsageReport = svc("cost-and-usage-report", "AWS Cost and Usage Report", "Báo cáo sử dụng và chi phí", "AWS-Cost-and-Usage-Report", curProp, 48);
 export const awsIconBillingConductor = svc("billing-conductor", "AWS Billing Conductor", "Quản lý cách phân bổ hóa đơn", "AWS-Billing-Conductor", billingConductorProp, 48);
-export const awsIconComputeOptimizer = svc("compute-optimizer", "AWS Compute Optimizer", "Tối ưu kích thước tài nguyên", "AWS-Compute-Optimizer", computeOptimizerProp, 48);
+export const awsIconComputeOptimizer = svc("compute-optimizer", "AWS Compute Optimizer", "Tối ưu kích thước tài nguyên", "AWS-Compute-Optimizer", computeOptimizerProp, 52);
 export const awsIconSavingsPlans = svc("savings-plans", "AWS Savings Plans", "Chương trình cam kết chi phí", "Savings-Plans", savingsPlansProp, 40);
 export const awsIconSustainability = svc("sustainability", "AWS Sustainability", "Theo dõi tác động môi trường", "AWS-Sustainability", sustainabilityProp, 40);
 

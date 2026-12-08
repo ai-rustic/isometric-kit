@@ -12,6 +12,13 @@
 import { awsItem } from "../aws/frame.js";
 import { awsGroup } from "../aws/groups.js";
 
+/**
+ * Tallest prop of the set, in world units. Same budget as the function-based
+ * set: a taller drawing is scaled down about the centre of its footprint so
+ * every asset keeps the same frame height and scale in a scene.
+ */
+export const AWS_ICON_MAX_PROP_H = 56;
+
 /** Version of the AWS Architecture Icons package the drawings follow. */
 export const AWS_ICON_PACKAGE = "Architecture-Service-Icons_07312026";
 
@@ -30,10 +37,22 @@ export function iconService(def) {
     if (!def[k]) throw new Error(`AWS icon service ${def.id ?? "?"}: missing ${k}`);
   }
   awsGroup(def.group);
+  const { prop, propH } = fitProp(def.prop, def.propH);
   const make = (o = {}) => awsItem({
-    ...o, group: def.group, prop: def.prop, propH: def.propH, serviceId: def.id,
+    ...o, group: def.group, prop, propH, serviceId: def.id,
     attrs: [`data-aws-icon="${def.icon}"`, o.attrs].filter(Boolean).join(" "),
   });
   make.meta = Object.freeze({ id: def.id, group: def.group, name: def.name, desc: def.desc, icon: def.icon, set: "icon" });
   return make;
+}
+
+/** Scales a prop taller than the budget down about its footprint centre on the ground. */
+function fitProp(prop, propH) {
+  if (!(propH > AWS_ICON_MAX_PROP_H)) return { prop, propH };
+  const k = AWS_ICON_MAX_PROP_H / propH, f = (v) => Math.round(v * 100) / 100;
+  const fitted = (ctx, c) => {
+    const [sx, sy] = ctx.P(c.x, c.y, 0);
+    return `<g transform="translate(${f(sx)} ${f(sy)}) scale(${f(k * 1000) / 1000}) translate(${f(-sx)} ${f(-sy)})">${prop(ctx, c)}</g>`;
+  };
+  return { prop: fitted, propH: AWS_ICON_MAX_PROP_H };
 }

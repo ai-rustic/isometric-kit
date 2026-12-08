@@ -349,6 +349,10 @@ test("icon set: names do not clash with the function-based AWS set", () => {
   assert.equal(kit.awsIconEc2.meta.name, kit.awsEc2.meta.name);
 });
 
+test("icon set: every asset keeps the shared height budget", () => {
+  for (const make of AWS_ICON_SERVICES) assert.ok(make({}).box.h <= kit.AWS_ICON_MAX_PROP_H, make.meta.name);
+});
+
 test("icon set: every service has its own drawing", () => {
   const seen = new Map();
   for (const make of AWS_ICON_SERVICES) {

@@ -7,71 +7,118 @@
  * the ground; keep them inside ±28.
  */
 
-import { roundedBox, onFace, slab, rod, ball, arcPts, cloudPts } from "./parts.js";
+import { arcPts, cloudPts } from "./parts.js";
 import { iconService } from "./define.js";
+import { polyPath } from "../../core/context.js";
 
 const group = "customer-experience";
 const M = "aws-customer-experience";
 
 /* ---------- shared pieces ---------- */
 
+/** Outline of a thick polyline (mitred joints) in a 2D plane, `w` wide. */
+function band(pts, w) {
+  const h = w / 2, L = [], R = [], n = pts.length;
+  const unit = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+  for (let i = 0; i < n; i++) {
+    const p = pts[i];
+    const d1 = unit(pts[Math.max(i - 1, 0)], pts[Math.max(i, 1)]), d2 = unit(pts[Math.min(i, n - 2)], pts[Math.min(i + 1, n - 1)]);
+    const n1 = [-d1[1], d1[0]], n2 = [-d2[1], d2[0]];
+    let m = [n1[0] + n2[0], n1[1] + n2[1]];
+    const ml = Math.hypot(...m) || 1;
+    m = [m[0] / ml, m[1] / ml];
+    const s = h / Math.max(0.35, m[0] * n1[0] + m[1] * n1[1]);
+    L.push([p[0] + m[0] * s, p[1] + m[1] * s]);
+    R.push([p[0] - m[0] * s, p[1] - m[1] * s]);
+  }
+  return [...L, ...R.reverse()];
+}
+
+
 /**
- * Outline of a speech bubble in a 2D plane: a rounded rectangle from (u0, v0)
- * to (u1, v1) with a tail below its bottom edge at `tu`, leaning by `lean`.
+ * An upright glyph facing the viewer: the outline `pts` (u across the screen,
+ * z up, u = 0 at c) is cut out of a board t thick whose back sits `s` behind
+ * c, on the plane that faces the viewer squarely (normal along x = y). Only
+ * the upward edges show as walls, so the glyph reads like the flat icon.
+ * `smooth` suits curved outlines.
  */
-function bubblePts(u0, v0, u1, v1, r, tu, tl = 8, lean = 0) {
-  const tw = 7;
+function faceSlab(ctx, c, { pts, s = 0, t = 5, material = M, smooth = false }) {
+  const k = Math.SQRT1_2, W = (u, z, d) => ctx.P(c.x + (u + d) * k, c.y + (d - u) * k, z);
+  let area = 0;
+  for (let i = 0; i < pts.length; i++) { const a = pts[i], b = pts[(i + 1) % pts.length]; area += a[0] * b[1] - b[0] * a[1]; }
+  const sign = area >= 0 ? 1 : -1, walls = [];
+  for (let i = 0; i < pts.length; i++) {
+    const a = pts[i], b = pts[(i + 1) % pts.length], du = b[0] - a[0], dz = b[1] - a[1];
+    const nz = (-sign * du) / (Math.hypot(du, dz) || 1);
+    if (nz <= 1e-6) continue;
+    walls.push({ q: [W(a[0], a[1], s - t), W(b[0], b[1], s - t), W(b[0], b[1], s), W(a[0], a[1], s)], z: a[1] + b[1] });
+  }
+  walls.sort((p, q) => q.z - p.z);
+  // Smooth outlines (curves) hide the seams between their many small walls.
+  let out = smooth ? `<path d="${polyPath(pts.map(([u, z]) => W(u, z, s - t)))}" ${ctx.paint({ fill: `${material}-top`, stroke: "ink" })}/>` : "";
+  const edge = (f) => smooth ? { fill: f, stroke: f, sw: 0.6 } : { fill: f, stroke: "ink", sw: 0.9 };
+  for (const wl of walls) out += `<path d="${polyPath(wl.q)}" ${ctx.paint(edge(`${material}-top`))}/>`;
+  return out + `<path d="${polyPath(pts.map(([u, z]) => W(u, z, s)))}" ${ctx.paint({ fill: `${material}-left`, stroke: "ink" })}/>`;
+}
+
+/**
+ * Maps icon coordinates (x right, y down) to (u, z) for `faceSlab`. On that
+ * plane one unit across shows √1.5 times wider than one unit up, so u is
+ * narrowed to keep the icon's proportions on screen.
+ */
+const iconUZ = (ox, oy, k) => (pts) => pts.map(([x, y]) => [(x - ox) * k * Math.sqrt(2 / 3), (oy - y) * k]);
+
+
+/** Outline of a rounded rectangle in icon coordinates (y down), `tail` inserted along the bottom edge. */
+function rrect(x0, y0, x1, y1, r, tail = []) {
   return [
-    ...arcPts(u1 - r, v1 - r, r, 0, 90, 5), ...arcPts(u0 + r, v1 - r, r, 90, 180, 5),
-    ...arcPts(u0 + r, v0 + r, r, 180, 270, 5),
-    [tu - tw / 2, v0], [tu - tw / 2 + lean, v0 - tl], [tu + tw / 2, v0],
-    ...arcPts(u1 - r, v0 + r, r, 270, 360, 5),
+    ...arcPts(x0 + r, y0 + r, r, 180, 270, 4), ...arcPts(x1 - r, y0 + r, r, 270, 360, 4),
+    ...arcPts(x1 - r, y1 - r, r, 0, 90, 4), ...tail, ...arcPts(x0 + r, y1 - r, r, 90, 180, 4),
   ];
 }
 
+/** A circle outline in icon coordinates. */
+const circle = (x, y, r, n = 16) => arcPts(x, y, r, 0, 360, n).slice(0, n);
+
 /* ---------- props ---------- */
 
-/** Connect: a cloud-shaped speech bubble carrying a line chart of four points. */
+/** Connect: a cloud-shaped speech bubble carrying a line chart of four points (upright glyph). */
 function connectProp(ctx, c) {
-  const y = c.y - 6, t = 6;
-  // The tail under the cloud's left side, then the cloud.
-  let out = slab(ctx, { y: y + 0.5, t: t - 1, material: M, pts: [[c.x - 13, 16], [c.x - 4, 16], [c.x - 13, 5]] });
-  out += slab(ctx, { y, t, material: M, smooth: true, pts: cloudPts(c.x, 14, 1.05) });
-  // The chart stands just in front of the cloud's face.
-  const P = (u, z) => [c.x + u, y + t + 1.5, z];
-  const pts = [P(-13, 25), P(-5, 33), P(3, 26), P(11, 34)];
-  for (let i = 0; i < pts.length - 1; i++) out += rod(ctx, pts[i], pts[i + 1], { material: "paperwhite", w: 2.2 });
-  for (const p of pts) out += ball(ctx, p, 2.8, "paperwhite");
+  const map = iconUZ(40, 64.5, 1.25);
+  const G = (pts, m, s, t, smooth = false) => faceSlab(ctx, c, { pts: map(pts), s, t, material: m, smooth });
+  // The tail under the cloud's left half, then the cloud (icon coordinates, y down).
+  let out = G([[30, 50], [32, 64.5], [50, 50]], M, 0, 6);
+  out += G(cloudPts(40, 0, 1.08).map(([u, v]) => [u, 52 - v]), M, 0, 6, true);
+  // The chart on the cloud's face: a zigzag line through four rings.
+  const pts = [[25, 43], [35.5, 32], [43.5, 44], [53, 33]];
+  out += G(band(pts, 2.8), "paperwhite", 1.5, 1.5);
+  for (const [x, y] of pts) out += G(circle(x, y, 3.6), "paperwhite", 2, 2) + G(circle(x, y, 1.6, 10), M, 2.5, 0.5);
   return out;
 }
 
-/** SES: an envelope inside an open ring, with a line branching down to three nodes. */
+/** SES: an envelope inside a ring open at the bottom, a line branching down to three rings (upright glyph). */
 function sesProp(ctx, c) {
-  const cz = 33, y = c.y;
-  // The ring, open at the bottom, behind the envelope.
-  let out = slab(ctx, { y: y - 5, t: 3, material: M, smooth: true, pts: [...arcPts(c.x, cz, 21, -40, 220, 26), ...arcPts(c.x, cz, 17.5, 220, -40, 26)] });
+  const map = iconUZ(40, 68, 1.15);
+  const G = (pts, m, s, t, smooth = false) => faceSlab(ctx, c, { pts: map(pts), s, t, material: m, smooth });
+  let out = G(band(arcPts(40, 40, 27, 145, 395, 36), 3.6), M, -2, 4, true);
   // The tree below the envelope.
-  const P = (u, z) => [c.x + u, y, z];
-  out += rod(ctx, P(0, 24), P(0, 15), { material: "paperwhite" });
-  out += rod(ctx, P(-13, 15), P(13, 15), { material: "paperwhite" });
-  for (const u of [-13, 0, 13]) out += rod(ctx, P(u, 15), P(u, 8), { material: "paperwhite" });
-  for (const u of [-13, 0, 13]) out += ball(ctx, P(u, 5), 4.5, M);
-  // The envelope, with its flap drawn on the front.
-  const x = c.x - 11, w = 22, d = 5, z = 24, h = 17;
-  out += roundedBox(ctx, { x, y: y - 2.5, z, w, d, h, r: 1, material: "paperwhite" });
-  out += onFace(ctx, "left", x, y + 2.5, z + h, `<path d="M2 2L${w / 2} ${h * 0.55}L${w - 2} 2M2 ${h - 2}L8 ${h * 0.45}M${w - 2} ${h - 2}L${w - 8} ${h * 0.45}" ${ctx.paint({ stroke: M + "-right", sw: 1.8 })}/>`);
+  for (const pts of [[[40, 44], [40, 52]], [[26, 52], [54, 52]], [[26, 52], [26, 58]], [[40, 52], [40, 60]], [[54, 52], [54, 58]]]) out += G(band(pts, 3), "paperwhite", -1, 3);
+  for (const [x, y] of [[26, 61], [40, 63], [54, 61]]) out += G(circle(x, y, 4.8), M, 0, 5) + G(circle(x, y, 2.2, 10), "paperwhite", 0.5, 0.5);
+  // The envelope and its flap lines.
+  out += G([[24.5, 25], [55.5, 25], [55.5, 45], [24.5, 45]], "paperwhite", 1, 6);
+  for (const pts of [[[26.5, 27], [40, 37.5], [53.5, 27]], [[26.5, 43], [35, 35.5]], [[53.5, 43], [45, 35.5]]]) out += G(band(pts, 2.4), M, 2, 1);
   return out;
 }
 
-/** End User Messaging: two chat bubbles, the front one showing a person. */
+/** End User Messaging: two chat bubbles, the front one showing a person (upright glyph). */
 function endUserMessagingProp(ctx, c) {
-  let out = slab(ctx, { y: c.y - 12, t: 4, material: "paperwhite", pts: bubblePts(c.x - 26, 22, c.x + 8, 48, 3, c.x - 18, 0) });
-  const y = c.y - 2, t = 5;
-  out += slab(ctx, { y, t, material: M, pts: bubblePts(c.x - 16, 10, c.x + 24, 42, 3.5, c.x - 7, 9, -4) });
-  // The person on the front bubble: a head and rounded shoulders.
-  const cx = 20, art = `<circle cx="${cx}" cy="11" r="5" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink" })}/>` +
-    `<path d="M${cx - 9} 26A9 9 0 0 1 ${cx + 9} 26Z" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink" })}/>`;
-  out += onFace(ctx, "left", c.x - 16, y + t, 42, art);
+  const map = iconUZ(40, 67, 1.15);
+  const G = (pts, m, s, t) => faceSlab(ctx, c, { pts: map(pts), s, t, material: m });
+  let out = G(rrect(12, 13, 58, 51, 3.5), "paperwhite", -5, 4);
+  out += G(rrect(17, 20, 68, 58, 3.5, [[54.5, 58], [43, 67], [42, 58]]), M, 0, 6);
+  // The person: a round head over rounded shoulders.
+  out += G(circle(42.8, 33.5, 6.2, 20), "paperwhite", 1.5, 1.5);
+  out += G([...arcPts(42.8, 52, 10.5, 180, 360, 14)], "paperwhite", 1.5, 1.5);
   return out;
 }
 
@@ -79,9 +126,9 @@ function endUserMessagingProp(ctx, c) {
 
 const svc = (id, name, desc, icon, prop, propH) => iconService({ id, group, name, desc, icon, prop, propH });
 
-export const awsIconConnect = svc("connect", "Amazon Connect Customer", "Contact Center trên cloud", "Amazon-Connect", connectProp, 50);
-export const awsIconSimpleEmailService = svc("ses", "Amazon Simple Email Service (SES)", "Gửi và nhận email", "Amazon-Simple-Email-Service", sesProp, 54);
-export const awsIconEndUserMessaging = svc("end-user-messaging", "AWS End User Messaging", "Nhắn tin đa kênh", "AWS-End-User-Messaging", endUserMessagingProp, 48);
+export const awsIconConnect = svc("connect", "Amazon Connect Customer", "Contact Center trên cloud", "Amazon-Connect", connectProp, 62);
+export const awsIconSimpleEmailService = svc("ses", "Amazon Simple Email Service (SES)", "Gửi và nhận email", "Amazon-Simple-Email-Service", sesProp, 64);
+export const awsIconEndUserMessaging = svc("end-user-messaging", "AWS End User Messaging", "Nhắn tin đa kênh", "AWS-End-User-Messaging", endUserMessagingProp, 63);
 
 /** Group 21 in the icon set, catalog order. */
 export const ICON_CUSTOMER_EXPERIENCE_SERVICES = Object.freeze([
