@@ -1,0 +1,44 @@
+# Dựng asset dịch vụ AWS
+
+> Đang chạy · Cập nhật 08/12/2026 · COMP-908
+
+## Mục đích
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, Trainium là quả tạ. Luồng dùng chung cho cả 30 nhóm trong danh mục.
+
+## Sơ đồ
+```mermaid
+flowchart TD
+  A[Chọn dịch vụ trong danh mục nhóm] --> B{Đã vẽ ở nhóm số nhỏ hơn?}
+  B -- Có --> E[Tham chiếu asset đã có]
+  B -- Không --> C[Vẽ một vật riêng gợi ý chức năng]
+  C --> H[Ghi vào danh sách nhóm theo thứ tự danh mục]
+  E --> H
+  H --> I[Trang xem thử: thẻ có hình, tên, chức năng, viền màu nhóm, lọc theo nhóm]
+  I --> J[Test và kiểm tra Chrome headless ở theme sáng và tối]
+```
+
+## Các bước
+1. **Chọn dịch vụ** — Mỗi nhóm có một file mã riêng. Dịch vụ giữ đúng tên và thứ tự trong danh mục. Ký hiệu ⚪ 🟡 🟠 chỉ là thông tin, không đổi cách vẽ.
+2. **Vẽ vật riêng** — Mỗi mục có một vật riêng gợi ý chức năng, kể cả mục ⚪. Ví dụ: Spot Instances là chồng xu và thẻ giá, Nitro Enclaves là két sắt. Vật nằm trong ô 56 × 56 trên nền.
+3. **Dịch vụ trùng nhóm** — Dịch vụ đã vẽ ở nhóm số nhỏ hơn thì nhóm sau chỉ tham chiếu. Thông tin đi kèm ghi nhóm gốc.
+4. **Danh sách nhóm** — Nhóm mới được ghi vào danh mục chung. Trang xem thử và lệnh xuất SVG tự đọc danh mục này.
+5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Có bảng 30 màu nhóm và nút lọc theo nhóm.
+6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mỗi dịch vụ có hình khác nhau, bộ lọc đúng, không lỗi console.
+
+## Hướng dẫn cho nhóm mới
+1. Sao chép cấu trúc file Compute: phần vẽ vật, phần khai báo dịch vụ, danh sách nhóm theo thứ tự.
+2. Mỗi mục một vật riêng. Không thêm nhãn tên, huy hiệu, thẻ trạng thái hoặc đế vào hình.
+3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt.
+4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
+5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối lên issue.
+
+## Giới hạn
+- Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
+- Tấm phẳng có độ dày chỉ vẽ đúng khi tấm mỏng. Hình lõm dày có thể sai thứ tự che.
+
+## Lịch sử thay đổi
+| Ngày | Issue | Thay đổi |
+|---|---|---|
+| 08/12 | COMP-908 | Theo quyết định của member: bỏ nhãn tên, đế, huy hiệu ⚪ và thẻ trạng thái. Mỗi mục ⚪ có vật riêng |
+| 08/12 | COMP-908 | Bỏ đế mặc định. Đế thành tùy chọn |
+| 08/12 | COMP-908 | Tạo luồng: khung chung, bảng 30 màu nhóm, 23 asset Compute, mục AWS trên trang xem thử |

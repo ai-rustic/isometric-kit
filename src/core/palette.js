@@ -1,3 +1,5 @@
+import { GROUP_MATERIALS } from "./group-palette.js";
+
 /**
  * Palette and themes. Every colour is a CSS custom property `--iso-<token>`,
  * so a page can switch light/dark (or restyle) without re-rendering.
@@ -44,7 +46,10 @@ export const MATERIALS = {
   hair: "#4b3428",
   charcoal: "#4d4843",
   plum: "#6f5a8f",
+  orange: "#f2a65a",
 };
+
+export { GROUP_MATERIALS };
 
 export const SHADES = ["top", "left", "right"];
 
@@ -79,7 +84,7 @@ function materialShades(base, theme) {
  */
 export function palette(theme = "light") {
   const out = { ...(theme === "dark" ? DARK_BASE : LIGHT_BASE) };
-  for (const [name, hex] of Object.entries(MATERIALS)) {
+  for (const [name, hex] of Object.entries({ ...MATERIALS, ...GROUP_MATERIALS })) {
     const s = materialShades(hex, theme);
     for (const k of SHADES) out[`${name}-${k}`] = s[k];
   }
