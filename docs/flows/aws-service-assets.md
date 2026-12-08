@@ -41,6 +41,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-912 | Theo góp ý của member: PrivateLink dùng ống dẫn đi thẳng từ máy chủ này sang máy chủ kia |
 | 08/12 | COMP-912 | Thêm 28 asset Networking |
 | 08/12 | COMP-911 | Thêm 18 asset Databases |
 | 08/12 | COMP-910 | Theo quyết định của member: S3 và các mục họ S3 dùng kệ chứa object thay cho cái xô. Recycle Bin dùng thùng vuông |

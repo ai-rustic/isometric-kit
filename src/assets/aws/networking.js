@@ -354,18 +354,34 @@ function transitGatewayProp(ctx, c) {
   return out;
 }
 
+/**
+ * PrivateLink layout, relative to the centre of the footprint. Two networks
+ * side by side along x; a square duct runs from the server of one straight
+ * into the server of the other, above the walls, on two short posts.
+ */
+export const PRIVATELINK_LAYOUT = Object.freeze({
+  yards: [{ x: -28, y: -9, w: 18, d: 18 }, { x: 10, y: -9, w: 18, d: 18 }],
+  servers: [{ x: -24, y: -5, z: 2, w: 10, d: 10, h: 15 }, { x: 14, y: -5, z: 2, w: 10, d: 10, h: 15 }],
+  pipe: { x: -14, y: -2.5, z: 7, w: 28, d: 5, h: 5 },
+  posts: [-6, 6],
+});
+
 function privateLinkProp(ctx, c) {
-  const z = c.z;
-  // Two networks joined by a closed pipe on short posts: traffic never leaves AWS.
-  let out = miniVpc(ctx, c.x + 12, c.y - 26, z, "purple");
-  const a = [c.x - 12, c.y + 10, z + 8], b = [c.x + 12, c.y - 10, z + 8];
-  for (const k of [0.3, 0.7]) {
-    const px = a[0] + (b[0] - a[0]) * k, py = a[1] + (b[1] - a[1]) * k;
-    out += roundedBox(ctx, { x: px - 1.5, y: py - 1.5, z, w: 3, d: 3, h: 6, r: 0.6, material: "charcoal" });
-  }
-  out += line3(ctx, a, b, { sw: 8 }) + line3(ctx, a, b, { color: "teal-top", sw: 5.4 });
-  out += line3(ctx, a, b, { color: "#ffffff", sw: 1, opacity: 0.6 });
-  out += miniVpc(ctx, c.x - 28, c.y + 10, z, "blue");
+  const z = c.z, L = PRIVATELINK_LAYOUT;
+  // Two networks joined by a closed duct: traffic goes from one server straight into the other.
+  const at = (b) => ({ ...b, x: c.x + b.x, y: c.y + b.y, z: z + (b.z ?? 0) });
+  const [ya, yb] = L.yards.map(at), [sa, sb] = L.servers.map(at), p = at(L.pipe);
+  const A = yard(ctx, { ...ya, z, rim: 3, material: "blue" });
+  const B = yard(ctx, { ...yb, z, rim: 3, material: "purple" });
+  let out = A.back + A.front(server(ctx, { ...sa, bays: 2 }));
+  out += B.back;
+  for (const u of L.posts) out += roundedBox(ctx, { x: c.x + u - 1.5, y: c.y - 1.5, z, w: 3, d: 3, h: p.z - z, r: 0.6, material: "charcoal" });
+  // The duct, with a light stripe and arrows along its side.
+  out += roundedBox(ctx, { ...p, r: 1.2, material: "teal" });
+  out += onFace(ctx, "left", p.x, p.y + p.d, p.z + p.h,
+    `<path d="M3 1.6H${p.w - 3}" ${ctx.paint({ stroke: "#ffffff", sw: 1, opacity: 0.6 })}/>` +
+    [7, 11, 15, 19].map((u) => `<path d="M${u} 3.2l2.2 -1 -2.2 -1" ${ctx.paint({ stroke: "paperwhite-top", sw: 0.8 })}/>`).join(""));
+  out += B.front(server(ctx, { ...sb, bays: 2 }));
   return out;
 }
 
@@ -610,7 +626,7 @@ export const awsDirectConnect = svc("direct-connect", "AWS Direct Connect", "K�
 export const awsSiteToSiteVpn = svc("site-to-site-vpn", "AWS Site-to-Site VPN", "VPN giữa các hệ thống mạng", siteToSiteVpnProp, 23);
 export const awsClientVpn = svc("client-vpn", "AWS Client VPN", "VPN cho người dùng", clientVpnProp, 30);
 export const awsTransitGateway = svc("transit-gateway", "AWS Transit Gateway", "Hub kết nối mạng", transitGatewayProp, 19);
-export const awsPrivateLink = svc("privatelink", "AWS PrivateLink", "Kết nối riêng tới dịch vụ", privateLinkProp, 14);
+export const awsPrivateLink = svc("privatelink", "AWS PrivateLink", "Kết nối riêng tới dịch vụ", privateLinkProp, 17);
 export const awsGlobalAccelerator = svc("global-accelerator", "AWS Global Accelerator", "Tối ưu kết nối toàn cầu", globalAcceleratorProp, 34);
 export const awsCloudWan = svc("cloud-wan", "AWS Cloud WAN", "Quản lý WAN toàn cầu", cloudWanProp, 30);
 export const awsCloudMap = svc("cloud-map", "AWS Cloud Map", "Service discovery", cloudMapProp, 36);
