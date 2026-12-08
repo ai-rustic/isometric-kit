@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-913
+> Đang chạy · Cập nhật 08/12/2026 · COMP-914
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -22,8 +22,8 @@ flowchart TD
 2. **Vẽ vật riêng** — Mỗi mục có một vật riêng gợi ý chức năng, kể cả mục ⚪. Ví dụ: Spot Instances là chồng xu và thẻ giá, Nitro Enclaves là két sắt. Vật nằm trong ô 56 × 56 trên nền.
 3. **Dịch vụ trùng nhóm** — Dịch vụ đã vẽ ở nhóm số nhỏ hơn thì nhóm sau chỉ tham chiếu. Thông tin đi kèm ghi nhóm gốc.
 4. **Danh sách nhóm** — Nhóm mới được ghi vào danh mục chung. Trang xem thử và lệnh xuất SVG tự đọc danh mục này.
-5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Vùng hình cao bằng nhau, hình đứng trên cạnh dưới, nên tên dịch vụ ở mọi thẻ thẳng hàng. Có bảng 30 màu nhóm và nút lọc theo nhóm.
-6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mỗi dịch vụ có hình khác nhau, không lỗi console. Với mỗi nhóm đã có asset, bộ lọc chỉ hiện thẻ của nhóm đó trên màn hình. Kiểm tra chụp ảnh sáng và tối riêng cho từng nhóm.
+5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Vùng hình cao bằng nhau, hình đứng trên cạnh dưới, nên tên dịch vụ ở mọi thẻ thẳng hàng. Mọi dòng chữ trong thẻ canh giữa, kể cả dòng xuống hàng. Có bảng 30 màu nhóm và nút lọc theo nhóm.
+6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mọi dòng chữ trong thẻ canh giữa, mỗi dịch vụ có hình khác nhau, không lỗi console. Với mỗi nhóm đã có asset, bộ lọc chỉ hiện thẻ của nhóm đó trên màn hình. Kiểm tra chụp ảnh sáng và tối riêng cho từng nhóm.
 
 ## Hướng dẫn cho nhóm mới
 1. Sao chép cấu trúc file Compute: phần vẽ vật, phần khai báo dịch vụ, danh sách nhóm theo thứ tự.
@@ -31,7 +31,7 @@ flowchart TD
 3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
 5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream. Ở Networking: sân có tường rào là VPC, quả địa cầu là mạng toàn cầu, biển chỉ đường là DNS, khối tròn chia đường tới nhiều đích là cân bằng tải, ổ khóa trên đường nối là VPN. Ở AI tạo sinh: các lớp đá là Bedrock, robot là AI agent, bình thí nghiệm là SageMaker, ngôi sao bốn cánh là mô hình Nova, bong bóng lời thoại là trợ lý AI.
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream. Ở Networking: sân có tường rào là VPC, quả địa cầu là mạng toàn cầu, biển chỉ đường là DNS, khối tròn chia đường tới nhiều đích là cân bằng tải, ổ khóa trên đường nối là VPN. Ở AI tạo sinh: các lớp đá là Bedrock, robot là AI agent, bình thí nghiệm là SageMaker, ngôi sao bốn cánh là mô hình Nova, bong bóng lời thoại là trợ lý AI. Ở Học máy: kính lúp là đọc hoặc tìm văn bản, micro là nghe giọng nói, loa là đọc thành tiếng, chữ thập đỏ là bản y tế, mạng bi nối bằng sợi là deep learning, hình người là con người tham gia kiểm duyệt.
 7. Hai vật ở hai đầu một đường nối thì đặt sang trái và sang phải màn hình. Không đặt theo đường chéo từ sau ra trước, vì hai vật sẽ chồng lên nhau.
 
 ## Giới hạn
@@ -41,6 +41,8 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-914 | Theo góp ý của member: mã asset xuống hàng vẫn canh giữa thẻ |
+| 08/12 | COMP-914 | Thêm 18 asset Học máy |
 | 08/12 | COMP-913 | Thêm 23 asset AI tạo sinh |
 | 08/12 | COMP-912 | Theo góp ý của member: PrivateLink dùng ống dẫn đi thẳng từ máy chủ này sang máy chủ kia |
 | 08/12 | COMP-912 | Thêm 28 asset Networking |
