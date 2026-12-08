@@ -11,6 +11,7 @@ import { AWS_GROUPS, awsGroup } from "./groups.js";
 import { COMPUTE_SERVICES } from "./compute.js";
 import { CONTAINERS_SERVICES } from "./containers.js";
 import { STORAGE_SERVICES } from "./storage.js";
+import { DATABASES_SERVICES } from "./databases.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
@@ -19,9 +20,10 @@ export * as awsProps from "./props.js";
 export * from "./compute.js";
 export * from "./containers.js";
 export * from "./storage.js";
+export * from "./databases.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
-const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES };
+const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES, databases: DATABASES_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));

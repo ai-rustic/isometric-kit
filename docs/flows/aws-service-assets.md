@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-910
+> Đang chạy · Cập nhật 08/12/2026 · COMP-911
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -31,7 +31,7 @@ flowchart TD
 3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
 5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS.
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream.
 
 ## Giới hạn
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
@@ -40,6 +40,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-911 | Thêm 18 asset Databases |
 | 08/12 | COMP-910 | Theo quyết định của member: S3 và các mục họ S3 dùng kệ chứa object thay cho cái xô. Recycle Bin dùng thùng vuông |
 | 08/12 | COMP-910 | Thêm 18 asset Storage. Nhà mái dốc thành khối dựng sẵn dùng chung |
 | 08/12 | COMP-909 | Tên dịch vụ ở mọi thẻ thẳng hàng |

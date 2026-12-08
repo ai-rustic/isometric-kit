@@ -41,8 +41,16 @@ const STORAGE = [
   ["AWS Snowball Edge", "🟡"], ["AWS Data Transfer Terminal"],
 ];
 
+// The Databases list from the catalog (COMP-911), in order.
+const DATABASES = [
+  ["Amazon RDS"], ["Amazon RDS Proxy"], ["Amazon RDS Custom"], ["Amazon Aurora"], ["Amazon Aurora Serverless", "⚪"],
+  ["Amazon Aurora DSQL"], ["Amazon DynamoDB"], ["Amazon DynamoDB Accelerator (DAX)"], ["Amazon DocumentDB"],
+  ["Amazon ElastiCache"], ["Amazon MemoryDB"], ["Amazon Neptune"], ["Amazon Neptune Analytics"], ["Amazon Keyspaces"],
+  ["Amazon Timestream for LiveAnalytics", "🟡"], ["Amazon Timestream for InfluxDB"], ["Amazon SimpleDB"], ["Oracle Database@AWS"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -78,9 +86,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers and Storage draw every item themselves: none was drawn in an earlier group", () => {
-  // A group can only refer to a lower-numbered group; no Containers or Storage item is listed there.
-  for (const key of ["containers", "storage"]) {
+test("Containers, Storage and Databases draw every item themselves: none was drawn in an earlier group", () => {
+  // A group can only refer to a lower-numbered group; none of these items is listed there.
+  for (const key of ["containers", "storage", "databases"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -113,7 +121,7 @@ test("drawings carry no label, badge, status tag or base", () => {
   for (const name of Object.keys(AWS_CATALOG)) {
     const svg = awsAssetSVG(name);
     assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
-    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx)/, name);
+    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx|RDS|DATABASES|SQL|DAX)/, name);
     assert.match(svg, new RegExp(`data-aws-group="${AWS_CATALOG[name].meta.group}"`), name);
   }
   // The catalog marks are not part of the data either.
@@ -142,8 +150,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 51);
-  assert.deepEqual(awsServicesOf("databases"), []);
+  assert.equal(AWS_SERVICES.length, 69);
+  assert.deepEqual(awsServicesOf("networking"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
