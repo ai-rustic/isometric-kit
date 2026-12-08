@@ -49,8 +49,19 @@ const DATABASES = [
   ["Amazon Timestream for LiveAnalytics", "🟡"], ["Amazon Timestream for InfluxDB"], ["Amazon SimpleDB"], ["Oracle Database@AWS"],
 ];
 
+// The Networking & Content Delivery list from the catalog (COMP-912), in order.
+const NETWORKING = [
+  ["Amazon VPC"], ["Amazon CloudFront"], ["Amazon Route 53"], ["Amazon Route 53 Resolver"], ["Amazon API Gateway"],
+  ["Elastic Load Balancing (ELB)"], ["Application Load Balancer", "⚪"], ["Network Load Balancer", "⚪"],
+  ["Gateway Load Balancer", "⚪"], ["Classic Load Balancer", "⚪"], ["AWS Direct Connect"], ["AWS Site-to-Site VPN"],
+  ["AWS Client VPN"], ["AWS Transit Gateway"], ["AWS PrivateLink"], ["AWS Global Accelerator"], ["AWS Cloud WAN"],
+  ["AWS Cloud Map"], ["Amazon VPC Lattice"], ["Amazon VPC IP Address Manager"], ["Amazon VPC NAT Gateway"],
+  ["Amazon VPC Traffic Mirroring"], ["AWS Network Manager"], ["Amazon Application Recovery Controller"],
+  ["AWS Verified Access"], ["AWS Interconnect"], ["AWS RTB Fabric"], ["AWS Multipath Resilience"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -86,9 +97,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage and Databases draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases and Networking draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases"]) {
+  for (const key of ["containers", "storage", "databases", "networking"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -121,7 +132,7 @@ test("drawings carry no label, badge, status tag or base", () => {
   for (const name of Object.keys(AWS_CATALOG)) {
     const svg = awsAssetSVG(name);
     assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
-    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx|RDS|DATABASES|SQL|DAX)/, name);
+    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx|RDS|DATABASES|SQL|DAX|VPC|DNS|API|ELB|ALB|NLB|VPN|NAT|WAN|IP)/, name);
     assert.match(svg, new RegExp(`data-aws-group="${AWS_CATALOG[name].meta.group}"`), name);
   }
   // The catalog marks are not part of the data either.
@@ -150,8 +161,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 69);
-  assert.deepEqual(awsServicesOf("networking"), []);
+  assert.equal(AWS_SERVICES.length, 97);
+  assert.deepEqual(awsServicesOf("generative-ai"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
