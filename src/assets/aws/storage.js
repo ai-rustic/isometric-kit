@@ -6,13 +6,13 @@
  *   2. `reference()` for a service drawn in an earlier group (none here: no
  *      Storage item is listed in Compute or Containers)
  *   3. the group list `STORAGE_SERVICES`, in catalog order
- * Motifs: a pail is S3 (objects in a bucket), a file folder is a file system
+ * Motifs: a shelf of objects is S3 (each cell holds one object), a file
+ * folder is a file system
  * (EFS, FSx, File Cache), a hard drive is an EBS volume, a small building is
  * "your own site" (shared with Containers).
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { polyPath, openPath } from "../../core/context.js";
 import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, building } from "./props.js";
@@ -33,33 +33,30 @@ function ring(cx, cy, r, a0, a1, n = 16) {
 }
 
 /**
- * A pail: a cylinder wider at the top (r1) than at the bottom (r0), open,
- * with a band under the rim. Draw what it holds after it, then its handle.
+ * An object shelf: a metal cabinet whose front (left) face is a grid of
+ * cells, each holding one coloured object; a few cells stay empty.
+ * Shelf lines run along the right side.
  */
-function pail(ctx, { cx, cy, z, r0, r1, h, material = "red", inside = "charcoal" }) {
-  const z1 = z + h;
-  const at = (pts, zz) => pts.map((p) => ctx.P(p[0], p[1], zz));
-  const wall = (a0, a1) => polyPath(at(ring(cx, cy, r1, a0, a1), z1).concat(at(ring(cx, cy, r0, a1, a0), z)));
-  const rb = r1 - ((r1 - r0) * 3.5) / h;
-  let out = `<path d="${wall(-45, 45)}" ${ctx.paint({ fill: `${material}-right`, stroke: `${material}-right`, sw: 0.6 })}/>`;
-  out += `<path d="${wall(45, 135)}" ${ctx.paint({ fill: `${material}-left`, stroke: `${material}-left`, sw: 0.6 })}/>`;
-  out += `<path d="${openPath(at(ring(cx, cy, rb, 135, -45, 36), z1 - 3.5))}" ${ctx.paint({ stroke: "ink", sw: 0.9, opacity: 0.55 })}/>`;
-  out += `<path d="${openPath([ctx.P(...ring(cx, cy, r1, 135, 135, 1)[0], z1), ...at(ring(cx, cy, r0, 135, -45, 36), z), ctx.P(...ring(cx, cy, r1, -45, -45, 1)[0], z1)])}" ${ctx.paint({ stroke: "ink" })}/>`;
-  out += onFace(ctx, "top", cx, cy, z1,
-    `<circle r="${r1}" ${ctx.paint({ fill: `${material}-top`, stroke: "ink" })}/>` +
-    `<circle r="${r1 - 2}" ${ctx.paint({ fill: `${inside}-left`, stroke: "ink", sw: 0.8 })}/>`);
-  return out;
-}
-
-/** The handle of a pail: an arc over the opening, across the screen. */
-function pailHandle(ctx, { cx, cy, z, r, hh, material = "charcoal" }) {
-  const pts = [];
-  for (let k = 0; k <= 20; k++) {
-    const t = (k / 20) * Math.PI, u = r * Math.cos(t) * Math.SQRT1_2;
-    pts.push(ctx.P(cx + u, cy - u, z + hh * Math.sin(t)));
+const OBJ = ["red", "blue", "yellow", "green", "purple", "orange", "teal"];
+function shelf(ctx, { x, y, z, w, d, h, cols, rows, material = "charcoal", cell = "panel-left", objects = OBJ, empty = 5 }) {
+  cols = cols ?? Math.max(2, Math.round(w / 12));
+  rows = rows ?? Math.max(1, Math.round(h / 11));
+  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 1.5, material });
+  const cw = (w - 5) / cols, rh = (h - 5) / rows;
+  let face = "";
+  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
+    const u = 2.5 + k * cw, v = 2.5 + r * rh, m = objects[(r * 3 + k * 2) % objects.length];
+    face += `<rect x="${u.toFixed(2)}" y="${v.toFixed(2)}" width="${(cw - 1.5).toFixed(2)}" height="${(rh - 1.5).toFixed(2)}" rx="0.8" ${ctx.paint({ fill: cell, stroke: "ink", sw: 0.6 })}/>`;
+    if ((r + k) % empty !== 3) {
+      const oh = Math.min(6, rh - 3.5);
+      face += `<rect x="${(u + 2).toFixed(2)}" y="${(v + rh - 3 - oh).toFixed(2)}" width="${(cw - 5.5).toFixed(2)}" height="${oh.toFixed(2)}" rx="0.8" ${ctx.paint({ fill: `${m}-left`, stroke: "ink", sw: 0.6 })}/>`;
+    }
   }
-  const d = openPath(pts);
-  return `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: 3.2 })}/><path d="${d}" ${ctx.paint({ stroke: `${material}-top`, sw: 1.6 })}/>`;
+  out += onFace(ctx, "left", x, y + d, z + h, face);
+  let side = "";
+  for (let i = 1; i < rows; i++) side += `<path d="M2 ${(i * rh + 2.5).toFixed(2)}H${d - 2}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.5 })}/>`;
+  out += onFace(ctx, "right", x + w, y + d, z + h, side);
+  return out;
 }
 
 /**
@@ -103,14 +100,8 @@ function loopArrow(ctx, { cx, cy, z, r, from = 200, to = 520, color = "green-lef
 /* ---------- props ---------- */
 
 function s3Prop(ctx, c) {
-  const z = c.z, h = 30;
-  // A pail of objects.
-  let out = pail(ctx, { cx: c.x, cy: c.y, z, r0: 16, r1: 21, h, material: "red" });
-  out += roundedBox(ctx, { x: c.x - 13, y: c.y - 11, z: z + h - 6, w: 11, d: 11, h: 11, r: 1.5, material: "blue" });
-  out += sphere(ctx, { cx: c.x + 7, cy: c.y - 6, cz: z + h + 2, r: 6, fill: "yellow-top" });
-  out += roundedBox(ctx, { x: c.x - 4, y: c.y + 2, z: z + h - 6, w: 10, d: 10, h: 9, r: 1.5, material: "green" });
-  out += pailHandle(ctx, { cx: c.x, cy: c.y, z: z + h, r: 21, hh: 20 });
-  return out;
+  // A shelf of objects, each cell holding one.
+  return shelf(ctx, { x: c.x - 24, y: c.y - 10, z: c.z, w: 48, d: 20, h: 44, cols: 4, rows: 4 });
 }
 
 /** An ice block: a pale box with a shine on its two visible sides. */
@@ -125,10 +116,8 @@ function ice(ctx, { x, y, z, w, d, h }) {
 
 function glacierProp(ctx, c) {
   const z = c.z;
-  // A pail kept frozen in a stack of ice, a snowflake on the front block.
-  let out = ice(ctx, { x: c.x - 26, y: c.y - 24, z, w: 30, d: 26, h: 18 });
-  out += pail(ctx, { cx: c.x - 11, cy: c.y - 11, z: z + 18, r0: 7, r1: 9, h: 11, material: "red" });
-  out += pailHandle(ctx, { cx: c.x - 11, cy: c.y - 11, z: z + 29, r: 9, hh: 8 });
+  // A frosted shelf of objects kept cold, an ice block with a snowflake in front.
+  let out = shelf(ctx, { x: c.x - 27, y: c.y - 25, z, w: 30, d: 16, h: 36, cols: 2, rows: 3, material: "blue", cell: "paperwhite-left", objects: ["blue", "paperwhite", "teal"] });
   out += ice(ctx, { x: c.x, y: c.y + 2, z, w: 26, d: 24, h: 22 });
   let flake = "";
   for (let k = 0; k < 3; k++) {
@@ -141,20 +130,18 @@ function glacierProp(ctx, c) {
 
 function s3ExpressProp(ctx, c) {
   const z = c.z;
-  // One pad (one zone) and a pail on it, speed lines trailing behind.
+  // One pad (one zone) and a shelf of objects on it, speed lines trailing behind.
   let out = cylinder(ctx, { cx: c.x, cy: c.y, z, r: 26, h: 4, material: "yellow" });
   out += onFace(ctx, "top", c.x, c.y, z + 4,
-    [[-20, 4, 10], [-22, 10, 13], [-17, 16, 9]].map(([u, v, l]) => `<path d="M${u} ${v}h${l}" ${ctx.paint({ stroke: "orange-left", sw: 2.2 })}/>`).join(""));
-  out += pail(ctx, { cx: c.x + 4, cy: c.y - 4, z: z + 4, r0: 12, r1: 16, h: 22, material: "purple" });
-  out += pailHandle(ctx, { cx: c.x + 4, cy: c.y - 4, z: z + 26, r: 16, hh: 14 });
+    [[-19, 6, 9], [-20, 12, 12], [-15, 18, 8]].map(([u, v, l]) => `<path d="M${u} ${v}h${l}" ${ctx.paint({ stroke: "orange-left", sw: 2.2 })}/>`).join(""));
+  out += shelf(ctx, { x: c.x - 10, y: c.y - 14, z: z + 4, w: 28, d: 16, h: 30, cols: 3, rows: 3 });
   return out;
 }
 
 function s3TablesProp(ctx, c) {
   const z = c.z;
-  // A small pail behind two stacked tables of rows and columns.
-  let out = pail(ctx, { cx: c.x + 14, cy: c.y - 15, z, r0: 8, r1: 11, h: 16, material: "red" });
-  out += pailHandle(ctx, { cx: c.x + 14, cy: c.y - 15, z: z + 16, r: 11, hh: 10 });
+  // A small shelf of objects behind two stacked tables of rows and columns.
+  let out = shelf(ctx, { x: c.x + 2, y: c.y - 27, z, w: 25, d: 14, h: 26, cols: 2, rows: 2 });
   const x = c.x - 27, y = c.y - 6, w = 40, d = 32;
   out += roundedBox(ctx, { x: x + 2, y: y + 2, z, w, d, h: 4, r: 1.5, material: "teal" });
   out += roundedBox(ctx, { x, y, z: z + 4, w, d, h: 4, r: 1.5, material: "paperwhite" });
@@ -166,12 +153,12 @@ function s3TablesProp(ctx, c) {
 }
 
 function s3VectorsProp(ctx, c) {
-  const z = c.z, h = 20, top = z + h - 2;
-  // A pail with arrows pointing out of it, each ending in a point.
-  let out = pail(ctx, { cx: c.x, cy: c.y, z, r0: 14, r1: 18, h, material: "teal" });
+  const z = c.z, h = 22, top = z + h;
+  // A low shelf of objects with arrows pointing out of it, each ending in a point.
+  let out = shelf(ctx, { x: c.x - 20, y: c.y - 10, z, w: 40, d: 20, h, cols: 4, rows: 2 });
   const rods = [[[-12, -16, 48], "red"], [[16, -8, 42], "yellow"], [[-20, 8, 36], "green"]];
   for (const [[u, v, tz], m] of rods) {
-    const a = ctx.P(c.x + u * 0.15, c.y + v * 0.15, top), b = ctx.P(c.x + u, c.y + v, z + tz);
+    const a = ctx.P(c.x + u * 0.3, c.y + v * 0.3, top), b = ctx.P(c.x + u, c.y + v, z + tz);
     out += `<path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" ${ctx.paint({ stroke: "ink", sw: 3 })}/><path d="M${a[0]} ${a[1]}L${b[0]} ${b[1]}" ${ctx.paint({ stroke: `${m}-left`, sw: 1.6 })}/>`;
     out += sphere(ctx, { cx: c.x + u, cy: c.y + v, cz: z + tz, r: 3.6, fill: `${m}-top` });
   }
@@ -283,13 +270,12 @@ function fileCacheProp(ctx, c) {
 
 function storageGatewayProp(ctx, c) {
   const z = c.z;
-  // Your own building, a gate, and a pail on the far side.
+  // Your own building, a gate, and a shelf of objects on the far side.
   let out = onFace(ctx, "top", c.x, c.y, z, `<path d="M-8 -12V14" ${ctx.paint({ stroke: "ink", sw: 1.4, dash: "3 2.5", opacity: 0.7 })}/>`);
   out += building(ctx, { x: c.x - 27, y: c.y - 27, z, w: 24, d: 18, h: 20, roof: "blue" });
   for (const u of [-4, 16]) out += roundedBox(ctx, { x: c.x + u, y: c.y - 3, z, w: 4, d: 5, h: 24, r: 1, material: "orange" });
   out += roundedBox(ctx, { x: c.x - 6, y: c.y - 4, z: z + 24, w: 28, d: 7, h: 5, r: 1.5, material: "orange" });
-  out += pail(ctx, { cx: c.x - 6, cy: c.y + 18, z, r0: 7, r1: 9.5, h: 13, material: "red" });
-  out += pailHandle(ctx, { cx: c.x - 6, cy: c.y + 18, z: z + 13, r: 9.5, hh: 8 });
+  out += shelf(ctx, { x: c.x - 18, y: c.y + 12, z, w: 22, d: 12, h: 16, cols: 2, rows: 2 });
   return out;
 }
 
@@ -339,13 +325,16 @@ function dlmProp(ctx, c) {
 }
 
 function recycleBinProp(ctx, c) {
-  const z = c.z, h = 30;
-  // A bin with a drive coming back out of it, its lid beside it.
-  let out = cylinder(ctx, { cx: c.x - 18, cy: c.y + 16, z, r: 9, h: 2.5, material: "green" });
-  out += pail(ctx, { cx: c.x + 3, cy: c.y - 3, z, r0: 15, r1: 19, h, material: "green" });
-  out += drive(ctx, { x: c.x - 6, y: c.y - 10, z: z + h - 10, w: 18, d: 14, h: 18 });
-  const arrow = `<path d="M-6 3A6.5 6.5 0 1 1 4 6" ${ctx.paint({ stroke: "paperwhite-top", sw: 1.8 })}/><path d="M0.5 3.5L4.5 6.5 1.5 10" ${ctx.paint({ stroke: "paperwhite-top", sw: 1.8 })}/>`;
-  out += onFace(ctx, "left", c.x + 3, c.y - 3 + 17, z + h - 8, `<g transform="translate(0 6)">${arrow}</g>`);
+  const z = c.z;
+  // A square bin, a drive coming back out of it, a restore arrow on its side.
+  const x = c.x - 18, y = c.y - 16, w = 34, d = 30, h = 26;
+  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 3, material: "green" });
+  out += onFace(ctx, "top", x, y, z + h, `<rect x="2.5" y="2.5" width="${w - 5}" height="${d - 5}" rx="2" ${ctx.paint({ fill: "charcoal-left", stroke: "ink", sw: 0.8 })}/>`);
+  out += drive(ctx, { x: x + 8, y: y + 6, z: z + h - 10, w: 18, d: 14, h: 18 });
+  const arrow = `<path d="M-6 3A6.5 6.5 0 1 1 4 6" ${ctx.paint({ stroke: "paperwhite-top", sw: 2 })}/><path d="M0.5 3.5L4.5 6.5 1.5 10" ${ctx.paint({ stroke: "paperwhite-top", sw: 2 })}/>`;
+  out += onFace(ctx, "left", x, y + d, z + h, `<g transform="translate(${w / 2} ${h / 2 - 2})">${arrow}</g>`);
+  // Its lid, set aside.
+  out += roundedBox(ctx, { x: c.x + 6, y: c.y + 16, z, w: 20, d: 10, h: 3, r: 2, material: "green" });
   return out;
 }
 
@@ -394,9 +383,9 @@ function transferTerminalProp(ctx, c) {
 
 const svc = (id, name, desc, prop, propH) => service({ id, group, name, desc, prop, propH });
 
-export const awsS3 = svc("s3", "Amazon S3", "Object storage", s3Prop, 50);
-export const awsS3Glacier = svc("s3-glacier", "Amazon S3 Glacier", "Lưu trữ dữ liệu dài hạn", glacierProp, 37);
-export const awsS3Express = svc("s3-express-one-zone", "Amazon S3 Express One Zone", "Object storage tốc độ cao", s3ExpressProp, 40);
+export const awsS3 = svc("s3", "Amazon S3", "Object storage", s3Prop, 44);
+export const awsS3Glacier = svc("s3-glacier", "Amazon S3 Glacier", "Lưu trữ dữ liệu dài hạn", glacierProp, 36);
+export const awsS3Express = svc("s3-express-one-zone", "Amazon S3 Express One Zone", "Object storage tốc độ cao", s3ExpressProp, 34);
 export const awsS3Tables = svc("s3-tables", "Amazon S3 Tables", "Lưu trữ bảng Apache Iceberg", s3TablesProp, 26);
 export const awsS3Vectors = svc("s3-vectors", "Amazon S3 Vectors", "Lưu trữ vector", s3VectorsProp, 52);
 export const awsEbs = svc("ebs", "Amazon EBS", "Block storage", ebsProp, 30);
@@ -409,7 +398,7 @@ export const awsFileCache = svc("file-cache", "Amazon File Cache", "Bộ nhớ �
 export const awsStorageGateway = svc("storage-gateway", "AWS Storage Gateway", "Kết nối lưu trữ on-premises và cloud", storageGatewayProp, 30);
 export const awsBackup = svc("backup", "AWS Backup", "Sao lưu tập trung", backupProp, 18);
 export const awsDataLifecycleManager = svc("data-lifecycle-manager", "Amazon Data Lifecycle Manager", "Quản lý vòng đời snapshot", dlmProp, 36);
-export const awsEbsRecycleBin = svc("ebs-recycle-bin", "Amazon EBS Recycle Bin", "Khôi phục snapshot và AMI đã xóa", recycleBinProp, 38);
+export const awsEbsRecycleBin = svc("ebs-recycle-bin", "Amazon EBS Recycle Bin", "Khôi phục snapshot và AMI đã xóa", recycleBinProp, 34);
 export const awsSnowballEdge = svc("snowball-edge", "AWS Snowball Edge", "Thiết bị truyền tải và xử lý dữ liệu", snowballProp, 33);
 export const awsDataTransferTerminal = svc("data-transfer-terminal", "AWS Data Transfer Terminal", "Truyền dữ liệu vật lý tốc độ cao", transferTerminalProp, 38);
 

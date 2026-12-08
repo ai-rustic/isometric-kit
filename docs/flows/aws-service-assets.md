@@ -31,7 +31,7 @@ flowchart TD
 3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
 5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: cái xô là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS.
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS.
 
 ## Giới hạn
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
@@ -40,6 +40,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-910 | Theo quyết định của member: S3 và các mục họ S3 dùng kệ chứa object thay cho cái xô. Recycle Bin dùng thùng vuông |
 | 08/12 | COMP-910 | Thêm 18 asset Storage. Nhà mái dốc thành khối dựng sẵn dùng chung |
 | 08/12 | COMP-909 | Tên dịch vụ ở mọi thẻ thẳng hàng |
 | 08/12 | COMP-909 | Thêm 10 asset Containers. Sửa lỗi bộ lọc nhóm không ẩn thẻ trên màn hình. Kiểm tra bộ lọc và chụp ảnh cho từng nhóm |
