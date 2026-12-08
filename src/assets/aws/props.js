@@ -39,7 +39,9 @@ export function server(ctx, o) {
  * the x–z plane ([x, z] pairs), extruded from y to y + t. The face toward
  * the viewer is the one at y + t. Works for concave outlines when t is small.
  * @param {object} ctx
- * @param {{pts:number[][], y:number, t?:number, material?:string, sw?:number}} o
+ * Set `smooth` for round outlines: side walls then draw without seams and
+ * the back outline gives the silhouette.
+ * @param {{pts:number[][], y:number, t?:number, material?:string, sw?:number, smooth?:boolean}} o
  */
 export function slab(ctx, o) {
   const { pts, y } = o;
@@ -62,9 +64,10 @@ export function slab(ctx, o) {
     walls.push({ quad, n, depth: (a[0] + b[0] + a[1] + b[1]) / 2 });
   }
   walls.sort((p, q) => p.depth - q.depth);
-  let out = "";
+  let out = o.smooth ? `<path d="${polyPath(pts.map((p) => ctx.P(p[0], y, p[1])))}" ${ctx.paint({ fill: `${m}-right`, stroke: "ink", sw: o.sw })}/>` : "";
   for (const wl of walls) {
-    out += `<path d="${polyPath(wl.quad.map((p) => ctx.P(...p)))}" ${ctx.paint({ fill: `${m}-${shadeFor(wl.n)}`, stroke: "ink", sw: 0.9 })}/>`;
+    const fill = `${m}-${shadeFor(wl.n)}`;
+    out += `<path d="${polyPath(wl.quad.map((p) => ctx.P(...p)))}" ${ctx.paint({ fill, stroke: o.smooth ? fill : "ink", sw: o.smooth ? 0.6 : 0.9 })}/>`;
   }
   out += `<path d="${polyPath(pts.map((p) => ctx.P(p[0], y + t, p[1])))}" ${ctx.paint({ fill: `${m}-left`, stroke: "ink", sw: o.sw })}/>`;
   return out;

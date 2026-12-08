@@ -11,8 +11,8 @@ import { AWS_GROUPS, awsGroup } from "./groups.js";
 import { COMPUTE_SERVICES } from "./compute.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
-export { BASE as AWS_BASE, PROP_SPAN as AWS_PROP_SPAN, AWS_STATUS, awsFrame, awsBase, awsBadge, awsStatusTag } from "./frame.js";
-export { service as awsDefineService, variant as awsDefineVariant, reference as awsDefineReference } from "./service.js";
+export { AWS_SPAN, awsItem } from "./frame.js";
+export { service as awsDefineService, reference as awsDefineReference } from "./service.js";
 export * as awsProps from "./props.js";
 export * from "./compute.js";
 
@@ -31,12 +31,9 @@ export const awsAssetName = (make) => `aws-${make.meta.group}-${make.meta.id}`;
 /** Asset sheet entries for the preview page and the SVG export. */
 export const AWS_CATALOG = Object.freeze(Object.fromEntries(AWS_SERVICES.map((make) => [awsAssetName(make), make])));
 
-/**
- * Standalone SVG of an AWS catalog entry.
- * `opts.base: true` draws the group-coloured base; other options go to `toSVG`.
- */
-export function awsAssetSVG(name, { base = false, ...opts } = {}) {
+/** Standalone SVG of an AWS catalog entry. */
+export function awsAssetSVG(name, opts = {}) {
   const make = AWS_CATALOG[name];
   if (!make) throw new Error(`Unknown AWS asset: ${name}`);
-  return toSVG(make({ base }), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });
+  return toSVG(make(), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });
 }

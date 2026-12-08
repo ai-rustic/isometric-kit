@@ -144,12 +144,8 @@ try {
     const kit = await import("/src/index.js");
     const total = Object.keys(kit.AWS_CATALOG).length;
     const per = (t) => document.querySelectorAll(`#aws-${t} .card`).length;
-    const tagOverflow = [];
-    for (const g of document.querySelectorAll(".iso-aws-badge, .iso-aws-status")) {
-      const rect = g.querySelectorAll("rect")[1].getBBox();
-      const text = g.querySelector("text").getBBox();
-      if (text.x < rect.x || text.x + text.width > rect.x + rect.width - 3) tagOverflow.push(g.textContent);
-    }
+    // The drawings carry no text labels: names live on the card.
+    const labels = document.querySelectorAll("#aws .iso-pill, #aws .iso-aws-badge, #aws .iso-aws-status").length;
     const visible = () => [...document.querySelectorAll("#aws .card")].filter((c) => !c.hidden);
     document.querySelector('.aws-filter button[data-group="compute"]').click();
     const compute = visible();
@@ -157,35 +153,18 @@ try {
     const pressed = document.querySelector('.aws-filter button[data-group="compute"]').getAttribute("aria-pressed");
     const emptyDisabled = document.querySelector('.aws-filter button[data-group="storage"]').disabled === (kit.awsServicesOf("storage").length === 0);
     document.querySelector('.aws-filter button[data-group=""]').click();
-    return { total, light: per("light"), dark: per("dark"), tagOverflow, compute: compute.length, onlyCompute, pressed, emptyDisabled, all: visible().length,
+    return { total, light: per("light"), dark: per("dark"), labels, compute: compute.length, onlyCompute, pressed, emptyDisabled, all: visible().length,
       computeCount: kit.awsServicesOf("compute").length, swatches: document.querySelectorAll("#aws-light .swatches > div").length };
   });
   check(aws.light === aws.total && aws.dark === aws.total, `AWS: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
   check(aws.swatches === 30, `AWS: the palette shows 30 group colours (${aws.swatches})`);
-  check(aws.tagOverflow.length === 0, `AWS: badge and status text fit their tags${aws.tagOverflow.length ? " -> " + aws.tagOverflow.join(", ") : ""}`);
+  check(aws.labels === 0, `AWS: no name pill, badge or status tag inside the drawings (${aws.labels})`);
   check(aws.onlyCompute && aws.compute === aws.computeCount * 2 && aws.pressed === "true", `AWS: the Compute filter shows only Compute cards (${aws.compute})`);
   check(aws.emptyDisabled, "AWS: groups without assets cannot be selected");
   check(aws.all === aws.total * 2, "AWS: 'Tất cả' shows every card again");
   for (const theme of ["light", "dark"]) {
     await page.locator(`#aws-${theme}`).screenshot({ path: `${OUT}/aws-${theme}.png` });
   }
-  // The base is off by default and the toggle turns it on and off.
-  const baseCount = () => page.evaluate(() => document.querySelectorAll('#aws [data-aws-base="true"]').length);
-  const before = await baseCount();
-  await page.locator("#aws-base").check();
-  const on = await baseCount();
-  const clippedOn = await page.evaluate(() => [...document.querySelectorAll("#aws svg.iso-svg")].filter((svg) => {
-    const vb = svg.viewBox.baseVal;
-    return [...svg.querySelectorAll(".iso-solids > g, .iso-overlay > g")].some((g) => {
-      const b = g.getBBox();
-      return b.x < -0.5 || b.y < -0.5 || b.x + b.width > vb.width + 0.5 || b.y + b.height > vb.height + 0.5;
-    });
-  }).length);
-  await page.locator(`#aws-light`).screenshot({ path: `${OUT}/aws-light-base.png` });
-  await page.locator("#aws-base").uncheck();
-  const after = await baseCount();
-  check(before === 0 && on === aws.total * 2 && after === 0, `AWS: no base by default, the toggle shows it (${before} -> ${on} -> ${after})`);
-  check(clippedOn === 0, "AWS: nothing is clipped with the base on");
   await page.locator(".aws-filter").screenshot({ path: `${OUT}/aws-filter.png` });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });

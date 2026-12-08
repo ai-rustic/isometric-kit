@@ -1,8 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  AWS_GROUPS, AWS_SERVICES, AWS_CATALOG, AWS_STATUS, GROUP_MATERIALS, awsAssetSVG, awsServicesOf, awsGroup,
-  awsDefineService, awsDefineVariant, awsDefineReference, awsEc2, awsAppRunner, awsGraviton, palette, toSVG, themeCSS,
+  AWS_GROUPS, AWS_SERVICES, AWS_CATALOG, GROUP_MATERIALS, awsAssetSVG, awsServicesOf, awsGroup,
+  awsDefineService, awsDefineReference, awsEc2, awsGraviton, palette, toSVG, themeCSS,
 } from "../src/index.js";
 
 // ---- colour distance (CIE76) ----
@@ -15,7 +15,7 @@ function lab(hex) {
 }
 const dE = (a, b) => { const A = lab(a), B = lab(b); return Math.hypot(A[0] - B[0], A[1] - B[1], A[2] - B[2]); };
 
-// The Compute list from the catalog (COMP-908), in order. ⚪ = component.
+// The Compute list from the catalog (COMP-908), in order. Marks are information only.
 const COMPUTE = [
   ["Amazon EC2"], ["Amazon EC2 Auto Scaling"], ["Amazon EC2 Image Builder"], ["Amazon EC2 Instance Connect"],
   ["Amazon EC2 Spot Instances", "⚪"], ["Amazon Lightsail"], ["AWS Lambda"], ["AWS Batch"], ["AWS Elastic Beanstalk"],
@@ -53,15 +53,18 @@ test("group colours stay distinguishable in the light and the dark theme", () =>
 test("every Compute item of the catalog has an asset, in catalog order", () => {
   const list = awsServicesOf("compute");
   assert.deepEqual(list.map((m) => m.meta.name), COMPUTE.map((c) => c[0]));
-  list.forEach((make, i) => {
-    const mark = COMPUTE[i][1];
-    assert.equal(make.meta.component, mark === "⚪", make.meta.name);
-    if (mark === "⚪") assert.ok(make.meta.variantOf, `${make.meta.name} is a variant`);
-    if (mark === "🟡") assert.equal(make.meta.status, "maintenance");
-    if (!mark) assert.equal(make.meta.status, null);
-    assert.equal(make.meta.group, "compute");
-  });
+  for (const make of list) assert.equal(make.meta.group, "compute");
   assert.equal(new Set(list.map((m) => m.meta.id)).size, list.length);
+});
+
+test("every service has its own drawing, ⚪ items included", () => {
+  const draw = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/data-aws-service="[^"]+"/, "");
+  const seen = new Map();
+  for (const make of awsServicesOf("compute")) {
+    const svg = draw(make);
+    assert.ok(!seen.has(svg), `${make.meta.name} draws the same as ${seen.get(svg)}`);
+    seen.set(svg, make.meta.name);
+  }
 });
 
 test("every AWS asset renders to a well-formed SVG in every theme", () => {
@@ -78,61 +81,34 @@ test("every AWS asset renders to a well-formed SVG in every theme", () => {
   }
 });
 
-test("the base is off by default and on with base: true", () => {
-  const plain = awsAssetSVG("aws-compute-ec2");
-  assert.doesNotMatch(plain, />01 COMPUTE</);
-  assert.doesNotMatch(plain, /data-aws-base/);
-  assert.doesNotMatch(plain, /--iso-aws-compute-left/);
-  // The group still shows: a dot in the group colour inside the name pill.
-  assert.match(plain, /iso-pill-dot[^>]*--iso-aws-compute-top/);
-  const based = awsAssetSVG("aws-compute-ec2", { base: true });
-  assert.match(based, />01 COMPUTE</);
-  assert.match(based, /data-aws-base="true"/);
-  // Without the base the asset is smaller.
-  const size = (svg) => svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
-  assert.ok(size(plain)[0] < size(based)[0]);
-  // Every asset renders cleanly with the base too.
-  for (const name of Object.keys(AWS_CATALOG)) assert.doesNotMatch(awsAssetSVG(name, { base: true, theme: "dark" }), /NaN|undefined/, name);
-});
-
-test("the frame carries the name, the ⚪ badge and the status tag", () => {
-  const ec2 = awsAssetSVG("aws-compute-ec2");
-  assert.match(ec2, /data-aws-group="compute"/);
-  assert.match(ec2, /data-aws-service="ec2"/);
-  assert.match(ec2, />EC2</);
-  assert.doesNotMatch(ec2, /iso-aws-badge|iso-aws-status/);
-  const spot = awsAssetSVG("aws-compute-ec2-spot-instances");
-  assert.match(spot, /iso-aws-badge/);
-  assert.match(spot, />SPOT</);
-  const runner = toSVG(awsAppRunner({ id: "ar" }), { idPrefix: "t" });
-  assert.match(runner, /iso-aws-status/);
-  assert.match(runner, /data-aws-status="maintenance"/);
-  assert.match(runner, new RegExp(AWS_STATUS.maintenance.text));
-  assert.match(runner, /data-iso-item="ar-name"/);
+test("drawings carry no label, badge, status tag or base", () => {
+  for (const name of Object.keys(AWS_CATALOG)) {
+    const svg = awsAssetSVG(name);
+    assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
+    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|EC2)/, name);
+    assert.match(svg, /data-aws-group="compute"/, name);
+  }
+  // The catalog marks are not part of the data either.
+  assert.deepEqual(Object.keys(awsEc2.meta).sort(), ["desc", "group", "id", "name", "refersTo"]);
 });
 
 test("factories take a position and compose with other items", () => {
-  const items = [awsEc2({ x: 0, y: 0, id: "a" }), awsGraviton({ x: 120, y: 0, id: "b" })].flat();
+  const items = [awsEc2({ x: 0, y: 0, id: "a" }), awsGraviton({ x: 120, y: 0, id: "b" })];
   const svg = toSVG(items, { idPrefix: "t" });
   assert.match(svg, /data-iso-item="a"/);
   assert.match(svg, /data-iso-item="b"/);
   const box = items.find((it) => it.id === "b").box;
-  assert.equal(box.x + box.w / 2, 120 + 38);
+  assert.equal(box.x, 120);
 });
 
-test("variants and references keep their links", () => {
-  const svc = awsDefineService({ id: "demo", group: "compute", name: "Demo", label: "Demo", desc: "d", prop: () => "", propH: 10 });
-  const v = awsDefineVariant(svc, { id: "demo-chip", name: "Demo Chip", label: "Chip", desc: "c", badge: "chip" });
-  assert.equal(v.meta.variantOf, "compute/demo");
-  assert.ok(v.meta.component);
-  assert.throws(() => awsDefineVariant(svc, { id: "x", name: "X", label: "X", desc: "x" }), /badge/);
+test("references keep their links", () => {
   // A later group lists EC2 again: it reuses the drawing, records the link.
   const ref = awsDefineReference(awsEc2, { group: "hybrid-edge", desc: "EC2 tại edge" });
   assert.equal(ref.meta.refersTo, "compute/ec2");
   assert.equal(ref.meta.group, "hybrid-edge");
   assert.equal(toSVG(ref({ id: "r" }), { idPrefix: "t" }), toSVG(awsEc2({ id: "r" }), { idPrefix: "t" }));
-  assert.throws(() => awsDefineService({ id: "bad", group: "nope", name: "n", label: "l", desc: "d" }));
-  assert.throws(() => awsDefineService({ id: "bad", group: "compute", name: "n", label: "l", desc: "d", status: "gone" }));
+  assert.throws(() => awsDefineService({ id: "bad", group: "nope", name: "n", desc: "d", prop: () => "" }));
+  assert.throws(() => awsDefineService({ id: "bad", group: "compute", name: "n", desc: "d" }), /prop/);
 });
 
 test("the AWS registry lists every group's services once", () => {

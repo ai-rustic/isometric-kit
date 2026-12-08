@@ -2,16 +2,17 @@
  * Group 1 · Compute – Điện toán đám mây (23 items).
  *
  * Template for every AWS group file:
- *   1. one `service()` per service, with an original prop drawing
- *   2. one `variant()` per ⚪ item (a badge on an existing prop)
- *   3. `reference()` for a service drawn in an earlier group (none here:
+ *   1. one `service()` per catalog item, each with its own prop drawing
+ *      (⚪ items too: catalog marks are information only)
+ *   2. `reference()` for a service drawn in an earlier group (none here:
  *      Compute is group 1)
- *   4. the group list `<GROUP>_SERVICES`, in catalog order
- * Props draw around c = the centre of the base top; keep them inside ±28.
+ *   3. the group list `<GROUP>_SERVICES`, in catalog order
+ * Props draw around c = the centre of the footprint on the ground; keep
+ * them inside ±28 so every service has the same footprint.
  */
 
-import { roundedBox, cylinder, onFace } from "../../core/shapes.js";
-import { service, variant } from "./service.js";
+import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
+import { service } from "./service.js";
 import { server, slab, crate, container, chip, ghostBox, faceIcon } from "./props.js";
 
 const group = "compute";
@@ -174,37 +175,155 @@ function serverlessRepoProp(ctx, c) {
   return out;
 }
 
-const chipProp = (mark, die) => (ctx, c) => chip(ctx, { x: c.x - 24, y: c.y - 24, z: c.z, s: 48, mark, die });
+function spotProp(ctx, c) {
+  const z = c.z;
+  let out = "";
+  // Coin stacks: spare capacity bought at a discount.
+  for (const [u, v, n] of [[-12, -14, 5], [6, -12, 3], [-16, 4, 2]]) {
+    for (let k = 0; k < n; k++) out += cylinder(ctx, { cx: c.x + u, cy: c.y + v, z: z + k * 3.5, r: 8, h: 3.5, material: "yellow" });
+  }
+  // A price tag standing in front, with a percent sign.
+  const tx = c.x - 4, ty = c.y + 12, t = 2;
+  out += slab(ctx, { y: ty, t, material: "paperwhite", pts: [[tx, z], [tx + 24, z], [tx + 24, z + 18], [tx + 12, z + 26], [tx, z + 18]] });
+  out += onFace(ctx, "left", tx, ty + t, z + 26,
+    `<circle cx="12" cy="5.5" r="2" ${ctx.paint({ fill: "paper", stroke: "ink", sw: 0.8 })}/>` +
+    `<text x="12" y="20" font-size="10" font-weight="700" text-anchor="middle" ${ctx.paint({ fill: "red-top" })}>%</text>`);
+  return out;
+}
+
+function parallelClusterProp(ctx, c) {
+  const z = c.z;
+  const nodes = [[-26, -26], [14, -26], [-26, 14], [14, 14]];
+  // Cables on the floor from the head node to each compute node.
+  let cables = "";
+  for (const [u, v] of nodes) cables += `<path d="M0 0L${u + 6} ${v + 6}" ${ctx.paint({ stroke: "ink", sw: 1.2, dash: "3 2", opacity: 0.7 })}/>`;
+  let out = onFace(ctx, "top", c.x, c.y, z, cables);
+  const node = ([u, v]) => server(ctx, { x: c.x + u, y: c.y + v, z, w: 12, d: 12, h: 16, bays: 2, light: "blue-top" });
+  out += node(nodes[0]) + node(nodes[1]) + node(nodes[2]);
+  // Head node in the middle.
+  out += cylinder(ctx, { cx: c.x, cy: c.y, z, r: 9, h: 16, material: "teal" });
+  out += onFace(ctx, "top", c.x, c.y, z + 16, `<circle r="4" ${ctx.paint({ fill: "teal-left", stroke: "ink", sw: 0.8 })}/>`);
+  out += node(nodes[3]);
+  return out;
+}
+
+function linuxProp(ctx, c) {
+  const z = c.z, w = 44, d = 40, x = c.x - w / 2, y = c.y - d / 2, gap = 7, ph = 5;
+  const layers = ["charcoal", "blue", "green"];
+  let out = "";
+  layers.forEach((m, i) => {
+    const lz = z + i * (ph + gap);
+    out += roundedBox(ctx, { x, y, z: lz, w, d, h: ph, r: 3, material: m });
+    if (i < layers.length - 1) {
+      for (const [u, v] of [[5, 5], [w - 5, 5], [5, d - 5], [w - 5, d - 5]]) out += cylinder(ctx, { cx: x + u, cy: y + v, z: lz + ph, r: 1.6, h: gap, material: "metal" });
+    }
+  });
+  // A shell prompt on the top layer.
+  out += onFace(ctx, "top", x, y, z + 2 * (ph + gap) + ph,
+    `<text x="${w / 2}" y="${d / 2 + 4}" font-size="12" font-weight="700" text-anchor="middle" ${ctx.paint({ fill: "ink" })}>&gt;_</text>`);
+  return out;
+}
+
+function nitroSystemProp(ctx, c) {
+  const z = c.z;
+  // A slot on the ground and an expansion card standing in it.
+  let out = roundedBox(ctx, { x: c.x - 26, y: c.y - 6, z, w: 52, d: 12, h: 6, r: 2, material: "charcoal" });
+  const x = c.x - 23, y = c.y - 2, w = 46, h = 30;
+  out += roundedBox(ctx, { x, y, z: z + 6, w, d: 3, h, r: 1, material: "green" });
+  let face = "";
+  for (let i = 0; i < 9; i++) face += `<rect x="${4 + i * 4.4}" y="${h - 5}" width="2.6" height="4" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.4 })}/>`;
+  face += `<rect x="5" y="5" width="15" height="13" rx="1.5" ${ctx.paint({ fill: "charcoal-top", stroke: "ink", sw: 0.8 })}/>`;
+  face += `<rect x="24" y="6" width="8" height="6" rx="1" ${ctx.paint({ fill: "charcoal-top", stroke: "ink", sw: 0.7 })}/>`;
+  face += `<circle cx="38" cy="12" r="5.5" ${ctx.paint({ fill: "metal-left", stroke: "ink", sw: 0.8 })}/><path d="M38 6.5v11M32.5 12h11" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.6 })}/>`;
+  out += onFace(ctx, "left", x, y + 3, z + 6 + h, face);
+  return out;
+}
+
+function enclavesProp(ctx, c) {
+  const z = c.z, w = 36, d = 32, h = 34, x = c.x - w / 2, y = c.y - d / 2;
+  let out = "";
+  for (const [u, v] of [[4, 4], [w - 4, 4], [4, d - 4], [w - 4, d - 4]]) out += cylinder(ctx, { cx: x + u, cy: y + v, z, r: 2, h: 3, material: "charcoal" });
+  out += roundedBox(ctx, { x, y, z: z + 3, w, d, h, r: 3, material: "metal" });
+  // A vault door with a dial and a handle on the front.
+  out += onFace(ctx, "left", x, y + d, z + 3 + h,
+    `<rect x="4" y="4" width="${w - 8}" height="${h - 8}" rx="2" ${ctx.paint({ fill: "metal-right", stroke: "ink", sw: 1 })}/>` +
+    `<circle cx="${w / 2 - 3}" cy="${h / 2}" r="7" ${ctx.paint({ fill: "panel-left", stroke: "ink", sw: 1 })}/>` +
+    `<path d="M${w / 2 - 3} ${h / 2 - 7}v3M${w / 2 - 3} ${h / 2 + 4}v3M${w / 2 - 10} ${h / 2}h3M${w / 2 + 1} ${h / 2}h3" ${ctx.paint({ stroke: "metal-top", sw: 0.9 })}/>` +
+    `<path d="M${w - 9} ${h / 2 - 6}v12" ${ctx.paint({ stroke: "ink", sw: 2.2 })}/>`);
+  return out;
+}
+
+function sandboxesProp(ctx, c) {
+  const z = c.z, w = 50, d = 46, x = c.x - w / 2, y = c.y - d / 2;
+  // A tray of sand: what runs inside stays inside.
+  let out = roundedBox(ctx, { x, y, z, w, d, h: 8, r: 3, material: "red" });
+  out += onFace(ctx, "top", x, y, z + 8,
+    `<rect x="4" y="4" width="${w - 8}" height="${d - 8}" rx="2" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.8 })}/>` +
+    `<path d="M10 12q4 -2 8 0M28 30q4 -2 8 0M14 34q3 -2 6 0" ${ctx.paint({ stroke: "yellow-right", sw: 1 })}/>`);
+  out += roundedBox(ctx, { x: c.x - 12, y: c.y - 10, z: z + 8, w: 14, d: 14, h: 14, r: 2, material: "teal" });
+  out += cylinder(ctx, { cx: c.x + 12, cy: c.y + 10, z: z + 8, r: 5, h: 9, material: "blue" });
+  return out;
+}
+
+const gravitonProp = (ctx, c) => chip(ctx, { x: c.x - 24, y: c.y - 24, z: c.z, s: 48, mark: "ARM" });
+
+function inferentiaProp(ctx, c) {
+  const z = c.z;
+  // A crystal ball on a stand: a model answering questions.
+  let out = cylinder(ctx, { cx: c.x, cy: c.y, z, r: 15, h: 6, material: "charcoal" });
+  out += cylinder(ctx, { cx: c.x, cy: c.y, z: z + 6, r: 8, h: 4, material: "plum" });
+  out += sphere(ctx, { cx: c.x, cy: c.y, cz: z + 23, r: 13, fill: "purple-top" });
+  const [sx, sy] = ctx.P(c.x, c.y, z + 23);
+  out += `<path d="M${sx - 7} ${sy + 3}l4 -4 4 3 5 -6" ${ctx.paint({ stroke: "plum-top", sw: 1.4 })}/>` +
+    [[-7, 3], [-3, -1], [1, 2], [6, -4]].map(([u, v]) => `<circle cx="${sx + u}" cy="${sy + v}" r="1.5" ${ctx.paint({ fill: "plum-top" })}/>`).join("");
+  return out;
+}
+
+function trainiumProp(ctx, c) {
+  const z = c.z, R = 13, zc = z + R;
+  // A dumbbell lying along y: training.
+  const disc = (yy) => {
+    const pts = [];
+    for (let k = 0; k < 48; k++) {
+      const a = (k / 48) * Math.PI * 2;
+      pts.push([c.x + R * Math.cos(a), zc + R * Math.sin(a)]);
+    }
+    return slab(ctx, { y: yy, t: 6, material: "charcoal", pts, smooth: true });
+  };
+  let out = disc(c.y - 22);
+  out += roundedBox(ctx, { x: c.x - 2.5, y: c.y - 16, z: zc - 2.5, w: 5, d: 32, h: 5, r: 2, material: "metal" });
+  out += disc(c.y + 16);
+  out += onFace(ctx, "left", c.x - R, c.y + 22, zc + R, `<circle cx="${R}" cy="${R}" r="4" ${ctx.paint({ fill: "teal-top", stroke: "ink", sw: 0.9 })}/>`);
+  return out;
+}
 
 /* ---------- services ---------- */
 
-export const awsEc2 = service({ id: "ec2", group, name: "Amazon EC2", label: "EC2", desc: "Máy chủ ảo", prop: ec2Prop, propH: 40 });
-export const awsEc2AutoScaling = service({ id: "ec2-auto-scaling", group, name: "Amazon EC2 Auto Scaling", label: "EC2 Auto Scaling", desc: "Tự động mở rộng máy chủ", prop: ec2AutoScalingProp, propH: 38 });
-export const awsEc2ImageBuilder = service({ id: "ec2-image-builder", group, name: "Amazon EC2 Image Builder", label: "EC2 Image Builder", desc: "Tự động xây dựng image máy chủ", prop: imageBuilderProp, propH: 38 });
-export const awsEc2InstanceConnect = service({ id: "ec2-instance-connect", group, name: "Amazon EC2 Instance Connect", label: "EC2 Instance Connect", desc: "Kết nối an toàn tới EC2", prop: instanceConnectProp, propH: 34 });
-export const awsEc2SpotInstances = variant(awsEc2, { id: "ec2-spot-instances", name: "Amazon EC2 Spot Instances", label: "EC2 Spot", desc: "Máy chủ sử dụng công suất dư thừa", badge: "spot" });
-export const awsLightsail = service({ id: "lightsail", group, name: "Amazon Lightsail", label: "Lightsail", desc: "Máy chủ VPS đơn giản", prop: lightsailProp, propH: 50 });
-export const awsLambda = service({ id: "lambda", group, name: "AWS Lambda", label: "Lambda", desc: "Điện toán serverless", prop: lambdaProp, propH: 54 });
-export const awsBatch = service({ id: "batch", group, name: "AWS Batch", label: "Batch", desc: "Xử lý tác vụ hàng loạt", prop: batchProp, propH: 38 });
-export const awsElasticBeanstalk = service({ id: "elastic-beanstalk", group, name: "AWS Elastic Beanstalk", label: "Elastic Beanstalk", desc: "Triển khai ứng dụng tự động", prop: beanstalkProp, propH: 50 });
-export const awsAppRunner = service({ id: "app-runner", group, name: "AWS App Runner", label: "App Runner", desc: "Triển khai ứng dụng web từ code hoặc container", status: "maintenance", prop: appRunnerProp, propH: 22 });
-export const awsFargate = service({ id: "fargate", group, name: "AWS Fargate", label: "Fargate", desc: "Serverless compute cho container", prop: fargateProp, propH: 26 });
-export const awsAutoScaling = service({ id: "auto-scaling", group, name: "AWS Auto Scaling", label: "Auto Scaling", desc: "Tự động điều chỉnh tài nguyên", prop: autoScalingProp, propH: 31 });
-export const awsApplicationAutoScaling = service({ id: "application-auto-scaling", group, name: "AWS Application Auto Scaling", label: "Application Auto Scaling", desc: "Mở rộng tài nguyên ứng dụng", prop: appAutoScalingProp, propH: 40 });
-export const awsParallelComputingService = service({ id: "parallel-computing-service", group, name: "AWS Parallel Computing Service (PCS)", label: "Parallel Computing (PCS)", desc: "Điện toán hiệu năng cao", prop: pcsProp, propH: 38 });
-export const awsParallelCluster = variant(awsParallelComputingService, { id: "parallelcluster", name: "AWS ParallelCluster", label: "ParallelCluster", desc: "Quản lý cụm HPC", badge: "cluster" });
-export const awsServerlessApplicationRepository = service({ id: "serverless-application-repository", group, name: "AWS Serverless Application Repository", label: "Serverless App Repository", desc: "Kho ứng dụng serverless", prop: serverlessRepoProp, propH: 45 });
-export const awsAmazonLinux = variant(awsEc2, { id: "amazon-linux", name: "Amazon Linux", label: "Amazon Linux", desc: "Hệ điều hành Linux của AWS", badge: "os",
-  detail: (ctx, c) => onFace(ctx, "right", c.x + 17, c.y + 15, c.z + 40, `<text x="15" y="20" font-size="9" font-weight="700" text-anchor="middle" ${ctx.paint({ fill: "ink" })}>&gt;_</text>`) });
-export const awsNitroSystem = variant(awsEc2, { id: "nitro-system", name: "AWS Nitro System", label: "Nitro System", desc: "Nền tảng ảo hóa và bảo mật EC2", badge: "nitro",
-  detail: (ctx, c) => onFace(ctx, "right", c.x + 17, c.y + 15, c.z + 40, `<rect x="7" y="8" width="16" height="12" rx="1.5" ${ctx.paint({ fill: "green-right", stroke: "ink", sw: 0.8 })}/><path d="M10 11h10M10 14h7M10 17h9" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.6 })}/>`) });
-export const awsNitroEnclaves = variant(awsEc2, { id: "nitro-enclaves", name: "AWS Nitro Enclaves", label: "Nitro Enclaves", desc: "Môi trường xử lý dữ liệu biệt lập", badge: "enclave",
-  detail: (ctx, c) => faceIcon(ctx, "right", [c.x + 17, c.y + 15, c.z + 40], "lock", 15, 15, 13) });
-export const awsNitroSandboxes = variant(awsEc2, { id: "nitro-sandboxes", name: "AWS Nitro Sandboxes", label: "Nitro Sandboxes", desc: "Môi trường thực thi cô lập", badge: "sandbox",
-  prop: (ctx, c) => onFace(ctx, "top", c.x - 25, c.y - 24, c.z, `<rect width="50" height="48" rx="4" ${ctx.paint({ stroke: "ink", sw: 1.1, dash: "4 3" })}/>`) + ec2Prop(ctx, c) });
-export const awsGraviton = variant(awsEc2, { id: "graviton", name: "AWS Graviton", label: "Graviton", desc: "Bộ xử lý ARM", badge: "arm cpu", prop: chipProp("ARM"), propH: 9 });
-export const awsInferentia = variant(awsEc2, { id: "inferentia", name: "AWS Inferentia", label: "Inferentia", desc: "Chip AI inference", badge: "inference", prop: chipProp("INF", "plum"), propH: 9 });
-export const awsTrainium = variant(awsEc2, { id: "trainium", name: "AWS Trainium", label: "Trainium", desc: "Chip huấn luyện AI", badge: "training", prop: chipProp("TRN", "teal"), propH: 9 });
+const svc = (id, name, desc, prop, propH) => service({ id, group, name, desc, prop, propH });
+
+export const awsEc2 = svc("ec2", "Amazon EC2", "Máy chủ ảo", ec2Prop, 40);
+export const awsEc2AutoScaling = svc("ec2-auto-scaling", "Amazon EC2 Auto Scaling", "Tự động mở rộng máy chủ", ec2AutoScalingProp, 38);
+export const awsEc2ImageBuilder = svc("ec2-image-builder", "Amazon EC2 Image Builder", "Tự động xây dựng image máy chủ", imageBuilderProp, 38);
+export const awsEc2InstanceConnect = svc("ec2-instance-connect", "Amazon EC2 Instance Connect", "Kết nối an toàn tới EC2", instanceConnectProp, 34);
+export const awsEc2SpotInstances = svc("ec2-spot-instances", "Amazon EC2 Spot Instances", "Máy chủ sử dụng công suất dư thừa", spotProp, 26);
+export const awsLightsail = svc("lightsail", "Amazon Lightsail", "Máy chủ VPS đơn giản", lightsailProp, 50);
+export const awsLambda = svc("lambda", "AWS Lambda", "Điện toán serverless", lambdaProp, 54);
+export const awsBatch = svc("batch", "AWS Batch", "Xử lý tác vụ hàng loạt", batchProp, 38);
+export const awsElasticBeanstalk = svc("elastic-beanstalk", "AWS Elastic Beanstalk", "Triển khai ứng dụng tự động", beanstalkProp, 50);
+export const awsAppRunner = svc("app-runner", "AWS App Runner", "Triển khai ứng dụng web từ code hoặc container", appRunnerProp, 22);
+export const awsFargate = svc("fargate", "AWS Fargate", "Serverless compute cho container", fargateProp, 26);
+export const awsAutoScaling = svc("auto-scaling", "AWS Auto Scaling", "Tự động điều chỉnh tài nguyên", autoScalingProp, 31);
+export const awsApplicationAutoScaling = svc("application-auto-scaling", "AWS Application Auto Scaling", "Mở rộng tài nguyên ứng dụng", appAutoScalingProp, 40);
+export const awsParallelComputingService = svc("parallel-computing-service", "AWS Parallel Computing Service (PCS)", "Điện toán hiệu năng cao", pcsProp, 38);
+export const awsParallelCluster = svc("parallelcluster", "AWS ParallelCluster", "Quản lý cụm HPC", parallelClusterProp, 16);
+export const awsServerlessApplicationRepository = svc("serverless-application-repository", "AWS Serverless Application Repository", "Kho ứng dụng serverless", serverlessRepoProp, 45);
+export const awsAmazonLinux = svc("amazon-linux", "Amazon Linux", "Hệ điều hành Linux của AWS", linuxProp, 29);
+export const awsNitroSystem = svc("nitro-system", "AWS Nitro System", "Nền tảng ảo hóa và bảo mật EC2", nitroSystemProp, 36);
+export const awsNitroEnclaves = svc("nitro-enclaves", "AWS Nitro Enclaves", "Môi trường xử lý dữ liệu biệt lập", enclavesProp, 37);
+export const awsNitroSandboxes = svc("nitro-sandboxes", "AWS Nitro Sandboxes", "Môi trường thực thi cô lập", sandboxesProp, 22);
+export const awsGraviton = svc("graviton", "AWS Graviton", "Bộ xử lý ARM", gravitonProp, 9);
+export const awsInferentia = svc("inferentia", "AWS Inferentia", "Chip AI inference", inferentiaProp, 39);
+export const awsTrainium = svc("trainium", "AWS Trainium", "Chip huấn luyện AI", trainiumProp, 26);
 
 /** Group 1, catalog order. */
 export const COMPUTE_SERVICES = Object.freeze([

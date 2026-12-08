@@ -40,15 +40,15 @@ document.head.insertAdjacentHTML("beforeend", `<style>${themeCSS()}</style>`);
 
 File SVG tĩnh (không cần CSS): `toSVG(item, { theme: "light" | "dark" })`.
 
-Asset dịch vụ AWS: mỗi dịch vụ là một hàm, trả về danh sách vật (hình + nhãn). Đế màu nhóm là tùy chọn: `awsEc2({ base: true })`.
+Asset dịch vụ AWS: mỗi dịch vụ là một hàm, trả về một vật như các asset khác. Hình không có nhãn; thêm `pill(...)` khi cần.
 
 ```js
 import { toSVG, awsEc2, awsLambda, AWS_CATALOG, awsAssetSVG } from "@ai-rustic/isometric-kit";
 const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 120, y: 0 })]);
-awsLambda.meta; // { name: "AWS Lambda", desc, group: "compute", status, component, variantOf, refersTo }
+awsLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", refersTo }
 ```
 
-Hình là bản tự vẽ, không dùng icon hoặc logo chính thức của AWS. Cách thêm nhóm mới: `docs/flows/aws-service-assets.md`.
+Cách thêm nhóm mới: `docs/flows/aws-service-assets.md`.
 
 Cảnh nhiều bước có nút Trước/Sau:
 
@@ -66,7 +66,7 @@ Trước khi publish, dự án khác import trực tiếp từ thư mục hoặc
 |---|---|
 | `src/core` | Phép chiếu 30°, bảng màu và theme, khối bo góc, trụ, khối đa diện, cầu, bóng đổ, đặt nội dung lên mặt khối, thứ tự vẽ, ghép cảnh |
 | `src/assets` | Rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
-| `src/assets/aws` | Asset dịch vụ AWS: khung chung (nhãn có màu nhóm, huy hiệu ⚪, thẻ trạng thái, đế tùy chọn), 30 nhóm, mỗi nhóm một file |
+| `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ, bảng 30 màu nhóm, mỗi nhóm một file |
 | `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
 | `preview` | Trang xem thử mọi asset trên nền sáng và tối |
 | `scripts` | Xuất SVG, máy chủ xem thử, tự kiểm tra trình duyệt |
