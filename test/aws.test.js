@@ -178,3 +178,21 @@ test("Fargate: the container floats straight above its ring (COMP-908 fix)", asy
   // Low hover, so the container does not drift up away from its ring.
   assert.ok(L.hover <= 6, `hover ${L.hover}`);
 });
+
+test("PrivateLink: the duct runs from one server straight into the other (COMP-912 fix)", async () => {
+  const { PRIVATELINK_LAYOUT: L } = await import("../src/assets/aws/networking.js");
+  assert.ok(L, "layout is exported");
+  const [a, b] = L.servers, p = L.pipe;
+  // The duct starts at the face of the first server and ends at the face of the second.
+  assert.equal(p.x, a.x + a.w);
+  assert.equal(p.x + p.w, b.x);
+  // It meets each server inside its side face, above the yard walls.
+  for (const s of [a, b]) {
+    assert.ok(p.y >= s.y && p.y + p.d <= s.y + s.d, "duct inside the server face (y)");
+    assert.ok(p.z >= s.z && p.z + p.h <= s.z + s.h, "duct inside the server face (z)");
+  }
+  assert.ok(p.z >= 2 + 3, "duct clears the yard walls");
+  // Both networks sit side by side along one axis, so nothing stacks on screen.
+  assert.equal(L.yards[0].y, L.yards[1].y);
+  for (const u of L.posts) assert.ok(u > p.x && u < p.x + p.w, "posts under the duct");
+});
