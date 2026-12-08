@@ -60,8 +60,18 @@ const NETWORKING = [
   ["AWS Verified Access"], ["AWS Interconnect"], ["AWS RTB Fabric"], ["AWS Multipath Resilience"],
 ];
 
+// The Artificial Intelligence & Generative AI list from the catalog (COMP-913), in order.
+const GENERATIVE_AI = [
+  ["Amazon Bedrock"], ["Amazon Bedrock AgentCore"], ["Amazon Bedrock Agents Classic", "🟡"],
+  ["Amazon Bedrock Knowledge Bases", "⚪"], ["Amazon Bedrock Guardrails", "⚪"], ["Amazon Bedrock Gateway", "⚪"],
+  ["Amazon SageMaker"], ["Amazon SageMaker AI"], ["Amazon Nova", "⚪"], ["Amazon Ergo", "⚪"], ["Amazon Nova Act"],
+  ["AWS Quick"], ["Amazon Q Business", "🟡"], ["Amazon Q Developer"], ["Kiro"], ["AWS Greenlight", "🔵"],
+  ["AWS Agent Registry"], ["AWS Context"], ["AWS MCP Server"], ["Agent Toolkit for AWS", "⚪"],
+  ["Strands Agents SDK", "⚪"], ["Claude Platform on AWS"], ["AWS Assistant"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -97,9 +107,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases and Networking draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking and Generative AI draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -161,8 +171,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 97);
-  assert.deepEqual(awsServicesOf("generative-ai"), []);
+  assert.equal(AWS_SERVICES.length, 120);
+  assert.deepEqual(awsServicesOf("machine-learning"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
