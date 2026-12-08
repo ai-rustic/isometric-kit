@@ -1,0 +1,32 @@
+{
+  "name": "@ai-rustic/isometric-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Isometric SVG assets for visual explainers: projection core, rounded solids, figurines, labels and step scenes.",
+  "type": "module",
+  "sideEffects": false,
+  "main": "./src/index.js",
+  "exports": {
+    ".": "./src/index.js",
+    "./core": "./src/core/index.js",
+    "./assets": "./src/assets/index.js",
+    "./scenes": "./src/scenes/index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "export:svg": "node scripts/export-svg.mjs",
+    "preview": "node scripts/serve.mjs",
+    "check:browser": "node scripts/check-browser.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright-core": "1.65.2"
+  }
+}

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>isometric-kit — xem thử asset</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./fonts/fonts.css">
+<style>
+  body { margin: 0; font-family: 'JetBrains Mono', ui-monospace, monospace; background: #d9cfc2; color: #1d1b18; }
+  header { padding: 20px 24px 4px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  header p { margin: 0; font-size: 12px; color: #5b5248; }
+  .themes { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 16px; padding: 16px 24px 32px; }
+  .theme { background: var(--iso-paper); color: var(--iso-ink); border-radius: 16px; padding: 18px; border: 1.5px solid var(--iso-ink); }
+  .theme h2 { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 12px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-bottom: 18px; }
+  .card { background: var(--iso-card); border: 1px solid color-mix(in srgb, var(--iso-ink) 25%, transparent); border-radius: 10px; padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .card svg { max-width: 100%; height: auto; max-height: 190px; }
+  .card code { font-size: 10.5px; color: var(--iso-ink-soft); }
+</style>
+</head>
+<body>
+<header>
+  <h1>isometric-kit · xem thử asset</h1>
+  <p>Mọi asset vẽ bằng lõi isometric 30°. Mỗi cột là một theme. Cảnh mẫu dùng nút “Trước / Sau” hoặc phím mũi tên.</p>
+</header>
+<main class="themes">
+  <section class="theme" data-iso-theme="light" id="light"><h2>Theme sáng</h2><div class="grid"></div><div class="scene"></div></section>
+  <section class="theme" data-iso-theme="dark" id="dark"><h2>Theme tối</h2><div class="grid"></div><div class="scene"></div></section>
+</main>
+<script type="module">
+  import { CATALOG, assetSVG, mountStepScene, secureMessage } from "../src/index.js";
+
+  for (const theme of ["light", "dark"]) {
+    const section = document.getElementById(theme);
+    const grid = section.querySelector(".grid");
+    for (const name of Object.keys(CATALOG)) {
+      const card = document.createElement("figure");
+      card.className = "card";
+      card.dataset.asset = name;
+      card.innerHTML = assetSVG(name, { idPrefix: `${theme}-${name}` }) + `<code>${name}</code>`;
+      card.style.margin = "0";
+      grid.appendChild(card);
+    }
+    section.scene = mountStepScene(section.querySelector(".scene"), secureMessage, { idPrefix: `${theme}-scene` });
+  }
+  window.__isoReady = true;
+</script>
+</body>
+</html>
