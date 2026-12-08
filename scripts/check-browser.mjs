@@ -174,9 +174,21 @@ try {
     const offs = new Set(cards.map((c) => Math.round(c.querySelector("b").getBoundingClientRect().top - c.getBoundingClientRect().top)));
     const overflow = cards.filter((c) => { const a = c.querySelector(".aws-art"), s = a.querySelector("svg");
       return s.getBoundingClientRect().height > a.getBoundingClientRect().height + 0.5; }).map((c) => c.dataset.asset ?? "?");
-    return { offs: [...offs], overflow };
+    // Every text line of the card (name, function, asset id) is centred, wrapped lines included.
+    const offCentre = [];
+    for (const c of cards) {
+      const box = c.getBoundingClientRect(), mid = box.left + box.width / 2;
+      for (const el of c.querySelectorAll("b, span, code")) {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const lines = [...r.getClientRects()].filter((q) => q.width > 0);
+        if (lines.some((q) => Math.abs(q.left + q.width / 2 - mid) > 3)) offCentre.push(`${c.dataset.asset ?? "?"} <${el.tagName.toLowerCase()}>`);
+      }
+    }
+    return { offs: [...offs], overflow, offCentre };
   });
   check(align.offs.length === 1, `AWS: service names start at the same height in every card (${align.offs.join(", ")} px)`);
+  check(align.offCentre.length === 0, `AWS: every text line in a card is centred${align.offCentre.length ? " -> " + align.offCentre.slice(0, 6).join(", ") + (align.offCentre.length > 6 ? ` (+${align.offCentre.length - 6})` : "") : ""}`);
   check(align.overflow.length === 0, `AWS: every drawing fits its drawing area${align.overflow.length ? " -> " + align.overflow.join(", ") : ""}`);
   check(aws.emptyDisabled, "AWS: groups without assets cannot be selected");
   check(aws.all === aws.total * 2, "AWS: 'Tất cả' shows every card again");
