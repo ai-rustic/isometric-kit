@@ -78,12 +78,28 @@ test("every AWS asset renders to a well-formed SVG in every theme", () => {
   }
 });
 
+test("the base is off by default and on with base: true", () => {
+  const plain = awsAssetSVG("aws-compute-ec2");
+  assert.doesNotMatch(plain, />01 COMPUTE</);
+  assert.doesNotMatch(plain, /data-aws-base/);
+  assert.doesNotMatch(plain, /--iso-aws-compute-left/);
+  // The group still shows: a dot in the group colour inside the name pill.
+  assert.match(plain, /iso-pill-dot[^>]*--iso-aws-compute-top/);
+  const based = awsAssetSVG("aws-compute-ec2", { base: true });
+  assert.match(based, />01 COMPUTE</);
+  assert.match(based, /data-aws-base="true"/);
+  // Without the base the asset is smaller.
+  const size = (svg) => svg.match(/viewBox="0 0 (\d+) (\d+)"/).slice(1).map(Number);
+  assert.ok(size(plain)[0] < size(based)[0]);
+  // Every asset renders cleanly with the base too.
+  for (const name of Object.keys(AWS_CATALOG)) assert.doesNotMatch(awsAssetSVG(name, { base: true, theme: "dark" }), /NaN|undefined/, name);
+});
+
 test("the frame carries the name, the ⚪ badge and the status tag", () => {
   const ec2 = awsAssetSVG("aws-compute-ec2");
   assert.match(ec2, /data-aws-group="compute"/);
   assert.match(ec2, /data-aws-service="ec2"/);
   assert.match(ec2, />EC2</);
-  assert.match(ec2, />01 COMPUTE</);
   assert.doesNotMatch(ec2, /iso-aws-badge|iso-aws-status/);
   const spot = awsAssetSVG("aws-compute-ec2-spot-instances");
   assert.match(spot, /iso-aws-badge/);
@@ -100,7 +116,8 @@ test("factories take a position and compose with other items", () => {
   const svg = toSVG(items, { idPrefix: "t" });
   assert.match(svg, /data-iso-item="a"/);
   assert.match(svg, /data-iso-item="b"/);
-  assert.equal(items.find((it) => it.id === "b").box.x, 120);
+  const box = items.find((it) => it.id === "b").box;
+  assert.equal(box.x + box.w / 2, 120 + 38);
 });
 
 test("variants and references keep their links", () => {

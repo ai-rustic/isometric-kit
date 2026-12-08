@@ -12,8 +12,8 @@ const PAD_X = 9;
 const PILL_H = 22;
 
 /** Width of a pill for this text. */
-export function pillWidth(text, withIcon = true) {
-  return Math.ceil(PAD_X * 2 + (withIcon ? 17 : 0) + [...text].length * CHAR_W);
+export function pillWidth(text, withIcon = true, withDot = false) {
+  return Math.ceil(PAD_X * 2 + (withIcon ? 17 : 0) + (withDot ? 13 : 0) + [...text].length * CHAR_W);
 }
 
 /**
@@ -23,13 +23,14 @@ export function pillWidth(text, withIcon = true) {
  * @param {string} o.text
  * @param {string} [o.icon] icon name
  * @param {string} [o.tone] fill token: label | yellow | green | purple | teal | red | blue
+ * @param {string} [o.dot] colour token of a small dot before the text (e.g. a group colour)
  * @param {number[]} [o.offset] screen offset [dx, dy] of the pill centre from the anchor
  * @param {string} [o.id]
  * @param {string} [o.attrs] extra attributes on the item group
  */
 export function pill(o) {
   const text = o.text ?? "";
-  const w = pillWidth(text, !!o.icon);
+  const w = pillWidth(text, !!o.icon, !!o.dot);
   const off = o.offset ?? [0, 0];
   const centre = (ctx) => {
     const p = ctx.P(o.at[0], o.at[1], o.at[2] ?? 0);
@@ -53,6 +54,10 @@ export function pill(o) {
       let out =
         `<rect x="${x}" y="${y + 2.5}" width="${w}" height="${PILL_H}" rx="${PILL_H / 2}" ${ctx.paint({ fill: "ink", opacity: 0.9 })}/>` +
         `<rect x="${x}" y="${y}" width="${w}" height="${PILL_H}" rx="${PILL_H / 2}" ${ctx.paint({ fill, stroke: "ink", sw: 1.6 })}/>`;
+      if (o.dot) {
+        out += `<circle class="iso-pill-dot" cx="${tx + 4.5}" cy="${cy}" r="4.5" ${ctx.paint({ fill: o.dot, stroke: "ink", sw: 1.1 })}/>`;
+        tx += 13;
+      }
       if (o.icon) {
         out += icon(ctx, o.icon, tx, cy - 6, 12);
         tx += 17;

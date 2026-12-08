@@ -31,9 +31,12 @@ export const awsAssetName = (make) => `aws-${make.meta.group}-${make.meta.id}`;
 /** Asset sheet entries for the preview page and the SVG export. */
 export const AWS_CATALOG = Object.freeze(Object.fromEntries(AWS_SERVICES.map((make) => [awsAssetName(make), make])));
 
-/** Standalone SVG of an AWS catalog entry. */
-export function awsAssetSVG(name, opts = {}) {
+/**
+ * Standalone SVG of an AWS catalog entry.
+ * `opts.base: true` draws the group-coloured base; other options go to `toSVG`.
+ */
+export function awsAssetSVG(name, { base = false, ...opts } = {}) {
   const make = AWS_CATALOG[name];
   if (!make) throw new Error(`Unknown AWS asset: ${name}`);
-  return toSVG(make(), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });
+  return toSVG(make({ base }), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });
 }

@@ -1,12 +1,12 @@
 /**
  * The shared AWS service frame. Every AWS asset is built the same way:
  *
- *   base     a rounded plinth in the group colour, with a recessed pad on
- *            top (where the prop stands) and a plate with the group code on
- *            its front face
  *   prop     an original drawing that hints at what the service does
- *            (never the official AWS icon)
- *   name     a pill label under the base
+ *            (never the official AWS icon), standing on the ground
+ *   name     a pill label under the prop, with a dot in the group colour
+ *   base     optional (`base: true`): a rounded plinth in the group colour,
+ *            with a recessed pad and a plate with the group code. Off by
+ *            default, so services compose into scenes like other assets
  *   badge    for ⚪ items (component, feature, chip, tool): a small tag
  *            with a hollow dot, at the right corner of the base
  *   status   for 🟡 🟠 🔵 🔴 items: a coloured tag at the left corner
@@ -21,7 +21,7 @@ import { icon } from "../icons.js";
 import { pill } from "../annotations.js";
 import { awsGroup } from "./groups.js";
 
-/** Base size in world units. Props stand inside a PROP_SPAN square. */
+/** Footprint in world units (the base size). Props stand inside a centred PROP_SPAN square. */
 export const BASE = Object.freeze({ w: 76, d: 76, h: 10, r: 7 });
 export const PROP_SPAN = 56;
 
@@ -120,24 +120,30 @@ export function awsBase(ctx, { x, y, group }) {
  * @param {number} [o.x] @param {number} [o.y] world position of the back corner
  * @param {string} [o.id] item id (the solid gets it; overlays get `<id>-name` and so on)
  * @param {boolean} [o.name] set false to hide the name pill
+ * @param {boolean} [o.base] draw the group-coloured base (default false)
  */
 export function awsFrame(o) {
   const x = o.x ?? 0, y = o.y ?? 0;
-  const { w, d, h } = BASE;
+  const { w, d } = BASE;
   const g = awsGroup(o.group);
+  const withBase = o.base === true;
+  const h = withBase ? BASE.h : 0;
   const c = { x: x + w / 2, y: y + d / 2, z: h };
+  // Without a base the solid is the prop square only; labels follow its corners.
+  const m = withBase ? 0 : (w - PROP_SPAN) / 2;
+  const fx = x + m, fy = y + m, fw = w - 2 * m, fd = d - 2 * m;
   const sub = (s) => (o.id ? `${o.id}-${s}` : undefined);
-  const data = `data-aws-group="${esc(g.key)}"${o.serviceId ? ` data-aws-service="${esc(o.serviceId)}"` : ""}${o.status ? ` data-aws-status="${esc(o.status)}"` : ""}`;
+  const data = `data-aws-group="${esc(g.key)}"${o.serviceId ? ` data-aws-service="${esc(o.serviceId)}"` : ""}${o.status ? ` data-aws-status="${esc(o.status)}"` : ""}${withBase ? ' data-aws-base="true"' : ""}`;
   const items = [{
     kind: "aws-service",
     id: o.id,
     attrs: [data, o.attrs].filter(Boolean).join(" "),
-    box: { x, y, z: 0, w, d, h: h + (o.propH ?? 30) },
-    shadow: (ctx) => groundShadow(ctx, { x, y, w, d, r: BASE.r, grow: 6 }),
-    render: (ctx) => awsBase(ctx, { x, y, group: o.group }) + (o.prop ? o.prop(ctx, c) : ""),
+    box: { x: fx, y: fy, z: 0, w: fw, d: fd, h: h + (o.propH ?? 30) },
+    shadow: (ctx) => groundShadow(ctx, withBase ? { x, y, w, d, r: BASE.r, grow: 6 } : { x: fx + 6, y: fy + 6, w: fw - 12, d: fd - 12, r: 6, grow: 5 }),
+    render: (ctx) => (withBase ? awsBase(ctx, { x, y, group: o.group }) : "") + (o.prop ? o.prop(ctx, c) : ""),
   }];
-  if (o.name !== false) items.push(pill({ at: [x + w, y + d, 0], offset: [0, 20], text: o.label, id: sub("name") }));
-  if (o.badge) items.push(awsBadge({ at: [x + w, y, h], text: o.badge, offset: [-4, -18], id: sub("badge") }));
-  if (o.status) items.push(awsStatusTag({ at: [x, y + d, h], status: o.status, offset: [4, -18], id: sub("status") }));
+  if (o.name !== false) items.push(pill({ at: [fx + fw, fy + fd, 0], offset: [0, withBase ? 20 : 16], text: o.label, dot: `${g.material}-top`, id: sub("name") }));
+  if (o.badge) items.push(awsBadge({ at: [fx + fw, fy, h], text: o.badge, offset: [-4, -18], id: sub("badge") }));
+  if (o.status) items.push(awsStatusTag({ at: [fx, fy + fd, h], status: o.status, offset: [4, -18], id: sub("status") }));
   return items;
 }

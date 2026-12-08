@@ -169,6 +169,23 @@ try {
   for (const theme of ["light", "dark"]) {
     await page.locator(`#aws-${theme}`).screenshot({ path: `${OUT}/aws-${theme}.png` });
   }
+  // The base is off by default and the toggle turns it on and off.
+  const baseCount = () => page.evaluate(() => document.querySelectorAll('#aws [data-aws-base="true"]').length);
+  const before = await baseCount();
+  await page.locator("#aws-base").check();
+  const on = await baseCount();
+  const clippedOn = await page.evaluate(() => [...document.querySelectorAll("#aws svg.iso-svg")].filter((svg) => {
+    const vb = svg.viewBox.baseVal;
+    return [...svg.querySelectorAll(".iso-solids > g, .iso-overlay > g")].some((g) => {
+      const b = g.getBBox();
+      return b.x < -0.5 || b.y < -0.5 || b.x + b.width > vb.width + 0.5 || b.y + b.height > vb.height + 0.5;
+    });
+  }).length);
+  await page.locator(`#aws-light`).screenshot({ path: `${OUT}/aws-light-base.png` });
+  await page.locator("#aws-base").uncheck();
+  const after = await baseCount();
+  check(before === 0 && on === aws.total * 2 && after === 0, `AWS: no base by default, the toggle shows it (${before} -> ${on} -> ${after})`);
+  check(clippedOn === 0, "AWS: nothing is clipped with the base on");
   await page.locator(".aws-filter").screenshot({ path: `${OUT}/aws-filter.png` });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });

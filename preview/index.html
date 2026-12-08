@@ -27,6 +27,8 @@
   .aws-filter button:disabled { opacity: .45; cursor: default; }
   .aws-filter i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid #1d1b18; display: inline-block; }
   .aws-filter small { font-weight: 400; opacity: .75; }
+  .aws-base-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 14px; cursor: pointer; }
+  .aws-art { display: flex; justify-content: center; width: 100%; }
   .aws .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .aws .card svg { max-height: 210px; }
   .aws .card b { font-size: 11px; text-align: center; }
@@ -49,8 +51,9 @@
 </main>
 <section class="aws" id="aws">
   <h2>Dịch vụ AWS</h2>
-  <p>Mỗi dịch vụ đứng trên đế màu của nhóm. Huy hiệu có chấm rỗng: mục ⚪ (tính năng, chip, công cụ thành phần). Thẻ màu: trạng thái 🟡 🟠 🔵 🔴. Bấm một nhóm để lọc.</p>
+  <p>Chấm màu trong nhãn tên cho biết nhóm. Đế màu nhóm là tùy chọn. Huy hiệu có chấm rỗng: mục ⚪ (tính năng, chip, công cụ thành phần). Thẻ màu: trạng thái 🟡 🟠 🔵 🔴. Bấm một nhóm để lọc.</p>
   <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm"></div>
+  <label class="aws-base-toggle"><input type="checkbox" id="aws-base"> Hiện đế màu nhóm (tùy chọn <code>base: true</code>)</label>
   <div class="themes" style="padding:0">
     <section class="theme" data-iso-theme="light" id="aws-light"><h2>Theme sáng</h2><div class="swatches"></div><div class="grid"></div></section>
     <section class="theme" data-iso-theme="dark" id="aws-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
@@ -89,7 +92,8 @@
       if (m.component) notes.push(`<em title="Biến thể của ${m.variantOf}">⚪ ${m.variantOf ? "biến thể " + m.variantOf.split("/")[1] : "thành phần"}</em>`);
       if (m.status) notes.push(`<em title="${AWS_STATUS[m.status].note}">${AWS_STATUS[m.status].mark} ${AWS_STATUS[m.status].text}</em>`);
       if (m.refersTo) notes.push(`<em>↪ ${m.refersTo}</em>`);
-      card.innerHTML = awsAssetSVG(name, { idPrefix: `${theme}-${name}` }) + `<b>${m.name}</b><span>${m.desc}</span>${notes.join("")}<code>${name}</code>`;
+      card.dataset.theme = theme;
+      card.innerHTML = `<div class="aws-art">${awsAssetSVG(name, { idPrefix: `${theme}-${name}` })}</div><b>${m.name}</b><span>${m.desc}</span>${notes.join("")}<code>${name}</code>`;
       grid.appendChild(card);
     }
   }
@@ -106,6 +110,13 @@
   };
   bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) applyFilter(b.dataset.group); });
   window.__awsFilter = applyFilter;
+  const applyBase = (on) => {
+    for (const card of document.querySelectorAll("#aws .card")) {
+      card.querySelector(".aws-art").innerHTML = awsAssetSVG(card.dataset.asset, { base: on, idPrefix: `${card.dataset.theme}-${card.dataset.asset}${on ? "-base" : ""}` });
+    }
+  };
+  document.getElementById("aws-base").addEventListener("change", (e) => applyBase(e.target.checked));
+  window.__awsBase = applyBase;
 
   window.__isoReady = true;
 </script>
