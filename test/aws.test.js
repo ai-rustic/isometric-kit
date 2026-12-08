@@ -123,3 +123,17 @@ test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, 23);
   assert.deepEqual(awsServicesOf("storage"), []);
 });
+
+test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
+  const { FARGATE_LAYOUT: L } = await import("../src/assets/aws/compute.js");
+  assert.ok(L, "layout is exported");
+  // The container is centred on the base.
+  assert.equal(L.box.x + L.box.w / 2, 0);
+  assert.equal(L.box.y + L.box.d / 2, 0);
+  // Every footprint corner lies inside the ring, with a margin.
+  for (const X of [L.box.x, L.box.x + L.box.w]) for (const Y of [L.box.y, L.box.y + L.box.d]) {
+    assert.ok((X / L.ring.rx) ** 2 + (Y / L.ring.ry) ** 2 <= 0.9, `corner ${X},${Y} inside the ring`);
+  }
+  // Low hover, so the container does not drift up away from its ring.
+  assert.ok(L.hover <= 6, `hover ${L.hover}`);
+});

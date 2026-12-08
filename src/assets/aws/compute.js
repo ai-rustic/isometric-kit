@@ -107,12 +107,21 @@ function appRunnerProp(ctx, c) {
   return out;
 }
 
+/** Fargate layout, relative to the base centre: a container hovering over its ring. */
+export const FARGATE_LAYOUT = Object.freeze({
+  box: Object.freeze({ x: -16, y: -13, w: 32, d: 26, h: 20 }),
+  ring: Object.freeze({ rx: 24, ry: 21 }),
+  hover: 6,
+});
+
 function fargateProp(ctx, c) {
-  const z = c.z;
-  // Hover ring on the pad: nothing underneath to manage.
+  const z = c.z, L = FARGATE_LAYOUT, b = L.box;
+  // Hover ring around the footprint: nothing underneath to manage.
   let out = onFace(ctx, "top", c.x, c.y, z,
-    `<ellipse rx="24" ry="17" ${ctx.paint({ stroke: "ink", sw: 1, dash: "3 3", opacity: 0.6 })}/>`);
-  out += container(ctx, { x: c.x - 21, y: c.y - 13, z: z + 12, w: 42, d: 26, h: 20, material: "blue" });
+    `<ellipse rx="${L.ring.rx}" ry="${L.ring.ry}" ${ctx.paint({ stroke: "ink", sw: 1, dash: "3 3", opacity: 0.6 })}/>` +
+    // Contact shadow straight under the container.
+    `<rect x="${b.x}" y="${b.y}" width="${b.w}" height="${b.d}" rx="3" ${ctx.paint({ fill: "shadow", opacity: 0.18 })}/>`);
+  out += container(ctx, { x: c.x + b.x, y: c.y + b.y, z: z + L.hover, w: b.w, d: b.d, h: b.h, material: "blue" });
   return out;
 }
 
@@ -179,7 +188,7 @@ export const awsLambda = service({ id: "lambda", group, name: "AWS Lambda", labe
 export const awsBatch = service({ id: "batch", group, name: "AWS Batch", label: "Batch", desc: "Xử lý tác vụ hàng loạt", prop: batchProp, propH: 38 });
 export const awsElasticBeanstalk = service({ id: "elastic-beanstalk", group, name: "AWS Elastic Beanstalk", label: "Elastic Beanstalk", desc: "Triển khai ứng dụng tự động", prop: beanstalkProp, propH: 50 });
 export const awsAppRunner = service({ id: "app-runner", group, name: "AWS App Runner", label: "App Runner", desc: "Triển khai ứng dụng web từ code hoặc container", status: "maintenance", prop: appRunnerProp, propH: 22 });
-export const awsFargate = service({ id: "fargate", group, name: "AWS Fargate", label: "Fargate", desc: "Serverless compute cho container", prop: fargateProp, propH: 32 });
+export const awsFargate = service({ id: "fargate", group, name: "AWS Fargate", label: "Fargate", desc: "Serverless compute cho container", prop: fargateProp, propH: 26 });
 export const awsAutoScaling = service({ id: "auto-scaling", group, name: "AWS Auto Scaling", label: "Auto Scaling", desc: "Tự động điều chỉnh tài nguyên", prop: autoScalingProp, propH: 31 });
 export const awsApplicationAutoScaling = service({ id: "application-auto-scaling", group, name: "AWS Application Auto Scaling", label: "Application Auto Scaling", desc: "Mở rộng tài nguyên ứng dụng", prop: appAutoScalingProp, propH: 40 });
 export const awsParallelComputingService = service({ id: "parallel-computing-service", group, name: "AWS Parallel Computing Service (PCS)", label: "Parallel Computing (PCS)", desc: "Điện toán hiệu năng cao", prop: pcsProp, propH: 38 });
