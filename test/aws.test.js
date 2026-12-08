@@ -89,8 +89,15 @@ const ANALYTICS = [
   ["Amazon DataZone"], ["AWS Data Pipeline", "🟡"], ["AWS Clean Rooms"], ["AWS Clean Rooms ML"], ["AWS Entity Resolution"],
 ];
 
+// The Application Integration list from the catalog (COMP-916), in order.
+const INTEGRATION = [
+  ["Amazon SQS"], ["Amazon SNS"], ["Amazon EventBridge"], ["Amazon EventBridge Pipes"], ["Amazon EventBridge Scheduler"],
+  ["Amazon EventBridge Schema Registry"], ["AWS Step Functions"], ["Amazon MQ"], ["Amazon SWF"], ["Amazon AppFlow"],
+  ["Amazon MWAA"], ["AWS B2B Data Interchange"], ["AWS AppSync"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -126,9 +133,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning and Analytics draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics and Application Integration draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -190,8 +197,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 164);
-  assert.deepEqual(awsServicesOf("integration"), []);
+  assert.equal(AWS_SERVICES.length, 177);
+  assert.deepEqual(awsServicesOf("security"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
