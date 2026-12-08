@@ -114,8 +114,20 @@ const CRYPTOGRAPHY = [
   ["AWS Audit Manager", "🟡"], ["AWS Assurance"], ["AWS GovCloud (US)", "⚪"],
 ];
 
+// The Management & Governance list from the catalog (COMP-919), in order.
+const MANAGEMENT = [
+  ["AWS Organizations"], ["AWS Control Tower"], ["AWS Control Catalog"], ["AWS Account Management"],
+  ["AWS Management Console"], ["AWS Console Mobile Application", "⚪"], ["AWS CloudFormation"], ["AWS Config"],
+  ["AWS CloudTrail"], ["AWS CloudTrail Lake", "🟡"], ["AWS Systems Manager"], ["AWS Systems Manager for SAP"],
+  ["AWS AppConfig"], ["AWS Service Catalog"], ["AWS Service Quotas"], ["AWS Resource Groups"], ["AWS Resource Explorer"],
+  ["AWS Tag Editor", "⚪"], ["AWS Launch Wizard"], ["AWS License Manager"], ["AWS Trusted Advisor"],
+  ["AWS Well-Architected Tool"], ["AWS Well-Architected Optimization"], ["AWS Health Dashboard"], ["AWS Resilience Hub"],
+  ["AWS User Notifications"], ["AWS User Experience Customization"], ["AWS Service Management Connector", "🟠"],
+  ["AWS Quick Setup"], ["AWS Sign-In"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -151,9 +163,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security and Cryptography draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography and Management draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -215,8 +227,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 217);
-  assert.deepEqual(awsServicesOf("management"), []);
+  assert.equal(AWS_SERVICES.length, 247);
+  assert.deepEqual(awsServicesOf("monitoring"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
