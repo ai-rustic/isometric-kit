@@ -9,15 +9,17 @@
 import { toSVG } from "../../core/scene.js";
 import { AWS_GROUPS, awsGroup } from "./groups.js";
 import { COMPUTE_SERVICES } from "./compute.js";
+import { CONTAINERS_SERVICES } from "./containers.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
 export { service as awsDefineService, reference as awsDefineReference } from "./service.js";
 export * as awsProps from "./props.js";
 export * from "./compute.js";
+export * from "./containers.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
-const GROUP_LISTS = { compute: COMPUTE_SERVICES };
+const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));

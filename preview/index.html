@@ -27,12 +27,14 @@
   .aws-filter button:disabled { opacity: .45; cursor: default; }
   .aws-filter i { width: 10px; height: 10px; border-radius: 3px; border: 1px solid #1d1b18; display: inline-block; }
   .aws-filter small { font-weight: 400; opacity: .75; }
-  .aws-art { display: flex; justify-content: center; width: 100%; }
+  /* Fixed-height drawing area, drawings standing on its bottom edge: every card name starts at the same height. */
+  .aws-art { display: flex; justify-content: center; align-items: flex-end; width: 100%; height: 150px; flex: none; }
   .aws .grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
   .aws .card svg { max-height: 210px; }
   .aws .card b { font-size: 11px; text-align: center; }
   .aws .card span { font-size: 10px; color: var(--iso-ink-soft); text-align: center; }
   .aws .card { border-top: 5px solid var(--group); }
+  .aws .card[hidden] { display: none; }
   .swatches { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; margin-bottom: 14px; }
   .swatches div { height: 30px; border-radius: 5px; border: 1px solid var(--iso-ink); display: flex; align-items: flex-end; justify-content: center; font-size: 9px; font-weight: 700; color: var(--iso-ink);
     background: linear-gradient(90deg, var(--sw-top) 0 50%, var(--sw-left) 50% 75%, var(--sw-right) 75%); }
