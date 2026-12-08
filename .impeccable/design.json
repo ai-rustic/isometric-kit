@@ -1,0 +1,96 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T14:08:00+07:00",
+  "title": "Design System: isometric-kit",
+  "extensions": {
+    "colorMeta": {
+      "bg-light": { "role": "neutral", "displayName": "Studio Canvas Light", "canonical": "#f8f7f4", "tonalRamp": ["#262522", "#43413c", "#66635b", "#8c887e", "#b5b1a7", "#d9d6ce", "#eeece6", "#f8f7f4"] },
+      "surface-light": { "role": "neutral", "displayName": "Pedestal White", "canonical": "#ffffff", "tonalRamp": ["#242423", "#424240", "#666562", "#8e8d89", "#b8b7b2", "#dcdbd7", "#f2f1ee", "#ffffff"] },
+      "fg-light": { "role": "primary", "displayName": "Studio Ink", "canonical": "#141413", "tonalRamp": ["#0b0b0a", "#141413", "#2b2b29", "#484744", "#6b6964", "#94928b", "#c5c3bc", "#f2f1ed"] },
+      "bg-dark": { "role": "neutral", "displayName": "Studio Canvas Dark", "canonical": "#0f0f0e", "tonalRamp": ["#090908", "#0f0f0e", "#1a1a18", "#2c2b28", "#474540", "#6d6a62", "#9e998f", "#dedbd4"] },
+      "iso-accent-teal": { "role": "secondary", "displayName": "Kit Teal", "canonical": "#58b9ab", "tonalRamp": ["#13342f", "#1e524a", "#2b7469", "#3c978a", "#58b9ab", "#81cfc3", "#b2e3db", "#e2f5f2"] },
+      "iso-accent-yellow": { "role": "secondary", "displayName": "Kit Ochre", "canonical": "#f6cd82", "tonalRamp": ["#3b2c10", "#5e4619", "#876524", "#b48732", "#dda949", "#f0c16a", "#f8d89c", "#fdf0d5"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display", "purpose": "Hero headline." },
+      "headline": { "displayName": "Headline", "purpose": "Catalog, Materials, and Scenes headings." },
+      "title": { "displayName": "Title", "purpose": "Asset tile names and inspector subheadings." },
+      "body": { "displayName": "Body", "purpose": "English UI copy and asset descriptions." },
+      "label": { "displayName": "Code / Token", "purpose": "Asset IDs, dimensions, CSS variables, and JS snippets." }
+    },
+    "shadows": [
+      { "name": "shadow-xs", "value": "0 1px 2px rgba(20, 20, 19, 0.04)", "purpose": "Resting pedestal edge for cards and inputs." },
+      { "name": "shadow-md", "value": "0 10px 28px -8px rgba(20, 20, 19, 0.1), 0 2px 6px -2px rgba(20, 20, 19, 0.05)", "purpose": "Soft hover lift on asset tiles and framed diorama." },
+      { "name": "shadow-drawer", "value": "-18px 0 48px rgba(20, 20, 19, 0.14)", "purpose": "Depth separation for the slide-over inspector drawer." }
+    ],
+    "motion": [
+      { "name": "ease", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Exponential ease-out for tile hover, quick-copy reveal, and drawer slide." }
+    ],
+    "breakpoints": [
+      { "name": "mobile", "value": "680px" },
+      { "name": "nav-collapse", "value": "820px" },
+      { "name": "tablet", "value": "1020px" },
+      { "name": "desktop", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "High-contrast primary studio action button.",
+      "html": "<button class=\"ds-btn-primary\">Explore assets</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font:500 14px/1.2 'Geist',system-ui,sans-serif;color:#f8f7f4;background:#141413;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:opacity .15s ease,transform .16s cubic-bezier(.16,1,.3,1)}.ds-btn-primary:hover{opacity:.9;transform:translateY(-1px)}.ds-btn-primary:focus-visible{outline:2px solid #141413;outline-offset:2px}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Subtle secondary action on white pedestal surface.",
+      "html": "<button class=\"ds-btn-ghost\">Copy quick import</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;font:500 14px/1.2 'Geist',system-ui,sans-serif;color:#141413;background:#ffffff;border:1px solid rgba(20,20,19,.18);border-radius:10px;box-shadow:0 1px 2px rgba(20,20,19,.04);cursor:pointer;transition:background .15s ease}.ds-btn-ghost:hover{background:#f2f0eb}"
+    },
+    {
+      "name": "Search Input",
+      "kind": "input",
+      "refersTo": "search-input",
+      "description": "Compact single-row catalog search with keyboard shortcut hint.",
+      "html": "<div class=\"ds-search\"><input class=\"ds-search-input\" type=\"search\" placeholder=\"Search assets...\"><kbd class=\"ds-kbd\">/</kbd></div>",
+      "css": ".ds-search{position:relative;max-width:300px}.ds-search-input{width:100%;padding:7px 34px 7px 12px;font:400 13.5px/1.4 'Geist',system-ui,sans-serif;color:#141413;background:#ffffff;border:1px solid rgba(20,20,19,.18);border-radius:9px;box-shadow:0 1px 2px rgba(20,20,19,.04)}.ds-search-input:focus{outline:none;border-color:#141413;box-shadow:0 0 0 3px rgba(20,20,19,.1)}.ds-kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:500 11px/1 'JetBrains Mono',monospace;padding:2px 6px;border-radius:5px;border:1px solid rgba(20,20,19,.09);background:#f2f0eb;color:#8c887e}"
+    },
+    {
+      "name": "Asset Pedestal Tile",
+      "kind": "card",
+      "refersTo": "asset-tile",
+      "description": "Single-surface modern tile keeping focus on the isometric SVG artwork.",
+      "html": "<article class=\"ds-tile\"><div class=\"ds-tile-group\"><span class=\"ds-dot\"></span>Infrastructure</div><div class=\"ds-tile-art\"></div><div class=\"ds-tile-name\">Server Rack</div><p class=\"ds-tile-desc\">Multi-bay server cabinet with status LEDs</p></article>",
+      "css": ".ds-tile{width:236px;padding:14px 16px 16px;background:#ffffff;color:#141413;border:1px solid rgba(20,20,19,.09);border-radius:14px;box-shadow:0 1px 2px rgba(20,20,19,.04);transition:transform .2s cubic-bezier(.16,1,.3,1),box-shadow .2s cubic-bezier(.16,1,.3,1)}.ds-tile:hover{transform:translateY(-2px);box-shadow:0 10px 28px -8px rgba(20,20,19,.1)}.ds-tile-group{display:inline-flex;align-items:center;gap:6px;font:500 11.5px/1 'Geist',system-ui,sans-serif;color:#8c887e}.ds-dot{width:8px;height:8px;border-radius:2.5px;background:#58b9ab;border:1px solid rgba(20,20,19,.25)}.ds-tile-art{height:110px;margin:8px 0}.ds-tile-name{font:600 14px/1.3 'Geist',system-ui,sans-serif;margin-bottom:3px}.ds-tile-desc{margin:0;font:400 12.5px/1.45 'Geist',system-ui,sans-serif;color:#66635b}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Quiet Gallery Pedestal",
+    "overview": "The showcase chrome steps back into a calm, modern studio canvas (#f8f7f4 light / #0f0f0e dark) with crisp 1px hairlines and soft elevation so the bold #1d1b18-outlined pastel isometric SVG illustrations take center stage.",
+    "keyCharacteristics": [
+      "Calm, modern studio chrome with 1px hairlines and zero nested card frames.",
+      "Optical scaling on compact SVG specimens so small objects carry balanced visual weight beside large buildings and racks.",
+      "Live dual-theme Light ↔ Dark split-curtain hero diorama proving --iso-* CSS token reactivity at first glance.",
+      "English-first copy across UI, asset descriptions, and the showcase step scene while preserving multilingual search keywords."
+    ],
+    "rules": [
+      { "name": "The Pedestal Rule", "body": "Heavy black outlines belong exclusively to the isometric SVG artwork; surrounding UI chrome uses soft 1px hairlines so illustrations read like physical objects on a clean pedestal.", "section": "colors" },
+      { "name": "The Single-Surface Tile Rule", "body": "Asset cards never nest a bordered inner box inside an outer card frame; one clean surface holds the SVG, title, and concise 1-line description.", "section": "colors" },
+      { "name": "The Direct Heading Rule", "body": "Headings stand cleanly without eyebrow/kicker labels above them.", "section": "typography" }
+    ],
+    "dos": [
+      "Do keep [hidden] { display: none !important; } intact so flex/grid utilities never expose hidden controls.",
+      "Do register new asset packs in showcase/registry.js with concise English descriptions and optical scaling for small footprints.",
+      "Do guard CSS Grid children (min-width: 0; max-width: 100%) so code blocks and SVG stages never overflow narrow viewports.",
+      "Do keep preview/index.html and src/scenes/ untouched so npm run check:browser stays green."
+    ],
+    "donts": [
+      "Don't wrap every UI control in heavy black borders or hard cartoon offset shadows—reserve crisp dark outlines for the SVG artwork itself.",
+      "Don't nest bordered inner boxes inside asset cards or cram redundant slugs and multi-tier headers onto grid tiles.",
+      "Don't add eyebrow kickers above headings, gradient text, or emoji icon substitutes."
+    ]
+  }
+}

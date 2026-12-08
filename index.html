@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en" data-iso-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>isometric-kit — Procedural Isometric SVG Assets</title>
+  <meta name="description" content="Zero-dependency ES module library of 30° procedural isometric SVG assets, 3-shade pastel materials, and animated step scenes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpolygon points='16,3 28,10 16,17 4,10' fill='%2358b9ab' stroke='%231d1b18' stroke-width='2' stroke-linejoin='round'/%3E%3Cpolygon points='4,10 16,17 16,29 4,22' fill='%23f6cd82' stroke='%231d1b18' stroke-width='2' stroke-linejoin='round'/%3E%3Cpolygon points='28,10 16,17 16,29 28,22' fill='%23dc8c56' stroke='%231d1b18' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="./preview/fonts/fonts.css">
+  <link rel="stylesheet" href="./showcase/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#catalog">Skip to asset catalog</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a class="brand" href="#top" aria-label="isometric-kit home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="22" height="22" fill="none">
+            <polygon points="14,2.5 25,8.8 14,15.1 3,8.8" fill="var(--iso-teal-top)" stroke="var(--iso-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="3,8.8 14,15.1 14,25.5 3,19.2" fill="var(--iso-yellow-top)" stroke="var(--iso-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+            <polygon points="25,8.8 14,15.1 14,25.5 25,19.2" fill="var(--iso-orange-top)" stroke="var(--iso-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand__name">isometric-kit</span>
+      </a>
+
+      <nav class="topnav" aria-label="Primary navigation">
+        <a href="#catalog">Assets</a>
+        <a href="#materials">Materials</a>
+        <a href="#scenes">Scenes</a>
+        <a href="./preview/" class="topnav__aux">Test Sheet</a>
+      </nav>
+
+      <div class="topbar__actions">
+        <button type="button" class="theme-btn" id="global-theme-toggle" aria-label="Switch color theme">
+          <span class="theme-btn__icon" id="theme-icon" aria-hidden="true"></span>
+          <span id="theme-label">Light</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero Showcase -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero__inner">
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-title">Procedural 30° isometric SVGs.</h1>
+          <p class="hero__lead">
+            Zero-dependency ES modules with rounded solids, 3-shade pastel materials, and instant light/dark CSS tokens. Built to scale across multi-pack asset libraries.
+          </p>
+
+          <div class="hero__actions">
+            <a class="btn btn--primary" href="#catalog">
+              <span>Explore <strong id="hero-total-count"></strong> assets</span>
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8h9M9 4.5 12.5 8 9 11.5"/></svg>
+            </a>
+            <button type="button" class="btn btn--ghost" id="hero-copy-install">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg>
+              <span>Copy quick import</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="hero__stage-wrap">
+          <div class="curtain-stage" id="curtain-stage" style="--split: 50%;">
+            <div class="curtain-stage__layer curtain-stage__layer--light" data-iso-theme="light" id="hero-diorama-light"></div>
+            <div class="curtain-stage__layer curtain-stage__layer--dark" data-iso-theme="dark" id="hero-diorama-dark" aria-hidden="true"></div>
+
+            <span class="curtain-tag curtain-tag--light">Light</span>
+            <span class="curtain-tag curtain-tag--dark">Dark</span>
+
+            <div class="curtain-line" aria-hidden="true"></div>
+            <button
+              type="button"
+              class="curtain-handle"
+              id="curtain-handle"
+              role="slider"
+              aria-label="Drag to compare light and dark SVG themes"
+              aria-valuemin="10"
+              aria-valuemax="90"
+              aria-valuenow="50"
+              title="Drag to compare Light / Dark"
+            >
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3"/>
+              </svg>
+            </button>
+          </div>
+
+          <div class="curtain-bar">
+            <span class="curtain-bar__meta">Live <code>--iso-*</code> token comparison</span>
+            <div class="seg" role="group" aria-label="Comparison split presets">
+              <button type="button" data-split-preset="90">Light</button>
+              <button type="button" data-split-preset="50" aria-pressed="true">Split</button>
+              <button type="button" data-split-preset="10">Dark</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Multi-Pack Asset Catalog -->
+    <section class="catalog" id="catalog" aria-labelledby="catalog-heading">
+      <div class="toolbar">
+        <div class="toolbar__inner">
+          <div class="toolbar__main">
+            <div class="pack-tabs" id="pack-tabs" role="tablist" aria-label="Asset packs"></div>
+
+            <div class="toolbar__right">
+              <div class="search">
+                <svg class="search__icon" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="7" cy="7" r="4.8"/>
+                  <path d="m10.7 10.7 3.3 3.3"/>
+                </svg>
+                <input
+                  type="search"
+                  id="search-input"
+                  class="search__input"
+                  placeholder="Search assets, packs, or functions..."
+                  autocomplete="off"
+                  spellcheck="false"
+                  aria-label="Search assets by name, description, pack, or export name"
+                >
+                <button type="button" class="search__clear" id="search-clear" hidden aria-label="Clear search">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+                </button>
+                <kbd class="search__kbd" id="search-kbd" aria-hidden="true">/</kbd>
+              </div>
+
+              <button type="button" class="tool-btn" id="card-grid-toggle" aria-pressed="false" title="Toggle 30° isometric grid">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                  <path d="M2 5.5 8 2l6 3.5L8 9 2 5.5Z"/>
+                  <path d="M2 10.5 8 14l6-3.5"/>
+                </svg>
+                <span>Grid</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="subbar" id="subgroup-row" hidden>
+            <div class="subbar__pills" id="subgroup-pills" role="toolbar" aria-label="Filter by group"></div>
+            <button type="button" class="ghost-link" id="palette-roadmap-toggle" hidden aria-expanded="false">
+              <span id="palette-roadmap-toggle-label">Palette groups</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+            </button>
+          </div>
+
+          <div class="roadmap" id="palette-roadmap-drawer" hidden>
+            <p class="roadmap__desc" id="palette-roadmap-desc"></p>
+            <div class="roadmap__grid" id="palette-roadmap-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="container catalog__body">
+        <div class="section-meta">
+          <div>
+            <h2 class="section-title" id="catalog-heading">All Assets</h2>
+            <p class="section-sub" id="active-pack-desc"></p>
+          </div>
+          <span class="count-pill" id="results-count" aria-live="polite"></span>
+        </div>
+
+        <div class="grid" id="specimen-grid"></div>
+
+        <div class="empty" id="empty-state" hidden>
+          <div class="empty__art" id="empty-state-art" aria-hidden="true"></div>
+          <h3>No matching assets</h3>
+          <p>Try clearing filters or searching for <code>rack</code>, <code>lambda</code>, <code>s3</code>, <code>rds</code>, or <code>pill</code>.</p>
+          <button type="button" class="btn btn--primary" id="empty-reset-btn">Reset filters</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3D Material Token Lab -->
+    <section class="band band--subtle" id="materials" aria-labelledby="materials-title">
+      <div class="container">
+        <div class="section-meta">
+          <div>
+            <h2 class="section-title" id="materials-title">Material Tokens</h2>
+            <p class="section-sub">Each material derives <code>top</code>, <code>left</code>, and <code>right</code> faces for both themes. Click any swatch to copy its CSS variable.</p>
+          </div>
+          <div class="seg" id="material-tabs" role="tablist" aria-label="Material groups">
+            <button type="button" role="tab" data-mat-group="core" aria-selected="true">Core (15)</button>
+            <button type="button" role="tab" data-mat-group="aws" aria-selected="false">AWS Palette (30)</button>
+          </div>
+        </div>
+
+        <div class="mat-grid" id="material-grid"></div>
+      </div>
+    </section>
+
+    <!-- Interactive Step Scenes -->
+    <section class="band" id="scenes" aria-labelledby="scenes-title">
+      <div class="container">
+        <div class="section-meta">
+          <div>
+            <h2 class="section-title" id="scenes-title">Interactive Step Scenes</h2>
+            <p class="section-sub">Compose assets into keyboard-navigable walkthroughs with pure CSS motion and automatic <code>prefers-reduced-motion</code> support.</p>
+          </div>
+        </div>
+
+        <div class="scene-grid">
+          <div class="scene-stage" id="scene-mount"></div>
+          <aside class="scene-panel">
+            <h3 id="scene-aside-title">Secure Message Flow</h3>
+            <p id="scene-aside-sub"></p>
+            <div class="codebox">
+              <div class="codebox__head">
+                <code>ESM · mountStepScene</code>
+                <button type="button" class="chip-btn" id="scene-copy-code">Copy JS</button>
+              </div>
+              <pre><code id="scene-code-block"></code></pre>
+            </div>
+            <p class="scene-panel__note">
+              Depth sorting and frame bounds are calculated automatically. Switch the page theme above to preview dark-mode tokens live.
+            </p>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer__inner">
+      <div class="footer__left">
+        <code>@ai-rustic/isometric-kit</code>
+        <span>v0.1.0 · Zero-dependency ES modules</span>
+      </div>
+      <div class="footer__links">
+        <a href="./preview/">Playwright Test Sheet</a>
+        <a class="footer__top" href="#top">
+          <span>Back to top</span>
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5V3.5M4.5 7 8 3.5 11.5 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Slide-Over Asset Inspector -->
+  <dialog class="drawer" id="inspector" aria-labelledby="inspector-title">
+    <div class="drawer__shell">
+      <header class="drawer__head">
+        <div>
+          <h2 class="drawer__title" id="inspector-title">Asset</h2>
+          <p class="drawer__desc" id="inspector-desc"></p>
+          <div class="drawer__tags" id="inspector-tags"></div>
+        </div>
+        <div class="drawer__nav">
+          <button type="button" class="icon-btn" id="inspector-prev" aria-label="Previous asset" title="Previous (←)">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="inspector-next" aria-label="Next asset" title="Next (→)">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+          </button>
+          <button type="button" class="icon-btn" id="inspector-close" aria-label="Close inspector" title="Close (Esc)">
+            <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="drawer__body">
+        <div class="drawer__bar">
+          <div class="seg" id="inspector-theme-seg" role="group" aria-label="Preview background">
+            <button type="button" data-preview-theme="light">Light</button>
+            <button type="button" data-preview-theme="dark">Dark</button>
+            <button type="button" data-preview-theme="dual" aria-pressed="true">Dual</button>
+          </div>
+          <div class="drawer__bar-right">
+            <button type="button" class="chip-btn" id="inspector-grid-btn" aria-pressed="true">Grid</button>
+            <div class="seg seg--mono" id="inspector-zoom-seg" role="group" aria-label="Preview zoom">
+              <button type="button" data-zoom="1" aria-pressed="true">1×</button>
+              <button type="button" data-zoom="1.5">1.5×</button>
+              <button type="button" data-zoom="2">2×</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="drawer__stage" id="inspector-stage"></div>
+
+        <div class="meta-row">
+          <span>ID <code id="inspector-id"></code></span>
+          <span>Export <code id="inspector-export"></code></span>
+          <span>Size <code id="inspector-dims"></code></span>
+        </div>
+
+        <section class="drawer__section" id="inspector-controls-wrap" hidden>
+          <div class="drawer__subhead">
+            <h3>Customize</h3>
+            <button type="button" class="ghost-link" id="inspector-reset-opts">Reset</button>
+          </div>
+          <div class="ctrl-grid" id="inspector-controls"></div>
+        </section>
+
+        <section class="drawer__section">
+          <div class="codebox">
+            <div class="codebox__head">
+              <code>JavaScript · ESM</code>
+              <button type="button" class="chip-btn" id="inspector-copy-js">Copy JS</button>
+            </div>
+            <pre><code id="inspector-js-code"></code></pre>
+          </div>
+        </section>
+
+        <section class="drawer__section">
+          <div class="drawer__subhead">
+            <h3>Export SVG</h3>
+            <div class="seg seg--mono" id="inspector-svg-mode" role="group" aria-label="SVG export color mode">
+              <button type="button" data-svg-mode="tokens" aria-pressed="true">CSS Vars</button>
+              <button type="button" data-svg-mode="light">Light Hex</button>
+              <button type="button" data-svg-mode="dark">Dark Hex</button>
+            </div>
+          </div>
+          <div class="drawer__actions">
+            <button type="button" class="btn btn--primary" id="inspector-copy-svg">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg>
+              <span>Copy SVG</span>
+            </button>
+            <button type="button" class="btn btn--ghost" id="inspector-download-svg">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5 7m3 3 3-3M3 12.5h10"/></svg>
+              <span>Download .svg</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./showcase/app.js"></script>
+</body>
+</html>

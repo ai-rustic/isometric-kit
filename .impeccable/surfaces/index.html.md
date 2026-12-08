@@ -1,0 +1,16 @@
+# Surface Brief — `index.html` (Exhibition Workbench)
+
+- **Target:** `index.html`, `showcase/styles.css`, `showcase/registry.js`, `showcase/app.js`
+- **Mode:** Experience + Operate hybrid (showcase the procedural isometric craft immediately, then let developers search, filter across extensible packs, inspect parameters, and copy JS/SVG cleanly)
+- **Audience & Job:** Developers, technical writers, and evaluators exploring `@ai-rustic/isometric-kit` to preview visual quality in light/dark themes, discover assets across multiple growing packs, customize factory options, and copy JS imports or standalone SVGs.
+- **Constraints:** Zero runtime dependencies, no bundler, ES modules importing directly from `./src/index.js`, Vietnamese primary copy with accurate code identifiers, `preview/index.html` kept untouched for `npm run check:browser`. Multi-pack extensible registry so AWS is one pack alongside Core, Icons, Scenes, Materials, and any future packs.
+- **Build Path Note:** User chose `comp-first` in `.impeccable/config.json`, then approved proceeding code-first on the **Exhibition Workbench** direction for this session after `gemini-3.1-flash-image` returned HTTP 503 capacity unavailable on all three comp generation calls.
+
+## Direction contract
+
+- **THESIS:** Prove `@ai-rustic/isometric-kit`'s live 30° procedural SVG + CSS-token architecture in the very first viewport through an interactive Light ↔ Dark split-curtain diorama built from real kit assets, transitioning straight into an extensible multi-pack specimen workbench—refusing generic SaaS marketing hero templates and AWS-hardcoded icon grids.
+- **OWN-WORLD:** Warm drafting paper (`#f4ebe0` light / `#1b1916` dark), elevated card stock (`#faf4ec` / `#24211d`), crisp `1.5px` ink rules (`#1d1b18` / `#f1e7d8`), tactile offset-bottom buttons (`0 2.5px 0 var(--iso-ink)`), 3-shade pastel isometric solids, `Bricolage Grotesque` display headings, `Be Vietnam Pro` body copy, and bundled `JetBrains Mono` exclusively for code, IDs, tokens, and measurements.
+- **STORY:** Visitor immediately drags/toggles the live Light/Dark diorama curtain to verify token-driven SVG fidelity, switches between scalable asset Packs (`Tất cả`, `Tài sản lõi`, `AWS Cloud`, `Biểu tượng`, future packs), searches or filters by sub-group, clicks any specimen to inspect/customize props and copy JS or SVG, then explores live 3D Material cubes and the interactive `secureMessage` step scene.
+- **FIRST VIEWPORT:** Slim architectural top bar (isometric mark + `isometric-kit`, section jump links, global Light/Dark switch), full-width framed Exhibition Stage combining concise title + immediate CTA on the left with a live dual-theme draggable Light ↔ Dark isometric diorama on the right, and the sticky Multi-Pack Search & Collection Dock anchored along the bottom edge of the first viewport.
+- **FORM:** Exhibition Workbench (multi-pack adaptation approved directly by user); `seed: none (unavailable)` (impeccable CLI launcher could not run due to missing nested workspace cwd).
+- **FINISH:** unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance.
