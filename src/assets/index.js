@@ -11,6 +11,7 @@ import { envelope, packet, padlock } from "./message.js";
 import { pill, arrow, pillWidth } from "./annotations.js";
 import { icon, ICONS } from "./icons.js";
 
+export * from "./aws/index.js";
 export { serverRack, bank, character, CHARACTER_PRESETS, envelope, packet, padlock, pill, arrow, pillWidth, icon, ICONS };
 
 /**

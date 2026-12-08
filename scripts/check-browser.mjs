@@ -139,9 +139,41 @@ try {
     await page.keyboard.press("ArrowLeft");
     check((await sec.locator(".iso-stage").getAttribute("data-step")) === "1", `${theme}: Left arrow key goes back`);
   }
+  // 6. AWS section: every catalog item has a card per theme, tags fit, the group filter works.
+  const aws = await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    const total = Object.keys(kit.AWS_CATALOG).length;
+    const per = (t) => document.querySelectorAll(`#aws-${t} .card`).length;
+    const tagOverflow = [];
+    for (const g of document.querySelectorAll(".iso-aws-badge, .iso-aws-status")) {
+      const rect = g.querySelectorAll("rect")[1].getBBox();
+      const text = g.querySelector("text").getBBox();
+      if (text.x < rect.x || text.x + text.width > rect.x + rect.width - 3) tagOverflow.push(g.textContent);
+    }
+    const visible = () => [...document.querySelectorAll("#aws .card")].filter((c) => !c.hidden);
+    document.querySelector('.aws-filter button[data-group="compute"]').click();
+    const compute = visible();
+    const onlyCompute = compute.every((c) => c.dataset.group === "compute");
+    const pressed = document.querySelector('.aws-filter button[data-group="compute"]').getAttribute("aria-pressed");
+    const emptyDisabled = document.querySelector('.aws-filter button[data-group="storage"]').disabled === (kit.awsServicesOf("storage").length === 0);
+    document.querySelector('.aws-filter button[data-group=""]').click();
+    return { total, light: per("light"), dark: per("dark"), tagOverflow, compute: compute.length, onlyCompute, pressed, emptyDisabled, all: visible().length,
+      computeCount: kit.awsServicesOf("compute").length, swatches: document.querySelectorAll("#aws-light .swatches > div").length };
+  });
+  check(aws.light === aws.total && aws.dark === aws.total, `AWS: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
+  check(aws.swatches === 30, `AWS: the palette shows 30 group colours (${aws.swatches})`);
+  check(aws.tagOverflow.length === 0, `AWS: badge and status text fit their tags${aws.tagOverflow.length ? " -> " + aws.tagOverflow.join(", ") : ""}`);
+  check(aws.onlyCompute && aws.compute === aws.computeCount * 2 && aws.pressed === "true", `AWS: the Compute filter shows only Compute cards (${aws.compute})`);
+  check(aws.emptyDisabled, "AWS: groups without assets cannot be selected");
+  check(aws.all === aws.total * 2, "AWS: 'Tất cả' shows every card again");
+  for (const theme of ["light", "dark"]) {
+    await page.locator(`#aws-${theme}`).screenshot({ path: `${OUT}/aws-${theme}.png` });
+  }
+  await page.locator(".aws-filter").screenshot({ path: `${OUT}/aws-filter.png` });
+
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
 
-  // 6. Motion is on by default and off under prefers-reduced-motion.
+  // 7. Motion is on by default and off under prefers-reduced-motion.
   const motion = () => page.evaluate(() => {
     const track = document.querySelector("[data-track]");
     const flow = document.querySelector(".iso-flow");
