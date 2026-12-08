@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-909
+> Đang chạy · Cập nhật 08/12/2026 · COMP-910
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -28,10 +28,10 @@ flowchart TD
 ## Hướng dẫn cho nhóm mới
 1. Sao chép cấu trúc file Compute: phần vẽ vật, phần khai báo dịch vụ, danh sách nhóm theo thứ tự.
 2. Mỗi mục một vật riêng. Không thêm nhãn tên, huy hiệu, thẻ trạng thái hoặc đế vào hình.
-3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt.
+3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
 5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng.
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS.
 
 ## Giới hạn
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
@@ -40,6 +40,8 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-910 | Theo quyết định của member: S3 và các mục họ S3 dùng kệ chứa object thay cho cái xô. Recycle Bin dùng thùng vuông |
+| 08/12 | COMP-910 | Thêm 18 asset Storage. Nhà mái dốc thành khối dựng sẵn dùng chung |
 | 08/12 | COMP-909 | Tên dịch vụ ở mọi thẻ thẳng hàng |
 | 08/12 | COMP-909 | Thêm 10 asset Containers. Sửa lỗi bộ lọc nhóm không ẩn thẻ trên màn hình. Kiểm tra bộ lọc và chụp ảnh cho từng nhóm |
 | 08/12 | COMP-908 | Theo quyết định của member: bỏ nhãn tên, đế, huy hiệu ⚪ và thẻ trạng thái. Mỗi mục ⚪ có vật riêng |
