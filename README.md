@@ -50,7 +50,7 @@ awsLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", refersTo }
 
 Cách thêm nhóm mới: `docs/flows/aws-service-assets.md`.
 
-Bộ thứ hai "AWS theo icon": mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Tên hàm có tiền tố `awsIcon`, nên hai bộ dùng chung được.
+Bộ thứ hai "AWS theo icon": mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Bộ có 248 asset trong 29 nhóm. Tên hàm có tiền tố `awsIcon`, nên hai bộ dùng chung được.
 
 ```js
 import { toSVG, awsIconLambda, awsIconEks, AWS_ICON_CATALOG, awsIconAssetSVG } from "@ai-rustic/isometric-kit";

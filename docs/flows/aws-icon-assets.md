@@ -1,9 +1,9 @@
 # Dựng asset AWS theo icon
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-940
+> Đang chạy · Cập nhật 08/12/2026 · COMP-939
 
 ## Mục đích
-Luồng này vẽ bộ asset AWS thứ hai. Mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric. Người xem nhận ra biểu tượng quen thuộc của dịch vụ. Ví dụ: Lambda là chữ lambda đứng, ECS là khung hở chứa một khối vuông. Bộ này tồn tại song song với bộ vẽ theo chức năng. Nhóm đã có: Compute (15 mục), Containers (7 mục).
+Luồng này vẽ bộ asset AWS thứ hai. Mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric. Người xem nhận ra biểu tượng quen thuộc của dịch vụ. Ví dụ: Lambda là chữ lambda đứng, ECS là khung hở chứa một khối vuông. Bộ này tồn tại song song với bộ vẽ theo chức năng. Bộ có 248 asset trong 29 nhóm. Nhóm 29 (quảng cáo và marketing) không có dịch vụ nào có icon riêng.
 
 ## Sơ đồ
 ```mermaid
@@ -36,8 +36,11 @@ flowchart TD
 - Nét mảnh của icon thành tấm dày. Chi tiết rất nhỏ trong icon bị bỏ.
 - Tấm đứng nhìn theo góc 30°, nên hình tròn đứng trông thành hình elip.
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
+- Một số hình còn kém rõ ở cỡ nhỏ: IVS, Firehose, Compute Optimizer, Health Dashboard, Trusted Advisor, Device Management.
+- Màu chính theo nhóm của danh mục, không theo màu của icon gốc. Ví dụ: Compute Optimizer có màu nhóm chi phí.
 
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-939 | Thêm 226 asset cho 27 nhóm còn lại, đủ 248 asset |
 | 08/12 | COMP-940 | Tạo luồng: khung chung, 15 asset Compute, 7 asset Containers, mục AWS theo icon trên trang xem thử |
