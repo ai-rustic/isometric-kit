@@ -25,6 +25,16 @@ const COMPUTE = [
   ["AWS Graviton", "⚪"], ["AWS Inferentia", "⚪"], ["AWS Trainium", "⚪"],
 ];
 
+// The Containers list from the catalog (COMP-909), in order.
+const CONTAINERS = [
+  ["Amazon ECS"], ["Amazon ECS Anywhere"], ["Amazon EKS"], ["Amazon EKS Anywhere"], ["Amazon EKS Distro", "⚪"],
+  ["Amazon EKS Auto Mode", "⚪"], ["Amazon ECR"], ["Amazon ECR Public"], ["Red Hat OpenShift Service on AWS (ROSA)"],
+  ["AWS App2Container", "⚪"],
+];
+
+// Every group with assets so far, and its catalog list.
+const LISTS = { compute: COMPUTE, containers: CONTAINERS };
+
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
   AWS_GROUPS.forEach((g, i) => {
@@ -50,17 +60,24 @@ test("group colours stay distinguishable in the light and the dark theme", () =>
   assert.match(themeCSS(), /--iso-aws-compute-top:/);
 });
 
-test("every Compute item of the catalog has an asset, in catalog order", () => {
-  const list = awsServicesOf("compute");
-  assert.deepEqual(list.map((m) => m.meta.name), COMPUTE.map((c) => c[0]));
-  for (const make of list) assert.equal(make.meta.group, "compute");
-  assert.equal(new Set(list.map((m) => m.meta.id)).size, list.length);
+for (const [key, items] of Object.entries(LISTS)) {
+  test(`every ${key} item of the catalog has an asset, in catalog order`, () => {
+    const list = awsServicesOf(key);
+    assert.deepEqual(list.map((m) => m.meta.name), items.map((c) => c[0]));
+    for (const make of list) assert.equal(make.meta.group, key);
+    assert.equal(new Set(list.map((m) => m.meta.id)).size, list.length);
+  });
+}
+
+test("the Containers group draws every item itself: none was drawn in Compute", () => {
+  // Group 2 can only refer to group 1; no Containers item is listed in Compute.
+  for (const make of awsServicesOf("containers")) assert.equal(make.meta.refersTo, null, make.meta.name);
 });
 
 test("every service has its own drawing, ⚪ items included", () => {
   const draw = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/data-aws-service="[^"]+"/, "");
   const seen = new Map();
-  for (const make of awsServicesOf("compute")) {
+  for (const make of AWS_SERVICES.filter((m) => !m.meta.refersTo)) {
     const svg = draw(make);
     assert.ok(!seen.has(svg), `${make.meta.name} draws the same as ${seen.get(svg)}`);
     seen.set(svg, make.meta.name);
@@ -85,8 +102,8 @@ test("drawings carry no label, badge, status tag or base", () => {
   for (const name of Object.keys(AWS_CATALOG)) {
     const svg = awsAssetSVG(name);
     assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
-    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|EC2)/, name);
-    assert.match(svg, /data-aws-group="compute"/, name);
+    assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|EC2|ECS|EKS|ECR|ROSA)/, name);
+    assert.match(svg, new RegExp(`data-aws-group="${AWS_CATALOG[name].meta.group}"`), name);
   }
   // The catalog marks are not part of the data either.
   assert.deepEqual(Object.keys(awsEc2.meta).sort(), ["desc", "group", "id", "name", "refersTo"]);
@@ -113,7 +130,8 @@ test("references keep their links", () => {
 
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
-  assert.equal(AWS_SERVICES.length, 23);
+  assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
+  assert.equal(AWS_SERVICES.length, 33);
   assert.deepEqual(awsServicesOf("storage"), []);
 });
 

@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-908
+> Đang chạy · Cập nhật 08/12/2026 · COMP-909
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, Trainium là quả tạ. Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -23,14 +23,15 @@ flowchart TD
 3. **Dịch vụ trùng nhóm** — Dịch vụ đã vẽ ở nhóm số nhỏ hơn thì nhóm sau chỉ tham chiếu. Thông tin đi kèm ghi nhóm gốc.
 4. **Danh sách nhóm** — Nhóm mới được ghi vào danh mục chung. Trang xem thử và lệnh xuất SVG tự đọc danh mục này.
 5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Có bảng 30 màu nhóm và nút lọc theo nhóm.
-6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mỗi dịch vụ có hình khác nhau, bộ lọc đúng, không lỗi console.
+6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mỗi dịch vụ có hình khác nhau, không lỗi console. Với mỗi nhóm đã có asset, bộ lọc chỉ hiện thẻ của nhóm đó trên màn hình. Kiểm tra chụp ảnh sáng và tối riêng cho từng nhóm.
 
 ## Hướng dẫn cho nhóm mới
 1. Sao chép cấu trúc file Compute: phần vẽ vật, phần khai báo dịch vụ, danh sách nhóm theo thứ tự.
 2. Mỗi mục một vật riêng. Không thêm nhãn tên, huy hiệu, thẻ trạng thái hoặc đế vào hình.
 3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
-5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối lên issue.
+5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng.
 
 ## Giới hạn
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
@@ -39,6 +40,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-909 | Thêm 10 asset Containers. Sửa lỗi bộ lọc nhóm không ẩn thẻ trên màn hình. Kiểm tra bộ lọc và chụp ảnh cho từng nhóm |
 | 08/12 | COMP-908 | Theo quyết định của member: bỏ nhãn tên, đế, huy hiệu ⚪ và thẻ trạng thái. Mỗi mục ⚪ có vật riêng |
 | 08/12 | COMP-908 | Bỏ đế mặc định. Đế thành tùy chọn |
 | 08/12 | COMP-908 | Tạo luồng: khung chung, bảng 30 màu nhóm, 23 asset Compute, mục AWS trên trang xem thử |
