@@ -17,6 +17,7 @@ import { GENERATIVE_AI_SERVICES } from "./generative-ai.js";
 import { MACHINE_LEARNING_SERVICES } from "./machine-learning.js";
 import { ANALYTICS_SERVICES } from "./analytics.js";
 import { INTEGRATION_SERVICES } from "./app-integration.js";
+import { SECURITY_SERVICES } from "./security.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
@@ -31,11 +32,13 @@ export * from "./generative-ai.js";
 export * from "./machine-learning.js";
 export * from "./analytics.js";
 export * from "./app-integration.js";
+export * from "./security.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
 const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES, databases: DATABASES_SERVICES, networking: NETWORKING_SERVICES,
   "generative-ai": GENERATIVE_AI_SERVICES, "machine-learning": MACHINE_LEARNING_SERVICES,
-  analytics: ANALYTICS_SERVICES, integration: INTEGRATION_SERVICES };
+  analytics: ANALYTICS_SERVICES, integration: INTEGRATION_SERVICES,
+  security: SECURITY_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));

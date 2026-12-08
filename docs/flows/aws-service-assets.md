@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 08/12/2026 · COMP-916
+> Đang chạy · Cập nhật 08/12/2026 · COMP-917
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục), Phân tích dữ liệu lớn (26 mục), Tích hợp ứng dụng (13 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục), Phân tích dữ liệu lớn (26 mục), Tích hợp ứng dụng (13 mục), Bảo mật và danh tính (29 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -31,7 +31,7 @@ flowchart TD
 3. Dùng các khối dựng sẵn: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
 4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
 5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream. Ở Networking: sân có tường rào là VPC, quả địa cầu là mạng toàn cầu, biển chỉ đường là DNS, khối tròn chia đường tới nhiều đích là cân bằng tải, ổ khóa trên đường nối là VPN. Ở AI tạo sinh: các lớp đá là Bedrock, robot là AI agent, bình thí nghiệm là SageMaker, ngôi sao bốn cánh là mô hình Nova, bong bóng lời thoại là trợ lý AI. Ở Học máy: kính lúp là đọc hoặc tìm văn bản, micro là nghe giọng nói, loa là đọc thành tiếng, chữ thập đỏ là bản y tế, mạng bi nối bằng sợi là deep learning, hình người là con người tham gia kiểm duyệt. Ở Phân tích dữ liệu lớn: tia lửa trên cụm máy chủ là EMR, nhà kho mái vòm là Redshift, kính lúp trước biểu đồ là OpenSearch, dải khối dữ liệu trôi trên mặt đất là Kinesis, bảng nhiều hàng ô tin nhắn là Kafka (MSK), lọ keo là Glue, hồ nước là data lake, phòng có tường bao là Clean Rooms. Bản serverless của một dịch vụ bay trên vòng nét đứt. Ở Tích hợp ứng dụng: hộp nhỏ có phong bì là tin nhắn, hàng tin nhắn trong rãnh có thành là hàng đợi (SQS), một phong bì tỏa nét đứt tới nhiều nơi nhận là SNS, cây cầu vòm hồng chở khối sự kiện là EventBridge. Các mục họ EventBridge dùng màu hồng của cầu. Bậc thang là workflow (Step Functions).
+6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream. Ở Networking: sân có tường rào là VPC, quả địa cầu là mạng toàn cầu, biển chỉ đường là DNS, khối tròn chia đường tới nhiều đích là cân bằng tải, ổ khóa trên đường nối là VPN. Ở AI tạo sinh: các lớp đá là Bedrock, robot là AI agent, bình thí nghiệm là SageMaker, ngôi sao bốn cánh là mô hình Nova, bong bóng lời thoại là trợ lý AI. Ở Học máy: kính lúp là đọc hoặc tìm văn bản, micro là nghe giọng nói, loa là đọc thành tiếng, chữ thập đỏ là bản y tế, mạng bi nối bằng sợi là deep learning, hình người là con người tham gia kiểm duyệt. Ở Phân tích dữ liệu lớn: tia lửa trên cụm máy chủ là EMR, nhà kho mái vòm là Redshift, kính lúp trước biểu đồ là OpenSearch, dải khối dữ liệu trôi trên mặt đất là Kinesis, bảng nhiều hàng ô tin nhắn là Kafka (MSK), lọ keo là Glue, hồ nước là data lake, phòng có tường bao là Clean Rooms. Bản serverless của một dịch vụ bay trên vòng nét đứt. Ở Tích hợp ứng dụng: hộp nhỏ có phong bì là tin nhắn, hàng tin nhắn trong rãnh có thành là hàng đợi (SQS), một phong bì tỏa nét đứt tới nhiều nơi nhận là SNS, cây cầu vòm hồng chở khối sự kiện là EventBridge. Các mục họ EventBridge dùng màu hồng của cầu. Bậc thang là workflow (Step Functions). Ở Bảo mật: thẻ danh tính có ảnh chân dung là IAM và họ IAM, khiên màu nhóm là bảo vệ (GuardDuty, Security Hub, Shield), tường gạch là firewall, ổ khóa là thông tin bí mật, khối nhỏ màu đỏ là mối đe dọa hoặc truy cập xấu.
 7. Hai vật ở hai đầu một đường nối thì đặt sang trái và sang phải màn hình. Không đặt theo đường chéo từ sau ra trước, vì hai vật sẽ chồng lên nhau.
 
 ## Giới hạn
@@ -41,6 +41,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 08/12 | COMP-917 | Thêm 29 asset Bảo mật và danh tính |
 | 08/12 | COMP-916 | Thêm 13 asset Tích hợp ứng dụng |
 | 08/12 | COMP-915 | Thêm 26 asset Phân tích dữ liệu lớn |
 | 08/12 | COMP-914 | Theo góp ý của member: mã asset xuống hàng vẫn canh giữa thẻ |
