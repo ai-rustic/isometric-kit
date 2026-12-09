@@ -126,8 +126,18 @@ const MANAGEMENT = [
   ["AWS Quick Setup"], ["AWS Sign-In"],
 ];
 
+// The Monitoring & Observability list from the catalog (COMP-920), in order.
+const MONITORING = [
+  ["Amazon CloudWatch"], ["Amazon CloudWatch Logs"], ["Amazon CloudWatch Metrics", "⚪"], ["Amazon CloudWatch Alarms", "⚪"],
+  ["Amazon CloudWatch Application Insights"], ["Amazon CloudWatch Application Signals"], ["Amazon CloudWatch Internet Monitor"],
+  ["Amazon CloudWatch Network Synthetic Monitor"], ["Amazon CloudWatch Synthetics"], ["Amazon CloudWatch RUM"],
+  ["Amazon CloudWatch OAM"], ["Amazon CloudWatch Observability Admin"], ["Amazon CloudWatch Omni"], ["AWS X-Ray"],
+  ["Amazon Managed Grafana"], ["Amazon Managed Service for Prometheus"], ["Amazon AI Operations"], ["Amazon DevOps Guru", "🟠"],
+  ["AWS Ops Agent"], ["AWS Fault Injection Service"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -163,9 +173,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography and Management draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management and Monitoring draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -227,8 +237,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 247);
-  assert.deepEqual(awsServicesOf("monitoring"), []);
+  assert.equal(AWS_SERVICES.length, 267);
+  assert.deepEqual(awsServicesOf("developer-tools"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
