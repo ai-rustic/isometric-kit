@@ -50,6 +50,18 @@ awsLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", refersTo }
 
 Cách thêm nhóm mới: `docs/flows/aws-service-assets.md`.
 
+Bộ thứ hai "AWS theo icon": mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Bộ có 248 asset trong 29 nhóm. Tên hàm có tiền tố `awsIcon`, nên hai bộ dùng chung được.
+
+```js
+import { toSVG, awsIconLambda, awsIconEks, AWS_ICON_CATALOG, awsIconAssetSVG } from "@ai-rustic/isometric-kit";
+const svg = toSVG([awsIconLambda({ x: 0, y: 0 }), awsIconEks({ x: 120, y: 0 })]);
+awsIconLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", icon: "AWS-Lambda", set: "icon" }
+```
+
+Cách thêm nhóm mới: `docs/flows/aws-icon-assets.md`.
+
+> **Nhãn hiệu.** Tên và biểu tượng dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết. Bộ "AWS theo icon" chỉ vẽ lại hình dạng để minh họa. Repo không chứa file icon gốc, chữ "AWS", chữ "Amazon" hay logo trong hình. Dự án này không liên kết với Amazon và không được Amazon xác nhận.
+
 Cảnh nhiều bước có nút Trước/Sau:
 
 ```js
@@ -67,6 +79,7 @@ Trước khi publish, dự án khác import trực tiếp từ thư mục hoặc
 | `src/core` | Phép chiếu 30°, bảng màu và theme, khối bo góc, trụ, khối đa diện, cầu, bóng đổ, đặt nội dung lên mặt khối, thứ tự vẽ, ghép cảnh |
 | `src/assets` | Rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
 | `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ, bảng 30 màu nhóm, mỗi nhóm một file |
+| `src/assets/aws-icons` | Asset "AWS theo icon": dịch vụ có icon riêng, vẽ lại hình dạng chính của icon, mỗi nhóm một file |
 | `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
 | `preview` | Trang xem thử mọi asset trên nền sáng và tối |
 | `scripts` | Xuất SVG, máy chủ xem thử, tự kiểm tra trình duyệt |

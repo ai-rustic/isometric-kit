@@ -59,8 +59,18 @@
     <section class="theme" data-iso-theme="dark" id="aws-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
   </div>
 </section>
+<section class="aws" id="aws-icons">
+  <h2>AWS theo icon</h2>
+  <p>Bộ thứ hai: mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Không chép file icon, không có chữ hay logo. Tên và biểu tượng dịch vụ AWS là nhãn hiệu của Amazon. Bấm một nhóm để lọc.</p>
+  <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm (AWS theo icon)"></div>
+  <div class="themes" style="padding:0">
+    <section class="theme" data-iso-theme="light" id="aws-icons-light"><h2>Theme sáng</h2><div class="grid"></div></section>
+    <section class="theme" data-iso-theme="dark" id="aws-icons-dark"><h2>Theme tối</h2><div class="grid"></div></section>
+  </div>
+</section>
 <script type="module">
-  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf } from "../src/index.js";
+  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf,
+    AWS_ICON_CATALOG, awsIconAssetSVG, awsIconServicesOf } from "../src/index.js";
 
   for (const theme of ["light", "dark"]) {
     const section = document.getElementById(theme);
@@ -95,19 +105,41 @@
       grid.appendChild(card);
     }
   }
-  const bar = document.querySelector(".aws-filter");
-  const total = Object.keys(AWS_CATALOG).length;
-  bar.innerHTML = `<button type="button" data-group="" aria-pressed="true">Tất cả <small>${total}</small></button>` +
-    AWS_GROUPS.map((g) => {
-      const n = awsServicesOf(g.key).length;
-      return `<button type="button" data-group="${g.key}" aria-pressed="false"${n ? "" : " disabled"} title="${g.name} – ${g.nameVi}"><i style="background:${g.color}"></i>${g.no}. ${g.name.split(/[,&]/)[0].trim()} <small>${n}</small></button>`;
-    }).join("");
-  const applyFilter = (key) => {
-    for (const b of bar.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.group === key));
-    for (const card of document.querySelectorAll("#aws .card")) card.hidden = !!key && card.dataset.group !== key;
-  };
-  bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) applyFilter(b.dataset.group); });
-  window.__awsFilter = applyFilter;
+  // Group filter of one AWS section (`#aws` or `#aws-icons`).
+  function mountFilter(sectionId, catalog, servicesOf) {
+    const bar = document.querySelector(`#${sectionId} .aws-filter`);
+    const total = Object.keys(catalog).length;
+    bar.innerHTML = `<button type="button" data-group="" aria-pressed="true">Tất cả <small>${total}</small></button>` +
+      AWS_GROUPS.map((g) => {
+        const n = servicesOf(g.key).length;
+        return `<button type="button" data-group="${g.key}" aria-pressed="false"${n ? "" : " disabled"} title="${g.name} – ${g.nameVi}"><i style="background:${g.color}"></i>${g.no}. ${g.name.split(/[,&]/)[0].trim()} <small>${n}</small></button>`;
+      }).join("");
+    const apply = (key) => {
+      for (const b of bar.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.group === key));
+      for (const card of document.querySelectorAll(`#${sectionId} .card`)) card.hidden = !!key && card.dataset.group !== key;
+    };
+    bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) apply(b.dataset.group); });
+    return apply;
+  }
+  window.__awsFilter = mountFilter("aws", AWS_CATALOG, awsServicesOf);
+
+  // "AWS theo icon" section: cards per theme, same layout as the AWS section.
+  for (const theme of ["light", "dark"]) {
+    const grid = document.querySelector(`#aws-icons-${theme} .grid`);
+    for (const [name, make] of Object.entries(AWS_ICON_CATALOG)) {
+      const m = make.meta;
+      const card = document.createElement("figure");
+      card.className = "card";
+      card.style.margin = "0";
+      card.dataset.asset = name;
+      card.dataset.group = m.group;
+      card.dataset.theme = theme;
+      card.style.setProperty("--group", `var(--iso-aws-${m.group}-top)`);
+      card.innerHTML = `<div class="aws-art">${awsIconAssetSVG(name, { idPrefix: `${theme}-${name}` })}</div><b>${m.name}</b><span>${m.desc}</span><code>${name}</code>`;
+      grid.appendChild(card);
+    }
+  }
+  window.__awsIconFilter = mountFilter("aws-icons", AWS_ICON_CATALOG, awsIconServicesOf);
 
   window.__isoReady = true;
 </script>
