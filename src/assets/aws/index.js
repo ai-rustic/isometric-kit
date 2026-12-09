@@ -24,6 +24,7 @@ import { MONITORING_SERVICES } from "./monitoring.js";
 import { DEVTOOLS_SERVICES } from "./devtools.js";
 import { COST_MANAGEMENT_SERVICES } from "./cost-management.js";
 import { MIGRATION_SERVICES } from "./migration.js";
+import { FRONTEND_MOBILE_SERVICES } from "./frontend-mobile.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
@@ -45,6 +46,7 @@ export * from "./monitoring.js";
 export * from "./devtools.js";
 export * from "./cost-management.js";
 export * from "./migration.js";
+export * from "./frontend-mobile.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
 const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES, databases: DATABASES_SERVICES, networking: NETWORKING_SERVICES,
@@ -53,7 +55,7 @@ const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES
   security: SECURITY_SERVICES, cryptography: CRYPTOGRAPHY_SERVICES,
   management: MANAGEMENT_SERVICES, monitoring: MONITORING_SERVICES,
   "developer-tools": DEVTOOLS_SERVICES, "cloud-financial": COST_MANAGEMENT_SERVICES,
-  migration: MIGRATION_SERVICES };
+  migration: MIGRATION_SERVICES, "frontend-mobile": FRONTEND_MOBILE_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));
