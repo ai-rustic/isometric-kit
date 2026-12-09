@@ -136,8 +136,19 @@ const MONITORING = [
   ["AWS Ops Agent"], ["AWS Fault Injection Service"],
 ];
 
+// The Developer Tools & DevOps list from the catalog (COMP-921), in order.
+const DEVTOOLS = [
+  ["AWS CodeCommit"], ["AWS CodeBuild"], ["AWS CodeDeploy"], ["AWS CodePipeline"], ["AWS CodeArtifact"], ["AWS CodeConnections"],
+  ["AWS CodeStar Notifications"], ["Amazon CodeCatalyst", "🟡"], ["Amazon CodeGuru Profiler"], ["Amazon CodeGuru Reviewer", "🟡"],
+  ["Amazon CodeGuru Security"], ["AWS Cloud9", "🟡"], ["AWS CloudShell"], ["AWS Cloud Control API"],
+  ["AWS Cloud Development Kit (CDK)", "⚪"], ["AWS Serverless Application Model (SAM)", "⚪"], ["AWS Infrastructure Composer", "⚪"],
+  ["AWS CLI", "⚪"], ["AWS SDKs", "⚪"], ["AWS Emulator", "⚪"], ["Amazon Corretto", "⚪"], ["AWS Toolkit for Visual Studio"],
+  ["AWS Toolkit for VS Code"], ["AWS Toolkit for JetBrains"], ["AWS Toolkit for Azure DevOps"], ["AWS Tools for PowerShell"],
+  ["AWS Coding Plugin for SAP ABAP"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -173,9 +184,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management and Monitoring draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management, Monitoring and Developer Tools draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring", "developer-tools"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -237,8 +248,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 267);
-  assert.deepEqual(awsServicesOf("developer-tools"), []);
+  assert.equal(AWS_SERVICES.length, 294);
+  assert.deepEqual(awsServicesOf("cloud-financial"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
