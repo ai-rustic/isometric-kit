@@ -165,8 +165,14 @@ const MIGRATION = [
   ["AWS Porting Assistant for .NET", "⚪"], ["AWS Toolkit for .NET Refactoring", "⚪"],
 ];
 
+// The Frontend Web & Mobile list from the catalog (COMP-924), in order.
+const FRONTEND_MOBILE = [
+  ["AWS Amplify"], ["AWS Amplify Hosting", "⚪"], ["AWS Amplify Studio", "⚪"], ["AWS Amplify Libraries", "⚪"],
+  ["AWS Device Farm"], ["Amazon Location Service"], ["AWS App Studio"], ["AWS Mobile SDK", "⚪"],
+];
+
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION };
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -202,9 +208,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management, Monitoring, Developer Tools, Cloud Financial Management and Migration draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management, Monitoring, Developer Tools, Cloud Financial Management, Migration and Frontend Web & Mobile draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring", "developer-tools", "cloud-financial", "migration"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring", "developer-tools", "cloud-financial", "migration", "frontend-mobile"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -266,8 +272,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 326);
-  assert.deepEqual(awsServicesOf("frontend-mobile"), []);
+  assert.equal(AWS_SERVICES.length, 334);
+  assert.deepEqual(awsServicesOf("iot"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
