@@ -1,7 +1,7 @@
 /**
  * Extensible Multi-Pack Registry for @ai-rustic/isometric-kit.
  *
- * Adding a new asset pack (e.g. GCP, Kubernetes, DevOps, Hardware, Office)
+ * Adding a new asset pack (e.g. Kubernetes, DevOps, Hardware, Office)
  * requires only importing its factories from `../src/index.js` and appending
  * one descriptor object to `PACKS`. Search, counts, sub-group filters, URL
  * deep-linking, the Inspector drawer, and SVG/JS copy actions adapt automatically.
@@ -17,6 +17,9 @@ const {
   AZURE_GROUPS,
   AZURE_CATALOG,
   azureServicesOf,
+  GCP_GROUPS,
+  GCP_CATALOG,
+  gcpServicesOf,
   ICONS,
   MATERIALS,
   THEMES,
@@ -567,6 +570,7 @@ function serviceItems({ pack, catalog, groups, descOf }) {
 
 const AWS_ITEMS = serviceItems({ pack: "aws", catalog: AWS_CATALOG, groups: AWS_GROUPS, descOf: (m) => AWS_DESC_EN[m.id] ?? m.desc });
 const AZURE_ITEMS = serviceItems({ pack: "azure", catalog: AZURE_CATALOG, groups: AZURE_GROUPS, descOf: (m) => m.descEn });
+const GCP_ITEMS = serviceItems({ pack: "gcp", catalog: GCP_CATALOG, groups: GCP_GROUPS, descOf: (m) => m.descEn });
 
 /** Render a standalone 16x16 line icon SVG using the kit's `icon()` helper. */
 export function iconStandaloneSVG(name, { size = 44, theme = null } = {}) {
@@ -638,7 +642,7 @@ function servicePackEntry({ id, label, items, groups, servicesOf, accent, palett
 
 /**
  * Declarative Multi-Pack Registry.
- * Append future asset packs (GCP, Kubernetes, Networking, Hardware, etc.) here.
+ * Append future asset packs (Kubernetes, Networking, Hardware, etc.) here.
  */
 export const PACKS = [
   {
@@ -658,6 +662,8 @@ export const PACKS = [
   servicePackEntry({ id: "aws", label: "AWS", items: AWS_ITEMS, groups: AWS_GROUPS, servicesOf: awsServicesOf, accent: "var(--iso-aws-compute-top)" }),
   servicePackEntry({ id: "azure", label: "Azure", items: AZURE_ITEMS, groups: AZURE_GROUPS, servicesOf: azureServicesOf, accent: "var(--iso-aws-storage-top)",
     paletteNote: " Groups with an AWS counterpart share its material." }),
+  servicePackEntry({ id: "gcp", label: "Google Cloud", items: GCP_ITEMS, groups: GCP_GROUPS, servicesOf: gcpServicesOf, accent: "var(--iso-aws-migration-top)",
+    paletteNote: " Each group shares the material of its AWS counterpart." }),
   {
     id: "icons",
     label: "Icons",
@@ -798,6 +804,7 @@ export const MATERIAL_GROUPS = [
   },
   groupPalette("aws", "AWS Group Palette", AWS_GROUPS),
   groupPalette("azure", "Azure Group Palette", AZURE_GROUPS),
+  groupPalette("gcp", "Google Cloud Group Palette", GCP_GROUPS),
 ];
 
 /** Render a live isometric 3D cube swatch showing top/left/right faces of a material. */

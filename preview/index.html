@@ -68,8 +68,17 @@
     <section class="theme" data-iso-theme="dark" id="azure-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
   </div>
 </section>
+<section class="aws" id="gcp">
+  <h2>Dịch vụ Google Cloud</h2>
+  <p>Dịch vụ có cùng chức năng với AWS hoặc Azure dùng lại hình của bộ đó; dòng ↪ ghi hình gốc. Các dịch vụ khác có hình riêng. Google, Google Cloud và tên các sản phẩm, dịch vụ của Google là nhãn hiệu của Google LLC; hình không chứa icon hay logo của Google và dự án không liên kết với Google. Bấm một nhóm để lọc.</p>
+  <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm Google Cloud"></div>
+  <div class="themes" style="padding:0">
+    <section class="theme" data-iso-theme="light" id="gcp-light"><h2>Theme sáng</h2><div class="swatches"></div><div class="grid"></div></section>
+    <section class="theme" data-iso-theme="dark" id="gcp-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
+  </div>
+</section>
 <script type="module">
-  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf, AZURE_GROUPS, AZURE_CATALOG, azureAssetSVG, azureServicesOf } from "../src/index.js";
+  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf, AZURE_GROUPS, AZURE_CATALOG, azureAssetSVG, azureServicesOf, GCP_GROUPS, GCP_CATALOG, gcpAssetSVG, gcpServicesOf } from "../src/index.js";
 
   for (const theme of ["light", "dark"]) {
     const section = document.getElementById(theme);
@@ -84,7 +93,7 @@
     }
     section.scene = mountStepScene(section.querySelector(".scene"), secureMessage, { idPrefix: `${theme}-scene` });
   }
-  // Service pack sections (AWS, Azure): palette, cards, group filter.
+  // Service pack sections (AWS, Azure, Google Cloud): palette, cards, group filter.
   const SOURCE = { reuse: "dùng lại hình", adapted: "chỉnh từ hình" };
   function mountPack({ id, groups, catalog, assetSVG: draw, servicesOf }) {
     const materialOf = Object.fromEntries(groups.map((g) => [g.key, g.material]));
@@ -122,6 +131,7 @@
   }
   mountPack({ id: "aws", groups: AWS_GROUPS, catalog: AWS_CATALOG, assetSVG: awsAssetSVG, servicesOf: awsServicesOf });
   mountPack({ id: "azure", groups: AZURE_GROUPS, catalog: AZURE_CATALOG, assetSVG: azureAssetSVG, servicesOf: azureServicesOf });
+  mountPack({ id: "gcp", groups: GCP_GROUPS, catalog: GCP_CATALOG, assetSVG: gcpAssetSVG, servicesOf: gcpServicesOf });
 
   window.__isoReady = true;
 </script>
