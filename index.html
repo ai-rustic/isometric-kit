@@ -67,7 +67,7 @@
         </div>
 
         <div class="hero__stage-wrap">
-          <div class="curtain-stage" id="curtain-stage" style="--split: 50%;">
+          <div class="curtain-stage" id="curtain-stage" data-active-step="all" style="--split: 50%;">
             <div class="curtain-stage__layer curtain-stage__layer--light" data-iso-theme="light" id="hero-diorama-light"></div>
             <div class="curtain-stage__layer curtain-stage__layer--dark" data-iso-theme="dark" id="hero-diorama-dark" aria-hidden="true"></div>
 
@@ -75,29 +75,43 @@
             <span class="curtain-tag curtain-tag--dark">Dark</span>
 
             <div class="curtain-line" aria-hidden="true"></div>
-            <button
-              type="button"
-              class="curtain-handle"
-              id="curtain-handle"
-              role="slider"
-              aria-label="Drag to compare light and dark SVG themes"
-              aria-valuemin="10"
-              aria-valuemax="90"
-              aria-valuenow="50"
-              title="Drag to compare Light / Dark"
-            >
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <div class="curtain-handle" id="curtain-handle" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3"/>
               </svg>
-            </button>
+            </div>
+            <input
+              type="range"
+              class="curtain-range"
+              id="curtain-range"
+              min="0"
+              max="100"
+              step="1"
+              value="50"
+              aria-label="Compare light and dark SVG themes"
+              aria-valuetext="50% Light, 50% Dark"
+              title="Drag to compare Light / Dark"
+            >
           </div>
 
-          <div class="curtain-bar">
-            <span class="curtain-bar__meta">Live <code>--iso-*</code> token comparison</span>
-            <div class="seg" role="group" aria-label="Comparison split presets">
-              <button type="button" data-split-preset="90">Light</button>
-              <button type="button" data-split-preset="50" aria-pressed="true">Split</button>
-              <button type="button" data-split-preset="10">Dark</button>
+          <div class="curtain-controls">
+            <div class="curtain-bar">
+              <div class="flow-strip">
+                <div class="seg seg--flow" id="hero-flow-tabs" role="tablist" aria-label="3-tier request flow steps"></div>
+                <button type="button" class="flow-play-btn" id="hero-flow-play" aria-pressed="false" aria-label="Play request flow" title="Auto-step through request flow">
+                  <svg class="flow-play-btn__play" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2 12.8 8l-8.3 4.8V3.2Z"/></svg>
+                  <svg class="flow-play-btn__pause" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true" hidden><rect x="4" y="3.2" width="2.8" height="9.6" rx="0.8"/><rect x="9.2" y="3.2" width="2.8" height="9.6" rx="0.8"/></svg>
+                </button>
+              </div>
+              <div class="seg" role="group" aria-label="Comparison split presets">
+                <button type="button" data-split-preset="92">Light</button>
+                <button type="button" data-split-preset="50" aria-pressed="true">Split</button>
+                <button type="button" data-split-preset="8">Dark</button>
+              </div>
+            </div>
+            <div class="curtain-caption">
+              <p class="curtain-caption__text" id="hero-flow-caption" aria-live="polite"></p>
+              <span class="curtain-bar__meta">Live <code>--iso-*</code> tokens</span>
             </div>
           </div>
         </div>
@@ -109,7 +123,29 @@
       <div class="toolbar">
         <div class="toolbar__inner">
           <div class="toolbar__main">
-            <div class="pack-tabs" id="pack-tabs" role="tablist" aria-label="Asset packs"></div>
+            <div class="toolbar__left">
+              <div class="pack-tabs" id="pack-tabs" role="tablist" aria-label="Asset packs"></div>
+
+              <div class="group-filter" id="group-filter" hidden>
+                <button
+                  type="button"
+                  class="group-trigger"
+                  id="group-filter-trigger"
+                  popovertarget="group-popover"
+                  aria-expanded="false"
+                  aria-controls="group-popover"
+                >
+                  <span class="group-trigger__swatch" id="group-trigger-swatch" hidden aria-hidden="true"></span>
+                  <svg class="group-trigger__icon" id="group-trigger-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 4h11M4.5 8h7M6.5 12h3"/></svg>
+                  <span class="group-trigger__label" id="group-trigger-label">All groups</span>
+                  <span class="group-trigger__count" id="group-trigger-count"></span>
+                  <svg class="group-trigger__chev" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4.5 6.5 3.5 3.5 3.5-3.5"/></svg>
+                </button>
+                <button type="button" class="group-clear" id="group-filter-clear" hidden aria-label="Clear group filter" title="Show all groups">
+                  <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg>
+                </button>
+              </div>
+            </div>
 
             <div class="toolbar__right">
               <div class="search">
@@ -141,19 +177,33 @@
               </button>
             </div>
           </div>
+        </div>
 
-          <div class="subbar" id="subgroup-row" hidden>
-            <div class="subbar__pills" id="subgroup-pills" role="toolbar" aria-label="Filter by group"></div>
-            <button type="button" class="ghost-link" id="palette-roadmap-toggle" hidden aria-expanded="false">
-              <span id="palette-roadmap-toggle-label">Palette groups</span>
-              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg>
+        <div id="group-popover" popover="auto" class="group-pop" aria-label="Filter by group">
+          <div class="group-pop__head">
+            <div class="group-pop__search-wrap" id="group-pop-search-wrap">
+              <svg class="group-pop__search-icon" viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="7" cy="7" r="4.6"/>
+                <path d="m10.6 10.6 3 3"/>
+              </svg>
+              <input
+                type="search"
+                id="group-search-input"
+                class="group-pop__search"
+                placeholder="Filter groups..."
+                autocomplete="off"
+                spellcheck="false"
+                aria-label="Filter category groups"
+              >
+            </div>
+            <button type="button" class="group-pop__all" id="group-pop-all" data-subgroup="">
+              <span id="group-pop-all-label">All</span>
+              <span class="group-pop__count" id="group-pop-all-count"></span>
             </button>
           </div>
-
-          <div class="roadmap" id="palette-roadmap-drawer" hidden>
-            <p class="roadmap__desc" id="palette-roadmap-desc"></p>
-            <div class="roadmap__grid" id="palette-roadmap-grid"></div>
-          </div>
+          <div class="group-pop__grid" id="group-pop-grid"></div>
+          <p class="group-pop__empty" id="group-pop-empty" hidden>No matching groups</p>
+          <p class="group-pop__foot" id="group-pop-foot" hidden></p>
         </div>
       </div>
 

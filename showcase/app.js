@@ -12,6 +12,7 @@ import {
   materialCubeSVG,
   renderAssetSVG,
   buildHeroDioramaSVG,
+  HERO_FLOW_STEPS,
 } from "./registry.js";
 
 ensureStyles();
@@ -22,9 +23,9 @@ const state = {
   theme: loadInitialTheme(),
   pack: "all",
   subgroup: "",
+  groupQuery: "",
   query: "",
   showCardGrid: false,
-  roadmapOpen: false,
   materialTab: "core",
   sceneIndex: 0,
   filtered: ALL_ITEMS,
@@ -99,7 +100,7 @@ function applyTheme(theme) {
   renderMaterials();
 }
 
-/* ---------- Hero Split-Curtain Diorama ---------- */
+/* ---------- Hero Split-Curtain 3-Tier Architecture Diorama ---------- */
 
 function initHero() {
   $("#hero-total-count").textContent = String(ALL_ITEMS.length);
@@ -109,56 +110,122 @@ function initHero() {
   $("#hero-diorama-dark").innerHTML = buildHeroDioramaSVG({ idPrefix: "hero-dark" });
 
   const stage = $("#curtain-stage");
-  const handle = $("#curtain-handle");
+  const range = $("#curtain-range");
   const presetBtns = [...document.querySelectorAll("[data-split-preset]")];
+  const flowTabsHost = $("#hero-flow-tabs");
+  const flowCaption = $("#hero-flow-caption");
+  const playBtn = $("#hero-flow-play");
+  const playIcon = playBtn.querySelector(".flow-play-btn__play");
+  const pauseIcon = playBtn.querySelector(".flow-play-btn__pause");
 
   let splitPct = 50;
   const setSplit = (pct) => {
-    splitPct = Math.max(10, Math.min(90, Math.round(pct)));
+    splitPct = Math.max(6, Math.min(94, Math.round(pct)));
     stage.style.setProperty("--split", `${splitPct}%`);
-    handle.setAttribute("aria-valuenow", String(splitPct));
+    range.value = String(splitPct);
+    range.setAttribute("aria-valuetext", `${splitPct}% Light, ${100 - splitPct}% Dark`);
     presetBtns.forEach((b) => {
-      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.splitPreset) - splitPct) <= 2));
+      b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.splitPreset) - splitPct) <= 3));
     });
   };
 
-  const updateFromClientX = (clientX) => {
-    const rect = stage.getBoundingClientRect();
-    if (!rect.width) return;
-    setSplit(((clientX - rect.left) / rect.width) * 100);
-  };
-
-  let dragging = false;
-  stage.addEventListener("pointerdown", (e) => {
-    dragging = true;
-    stage.classList.add("is-dragging");
-    stage.setPointerCapture(e.pointerId);
-    updateFromClientX(e.clientX);
-  });
-  stage.addEventListener("pointermove", (e) => {
-    if (dragging) updateFromClientX(e.clientX);
-  });
-  const endDrag = () => {
-    dragging = false;
-    stage.classList.remove("is-dragging");
-  };
-  stage.addEventListener("pointerup", endDrag);
-  stage.addEventListener("pointercancel", endDrag);
-
-  handle.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowLeft") { setSplit(splitPct - 6); e.preventDefault(); }
-    if (e.key === "ArrowRight") { setSplit(splitPct + 6); e.preventDefault(); }
-    if (e.key === "Home") { setSplit(10); e.preventDefault(); }
-    if (e.key === "End") { setSplit(90); e.preventDefault(); }
-  });
+  range.addEventListener("input", () => setSplit(Number(range.value)));
+  range.addEventListener("pointerdown", () => stage.classList.add("is-dragging"));
+  const endDrag = () => stage.classList.remove("is-dragging");
+  range.addEventListener("pointerup", endDrag);
+  range.addEventListener("pointercancel", endDrag);
+  range.addEventListener("blur", endDrag);
 
   presetBtns.forEach((btn) => {
     btn.addEventListener("click", () => setSplit(Number(btn.dataset.splitPreset)));
   });
 
+  // Render 3-tier request flow step tabs
+  flowTabsHost.innerHTML = HERO_FLOW_STEPS.map(
+    (s, idx) =>
+      `<button type="button" role="tab" data-flow-step="${esc(s.id)}" aria-selected="${idx === 0}" tabindex="${idx === 0 ? "0" : "-1"}">${esc(s.shortLabel)}</button>`,
+  ).join("");
+
+  const flowBtns = [...flowTabsHost.querySelectorAll("[data-flow-step]")];
+  let activeStepId = HERO_FLOW_STEPS[0].id;
+  let playTimer = null;
+
+  const stopAutoPlay = () => {
+    if (!playTimer) return;
+    clearInterval(playTimer);
+    playTimer = null;
+    playBtn.setAttribute("aria-pressed", "false");
+    playBtn.setAttribute("aria-label", "Play request flow");
+    playIcon.hidden = false;
+    pauseIcon.hidden = true;
+  };
+
+  const setFlowStep = (stepId, { focusTab = false } = {}) => {
+    const step = HERO_FLOW_STEPS.find((s) => s.id === stepId) ?? HERO_FLOW_STEPS[0];
+    activeStepId = step.id;
+    stage.dataset.activeStep = step.id;
+    flowCaption.textContent = step.caption;
+    flowBtns.forEach((btn) => {
+      const selected = btn.dataset.flowStep === step.id;
+      btn.setAttribute("aria-selected", String(selected));
+      btn.tabIndex = selected ? 0 : -1;
+      if (selected && focusTab) btn.focus();
+    });
+  };
+
+  flowTabsHost.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-flow-step]");
+    if (!btn) return;
+    stopAutoPlay();
+    setFlowStep(btn.dataset.flowStep);
+  });
+
+  flowTabsHost.addEventListener("keydown", (e) => {
+    const idx = flowBtns.findIndex((b) => b.dataset.flowStep === activeStepId);
+    if (idx < 0) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      stopAutoPlay();
+      setFlowStep(flowBtns[(idx + 1) % flowBtns.length].dataset.flowStep, { focusTab: true });
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      stopAutoPlay();
+      setFlowStep(flowBtns[(idx - 1 + flowBtns.length) % flowBtns.length].dataset.flowStep, { focusTab: true });
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      stopAutoPlay();
+      setFlowStep(flowBtns[0].dataset.flowStep, { focusTab: true });
+    } else if (e.key === "End") {
+      e.preventDefault();
+      stopAutoPlay();
+      setFlowStep(flowBtns[flowBtns.length - 1].dataset.flowStep, { focusTab: true });
+    }
+  });
+
+  const cycleSteps = HERO_FLOW_STEPS.filter((s) => s.id !== "all").map((s) => s.id);
+  playBtn.addEventListener("click", () => {
+    if (playTimer) {
+      stopAutoPlay();
+      return;
+    }
+    const nextIdx = () => {
+      const cur = cycleSteps.indexOf(activeStepId);
+      return cycleSteps[(cur + 1) % cycleSteps.length];
+    };
+    setFlowStep(nextIdx());
+    playBtn.setAttribute("aria-pressed", "true");
+    playBtn.setAttribute("aria-label", "Pause request flow");
+    playIcon.hidden = true;
+    pauseIcon.hidden = false;
+    playTimer = setInterval(() => setFlowStep(nextIdx()), 2400);
+  });
+
+  setSplit(50);
+  setFlowStep("all");
+
   $("#hero-copy-install").addEventListener("click", () => {
     copyText(
-      `import { toSVG, serverRack, character, awsLambda, themeCSS } from "@ai-rustic/isometric-kit";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([character({ preset: "user" }), serverRack({ x: 80 }), awsLambda({ x: 160 })], { grid: true });`,
+      `import { toSVG, character, serverRack, cylinder, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([\n  character({ preset: "user", x: -80, y: 120 }),\n  serverRack({ x: 40, y: 20, units: 4 }),\n  arrow({ from: [-68, 110, 28], to: [40, 36, 36], lift: 14, flow: true }),\n], { grid: true });`,
       "Copied quick import snippet",
     );
   });
@@ -181,51 +248,131 @@ function renderPackTabs() {
   host.innerHTML = allBtn + packBtns;
 }
 
-function renderSubgroups() {
-  const pack = getActivePack();
-  const row = $("#subgroup-row");
-  const pillsHost = $("#subgroup-pills");
-  const roadmapBtn = $("#palette-roadmap-toggle");
-  const roadmapDrawer = $("#palette-roadmap-drawer");
+function closeGroupPopover() {
+  const pop = $("#group-popover");
+  if (!pop) return;
+  try {
+    if (pop.matches(":popover-open")) pop.hidePopover();
+  } catch {
+    pop.hidden = true;
+  }
+}
 
-  if (!pack || !pack.subgroups.length) {
-    row.hidden = true;
-    roadmapDrawer.hidden = true;
-    roadmapBtn.hidden = true;
+function renderGroupPopoverGrid(pack) {
+  const grid = $("#group-pop-grid");
+  const empty = $("#group-pop-empty");
+  const q = normalizeText(state.groupQuery.trim());
+  const source = pack.hasGroupPalette && pack.groupCatalog ? pack.groupCatalog : pack.subgroups;
+
+  const visible = source.filter((g) => {
+    const label = g.name ?? g.label;
+    if (!q) return true;
+    const hay = normalizeText(`${g.no ?? ""} ${label} ${g.key}`);
+    return hay.includes(q);
+  });
+
+  if (!visible.length) {
+    grid.innerHTML = "";
+    empty.hidden = false;
+    empty.textContent = `No groups match "${state.groupQuery.trim()}"`;
     return;
   }
 
-  row.hidden = false;
-  const allPill = `<button type="button" class="sub-pill" data-subgroup="" aria-pressed="${state.subgroup === ""}">All ${esc(pack.shortLabel)} <small>${pack.items.length}</small></button>`;
-  const subPills = pack.subgroups
-    .map((sg) => {
-      const dot = sg.color ? `<i class="swatch-dot" style="background:${sg.color}"></i>` : "";
-      return `<button type="button" class="sub-pill" data-subgroup="${esc(sg.key)}" aria-pressed="${state.subgroup === sg.key}">${dot}${esc(sg.label)} <small>${sg.count}</small></button>`;
+  empty.hidden = true;
+  grid.innerHTML = visible
+    .map((g) => {
+      const label = g.name ?? g.label;
+      const swatch = g.material
+        ? `var(--iso-${g.material}-top)`
+        : g.color ?? "";
+      const swatchEl = swatch
+        ? `<i class="group-opt__swatch" style="background:${swatch}" aria-hidden="true"></i>`
+        : "";
+      const numEl = g.no
+        ? `<span class="group-opt__num">${String(g.no).padStart(2, "0")}</span>`
+        : "";
+      const active = state.subgroup === g.key;
+      const checkEl = active
+        ? `<svg class="group-opt__check" viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.2 8.4 6.5 11.7 12.8 4.8"/></svg>`
+        : "";
+      return (
+        `<button type="button" class="group-opt" data-subgroup="${esc(g.key)}" aria-pressed="${active}"${g.count ? "" : " disabled"} title="${esc(label)}">` +
+        swatchEl +
+        numEl +
+        `<span class="group-opt__name">${esc(label)}</span>` +
+        checkEl +
+        `<span class="group-opt__count">${g.count}</span></button>`
+      );
     })
     .join("");
-  pillsHost.innerHTML = allPill + subPills;
+}
 
-  if (pack.hasGroupPalette && pack.groupCatalog) {
-    roadmapBtn.hidden = false;
-    $("#palette-roadmap-toggle-label").textContent = pack.paletteToggleLabel ?? "Palette groups";
-    roadmapBtn.setAttribute("aria-expanded", String(state.roadmapOpen));
-    roadmapDrawer.hidden = !state.roadmapOpen;
-    if (state.roadmapOpen) {
-      $("#palette-roadmap-desc").textContent = pack.paletteDescription ?? "";
-      $("#palette-roadmap-grid").innerHTML = pack.groupCatalog
-        .map(
-          (g) =>
-            `<button type="button" class="roadmap-chip" data-subgroup="${esc(g.key)}" aria-pressed="${state.subgroup === g.key}"${g.count ? "" : " disabled"} title="${esc(`${g.no}. ${g.name}`)}">` +
-            `<i class="roadmap-chip__swatch" style="background:var(--iso-${g.material}-top)"></i>` +
-            `<span class="roadmap-chip__name">${String(g.no).padStart(2, "0")}. ${esc(g.name)}</span>` +
-            `<span class="roadmap-chip__count">${g.count}</span></button>`,
-        )
-        .join("");
+function renderSubgroups() {
+  const pack = getActivePack();
+  const wrap = $("#group-filter");
+  const trigger = $("#group-filter-trigger");
+  const clearBtn = $("#group-filter-clear");
+  const swatchEl = $("#group-trigger-swatch");
+  const iconEl = $("#group-trigger-icon");
+  const labelEl = $("#group-trigger-label");
+  const countEl = $("#group-trigger-count");
+  const popover = $("#group-popover");
+
+  if (!pack || !pack.subgroups.length) {
+    wrap.hidden = true;
+    closeGroupPopover();
+    return;
+  }
+
+  wrap.hidden = false;
+  const activeSg = state.subgroup
+    ? pack.subgroups.find((s) => s.key === state.subgroup)
+    : null;
+
+  if (activeSg) {
+    trigger.classList.add("is-filtered");
+    clearBtn.hidden = false;
+    labelEl.textContent = activeSg.label;
+    countEl.textContent = String(activeSg.count);
+    if (activeSg.color) {
+      swatchEl.style.background = activeSg.color;
+      swatchEl.hidden = false;
+      iconEl.toggleAttribute("hidden", true);
+    } else {
+      swatchEl.hidden = true;
+      iconEl.toggleAttribute("hidden", false);
     }
   } else {
-    roadmapBtn.hidden = true;
-    roadmapDrawer.hidden = true;
+    trigger.classList.remove("is-filtered");
+    clearBtn.hidden = true;
+    swatchEl.hidden = true;
+    iconEl.toggleAttribute("hidden", false);
+    labelEl.textContent = `All ${pack.subgroups.length} groups`;
+    countEl.textContent = "";
   }
+
+  // Configure popover density & controls based on subgroup count
+  const isLarge = pack.subgroups.length > 6;
+  popover.classList.toggle("group-pop--compact", !isLarge);
+  $("#group-pop-search-wrap").hidden = !isLarge;
+  if (isLarge) {
+    $("#group-search-input").placeholder = `Filter ${pack.subgroups.length} groups...`;
+  }
+
+  const allBtn = $("#group-pop-all");
+  allBtn.setAttribute("aria-pressed", String(state.subgroup === ""));
+  $("#group-pop-all-label").textContent = `All ${pack.shortLabel}`;
+  $("#group-pop-all-count").textContent = String(pack.items.length);
+
+  const foot = $("#group-pop-foot");
+  if (pack.hasGroupPalette && pack.paletteDescription) {
+    foot.hidden = false;
+    foot.textContent = pack.paletteDescription;
+  } else {
+    foot.hidden = true;
+  }
+
+  renderGroupPopoverGrid(pack);
 }
 
 /* ---------- Filtering & Asset Grid ---------- */
@@ -572,22 +719,60 @@ function wireEvents() {
     if (!btn) return;
     state.pack = btn.dataset.pack;
     state.subgroup = "";
-    state.roadmapOpen = false;
+    state.groupQuery = "";
+    $("#group-search-input").value = "";
+    closeGroupPopover();
     renderCatalog();
   });
 
-  const handleSubgroupClick = (e) => {
+  const groupPopover = $("#group-popover");
+  const groupTrigger = $("#group-filter-trigger");
+  const groupSearch = $("#group-search-input");
+
+  groupPopover.addEventListener("toggle", (e) => {
+    const isOpen = e.newState === "open";
+    groupTrigger.setAttribute("aria-expanded", String(isOpen));
+    if (isOpen) {
+      state.groupQuery = "";
+      groupSearch.value = "";
+      const pack = getActivePack();
+      if (pack) renderGroupPopoverGrid(pack);
+      if (pack && pack.subgroups.length > 6 && window.matchMedia("(hover: hover)").matches) {
+        requestAnimationFrame(() => groupSearch.focus());
+      }
+    }
+  });
+
+  groupSearch.addEventListener("input", () => {
+    state.groupQuery = groupSearch.value;
+    const pack = getActivePack();
+    if (pack) renderGroupPopoverGrid(pack);
+  });
+
+  groupSearch.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      const first = $("#group-pop-grid .group-opt:not(:disabled)");
+      if (first) {
+        e.preventDefault();
+        state.subgroup = first.dataset.subgroup;
+        closeGroupPopover();
+        renderCatalog();
+      }
+    }
+  });
+
+  groupPopover.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-subgroup]");
     if (!btn || btn.disabled) return;
     state.subgroup = btn.dataset.subgroup;
+    closeGroupPopover();
     renderCatalog();
-  };
-  $("#subgroup-pills").addEventListener("click", handleSubgroupClick);
-  $("#palette-roadmap-grid").addEventListener("click", handleSubgroupClick);
+  });
 
-  $("#palette-roadmap-toggle").addEventListener("click", () => {
-    state.roadmapOpen = !state.roadmapOpen;
-    renderSubgroups();
+  $("#group-filter-clear").addEventListener("click", () => {
+    state.subgroup = "";
+    closeGroupPopover();
+    renderCatalog();
   });
 
   const searchInput = $("#search-input");
