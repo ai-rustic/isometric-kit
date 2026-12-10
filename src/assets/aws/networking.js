@@ -209,18 +209,50 @@ function route53ResolverProp(ctx, c) {
   return out;
 }
 
+/** One leaf of the gate, swung open: a plank door in the y–z plane with two iron straps. */
+function gateLeaf(ctx, { x, y, z, w = 2.5, d, h }) {
+  let f = "";
+  for (let k = 1; k < 4; k++) f += `<path d="M${f2((d * k) / 4)} 0.8V${h - 0.8}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.55 })}/>`;
+  for (const v of [5, h - 7]) f += `<rect x="0.9" y="${v}" width="${d - 1.8}" height="2.4" ${ctx.paint({ fill: "charcoal-top" })}/>`;
+  return roundedBox(ctx, { x, y, z, w, d, h, r: 0.6, material: "orange" }) + onFace(ctx, "right", x + w, y + d, z + h, f);
+}
+
+/**
+ * A round arch of five blocks standing in the x–z plane: centre (cx, z),
+ * inner radius r, outer radius R, t thick along y.
+ */
+function arch(ctx, { cx, y, z, r, R, t, material }) {
+  // 6° steps, so the change of shade along the back falls on the 36° joint.
+  let out = slab(ctx, { y, t, material, pts: ring(cx, z, R, 0, 180, 30).concat(ring(cx, z, r, 180, 0, 30)), smooth: true });
+  const at = (rad, deg, v) => ctx.P(cx + rad * Math.cos(deg * DEG), v, z + rad * Math.sin(deg * DEG)).map(f2).join(" ");
+  // The back rim, up to the tangent point where the arch turns out of sight.
+  let rim = `M${at(R, 135, y + t)}`;
+  for (let a = 135; a >= 0; a -= 5) rim += `L${at(R, a, y)}`;
+  let joints = "";
+  for (const a of [36, 72, 108, 144]) joints += `M${at(r, a, y + t)}L${at(R, a, y + t)}` + (a < 135 ? `L${at(R, a, y)}` : "");
+  out += `<path d="${joints}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.55 })}/>`;
+  return out + `<path d="${rim}" ${ctx.paint({ stroke: "ink" })}/>`;
+}
+
 function apiGatewayProp(ctx, c) {
   const z = c.z;
-  // A gate with packets passing through it: the front door of an API.
-  let out = "";
-  const cubes = [[-26, -2, "purple"], [-18, -2, "teal"], [12, -2, "orange"], [20, -2, "green"]];
-  out += groundLine(ctx, c.x, c.y, z, "M-27 2H27", { sw: 1.2, dash: "3 2.5", opacity: 0.6 });
-  for (const [u, v, m] of cubes.slice(0, 2)) out += cube(ctx, c.x + u, c.y + v, z, 6, m);
-  // Two pillars and a lintel across them, along y.
-  out += roundedBox(ctx, { x: c.x - 5, y: c.y - 22, z, w: 8, d: 8, h: 32, r: 1.5, material: "red" });
-  out += roundedBox(ctx, { x: c.x - 7, y: c.y - 25, z: z + 32, w: 12, d: 50, h: 6, r: 1.5, material: "red" });
-  out += roundedBox(ctx, { x: c.x - 5, y: c.y + 14, z, w: 8, d: 8, h: 32, r: 1.5, material: "red" });
-  for (const [u, v, m] of cubes.slice(2)) out += cube(ctx, c.x + u, c.y + v, z, 6, m);
+  // An arched gate with both leaves open and packets on the road through it:
+  // the front door of an API. The gate stands in the x–z plane, the road runs
+  // along y, a little left of the middle so that the right pillar does not
+  // hide the packet behind the gate. Parts go from back to front, and the
+  // arch after the two pillars it rests on.
+  const half = 17, pw = 7, t = 7, y = c.y, spring = 24, leaf = 16, road = -3;
+  const packet = (v, m) => cube(ctx, c.x + road - 3, c.y + v, z, 6, m);
+  let out = groundLine(ctx, c.x, c.y, z, `M${road} -27V27`, { sw: 1.2, dash: "3 2.5", opacity: 0.6 });
+  out += gateLeaf(ctx, { x: c.x - half, y: y - leaf, z, d: leaf, h: spring - 1 });
+  out += packet(-9, "purple");
+  out += gateLeaf(ctx, { x: c.x + half - 2.5, y: y - leaf, z, d: leaf, h: spring - 1 });
+  for (const x of [c.x - half - pw, c.x + half]) {
+    out += roundedBox(ctx, { x, y, z, w: pw, d: t, h: spring - 3, r: 1, material: "red" });
+    out += roundedBox(ctx, { x: x - 1, y: y - 1, z: z + spring - 3, w: pw + 2, d: t + 2, h: 3, r: 1, material: "red" });
+  }
+  out += arch(ctx, { cx: c.x, y, z: z + spring, r: half, R: half + pw, t, material: "red" });
+  out += packet(11, "teal") + packet(21, "green");
   return out;
 }
 
@@ -616,7 +648,7 @@ export const awsVpc = svc("vpc", "Amazon VPC", "Mạng riêng ảo", vpcProp, 28
 export const awsCloudFront = svc("cloudfront", "Amazon CloudFront", "CDN toàn cầu", cloudFrontProp, 34);
 export const awsRoute53 = svc("route-53", "Amazon Route 53", "DNS và quản lý tên miền", route53Prop, 48);
 export const awsRoute53Resolver = svc("route-53-resolver", "Amazon Route 53 Resolver", "DNS resolver", route53ResolverProp, 37);
-export const awsApiGateway = svc("api-gateway", "Amazon API Gateway", "Xây dựng và quản lý API", apiGatewayProp, 38);
+export const awsApiGateway = svc("api-gateway", "Amazon API Gateway", "Xây dựng và quản lý API", apiGatewayProp, 48);
 export const awsElb = svc("elastic-load-balancing", "Elastic Load Balancing (ELB)", "Cân bằng tải", elbProp, 18);
 export const awsAlb = svc("application-load-balancer", "Application Load Balancer", "Cân bằng tải Layer 7", albProp, 17);
 export const awsNlb = svc("network-load-balancer", "Network Load Balancer", "Cân bằng tải Layer 4", nlbProp, 14);
