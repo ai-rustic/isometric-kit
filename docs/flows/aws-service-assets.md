@@ -1,9 +1,9 @@
 # Dựng asset dịch vụ AWS
 
-> Đang chạy · Cập nhật 10/12/2026 · COMP-935
+> Đang chạy · Cập nhật 10/12/2026 · COMP-936
 
 ## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục), Phân tích dữ liệu lớn (26 mục), Tích hợp ứng dụng (13 mục), Bảo mật và danh tính (29 mục), Mã hóa và tuân thủ (11 mục), Quản trị hạ tầng (30 mục), Giám sát hệ thống (20 mục), Công cụ phát triển (27 mục), Quản lý chi phí cloud (14 mục), Di chuyển và hiện đại hóa (18 mục), Phát triển Web và Mobile (8 mục), IoT (11 mục), Truyền thông và video (12 mục), Ứng dụng doanh nghiệp (9 mục), Trải nghiệm khách hàng (7 mục), Máy tính và ứng dụng từ xa (7 mục), Hybrid, multicloud và edge (8 mục, trong đó 4 mục tham chiếu), Y tế và khoa học sự sống (7 mục, trong đó 2 mục tham chiếu), Phát triển trò chơi (4 mục), Blockchain (4 mục), Điện toán lượng tử (3 mục), Vệ tinh và không gian (1 mục). Luồng dùng chung cho cả 30 nhóm trong danh mục.
+Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục), Phân tích dữ liệu lớn (26 mục), Tích hợp ứng dụng (13 mục), Bảo mật và danh tính (29 mục), Mã hóa và tuân thủ (11 mục), Quản trị hạ tầng (30 mục), Giám sát hệ thống (20 mục), Công cụ phát triển (27 mục), Quản lý chi phí cloud (14 mục), Di chuyển và hiện đại hóa (18 mục), Phát triển Web và Mobile (8 mục), IoT (11 mục), Truyền thông và video (12 mục), Ứng dụng doanh nghiệp (9 mục), Trải nghiệm khách hàng (7 mục), Máy tính và ứng dụng từ xa (7 mục), Hybrid, multicloud và edge (8 mục, trong đó 4 mục tham chiếu), Y tế và khoa học sự sống (7 mục, trong đó 2 mục tham chiếu), Phát triển trò chơi (4 mục), Blockchain (4 mục), Điện toán lượng tử (3 mục), Vệ tinh và không gian (1 mục), Quảng cáo và marketing (5 mục, đều tham chiếu). Luồng dùng chung cho cả 30 nhóm trong danh mục.
 
 ## Sơ đồ
 ```mermaid
@@ -41,6 +41,7 @@ flowchart TD
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
+| 10/12 | COMP-936 | Thêm nhóm Quảng cáo và marketing: 5 mục, đều tham chiếu nhóm trước |
 | 10/12 | COMP-935 | Thêm 1 asset Vệ tinh và không gian |
 | 10/12 | COMP-934 | Thêm 3 asset Điện toán lượng tử |
 | 10/12 | COMP-933 | Thêm 4 asset Blockchain |
