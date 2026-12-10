@@ -96,7 +96,7 @@ const appScreen = (ctx) => (W, H) =>
 
 /** A green check mark on a face, centred at (u, v). */
 const check = (ctx, u, v, s = 4) =>
-  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: "green-left", sw: 1.6 })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: "green-left", sw: 1.6 })}/>`;
 
 /* ---------- props ---------- */
 
@@ -191,8 +191,8 @@ function locationProp(ctx, c) {
   const top =
     `<path d="M${w * 0.34} 0V${d}M${w * 0.67} 0V${d}" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.3 })}/>` +
     `<rect x="4" y="5" width="12" height="10" rx="2" ${ctx.paint({ fill: "green-top", stroke: "ink", sw: 0.5 })}/>` +
-    `<path d="M${w} 8C${w - 12} 14 ${w - 18} 6 ${w - 26} 18S${w - 36} ${d - 6} ${w - 44} ${d}" ${ctx.paint({ stroke: "blue-left", sw: 3.2 })} stroke-linecap="round"/>` +
-    `<path d="M6 ${d - 6}L18 ${d - 14}L30 ${d - 10}L38 ${d * 0.42}" ${ctx.paint({ stroke: `${FM}-left`, sw: 1.4, dash: "2.6 1.8" })} stroke-linecap="round"/>` +
+    `<path d="M${w} 8C${w - 12} 14 ${w - 18} 6 ${w - 26} 18S${w - 36} ${d - 6} ${w - 44} ${d}" ${ctx.paint({ stroke: "blue-left", sw: 3.2 })}/>` +
+    `<path d="M6 ${d - 6}L18 ${d - 14}L30 ${d - 10}L38 ${d * 0.42}" ${ctx.paint({ stroke: `${FM}-left`, sw: 1.4, dash: "2.6 1.8" })}/>` +
     `<circle cx="6" cy="${d - 6}" r="1.8" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.6 })}/>`;
   out += onFace(ctx, "top", x, y, z + 1.6, top);
   // Where the pin stands: a group-colour dot on the map.

@@ -9,6 +9,7 @@
  * people who check the drawing; the icon file itself is not in this repo.
  */
 
+import { esc } from "../../core/context.js";
 import { awsItem } from "../aws/frame.js";
 import { awsGroup } from "../aws/groups.js";
 
@@ -40,7 +41,7 @@ export function iconService(def) {
   const { prop, propH } = fitProp(def.prop, def.propH);
   const make = (o = {}) => awsItem({
     ...o, group: def.group, prop, propH, serviceId: def.id,
-    attrs: [`data-aws-icon="${def.icon}"`, o.attrs].filter(Boolean).join(" "),
+    attrs: [`data-aws-icon="${esc(def.icon)}"`, o.attrs].filter(Boolean).join(" "),
   });
   make.meta = Object.freeze({ id: def.id, group: def.group, name: def.name, desc: def.desc, icon: def.icon, set: "icon" });
   return make;
