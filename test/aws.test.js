@@ -238,7 +238,15 @@ const ADTECH = [
   ["AWS Clean Rooms"], ["AWS Clean Rooms ML"], ["AWS Entity Resolution"], ["AWS RTB Fabric"], ["AWS Elemental MediaTailor"],
 ];
 
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN, quantum: QUANTUM, space: SPACE, adtech: ADTECH };
+// The Customer Enablement, Support & Professional Services list from the catalog (COMP-937), in order.
+const CUSTOMER_ENABLEMENT = [
+  ["AWS Support"], ["AWS Support API"], ["AWS Managed Services (AMS)"], ["AWS Incident Detection and Response"],
+  ["AWS Professional Services"], ["AWS Forward Deployed Engineering"], ["AWS Training and Certification"],
+  ["AWS Skill Builder"], ["AWS re:Post"], ["AWS re:Post Private", "🟠"], ["AWS Builder Center"],
+  ["AWS Partner Central"], ["AWS Diagnostic Tools"],
+];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN, quantum: QUANTUM, space: SPACE, adtech: ADTECH, "customer-enablement": CUSTOMER_ENABLEMENT };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -304,6 +312,19 @@ test("Advertising & Marketing refers to five services drawn in earlier groups an
     ["analytics/clean-rooms", "analytics/clean-rooms-ml", "analytics/entity-resolution", "networking/rtb-fabric", "media/mediatailor"]);
 });
 
+test("Customer Enablement draws all 13 items itself, and its static SVGs are valid XML (COMP-937)", () => {
+  const list = awsServicesOf("customer-enablement");
+  assert.equal(list.length, 13);
+  for (const make of list) {
+    assert.equal(make.meta.refersTo, null, make.meta.name);
+    // XML forbids the same attribute twice on one element.
+    for (const tag of awsAssetSVG(`aws-customer-enablement-${make.meta.id}`, { theme: "light" }).match(/<[a-z][^>]*>/g)) {
+      const names = [...tag.matchAll(/\s([\w:-]+)="/g)].map((m) => m[1]);
+      assert.equal(new Set(names).size, names.length, `${make.meta.name}: ${tag}`);
+    }
+  }
+});
+
 test("every service has its own drawing, ⚪ items included", () => {
   const draw = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/data-aws-service="[^"]+"/, "");
   const seen = new Map();
@@ -363,8 +384,9 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 412);
-  assert.deepEqual(awsServicesOf("customer-enablement"), []);
+  assert.equal(AWS_SERVICES.length, 425);
+  // All 30 groups of the catalog have assets.
+  for (const g of AWS_GROUPS) assert.ok(awsServicesOf(g.key).length > 0, g.key);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {

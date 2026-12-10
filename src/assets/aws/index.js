@@ -37,6 +37,7 @@ import { BLOCKCHAIN_SERVICES } from "./blockchain.js";
 import { QUANTUM_SERVICES } from "./quantum.js";
 import { SATELLITE_SERVICES } from "./satellite.js";
 import { ADTECH_SERVICES } from "./adtech.js";
+import { SUPPORT_SERVICES } from "./support.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
@@ -71,6 +72,7 @@ export * from "./blockchain.js";
 export * from "./quantum.js";
 export * from "./satellite.js";
 export * from "./adtech.js";
+export * from "./support.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
 const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES, databases: DATABASES_SERVICES, networking: NETWORKING_SERVICES,
@@ -83,7 +85,8 @@ const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES
   "business-apps": BUSINESS_APPS_SERVICES, "customer-experience": CUSTOMER_EXPERIENCE_SERVICES,
   "end-user-computing": END_USER_COMPUTING_SERVICES, "hybrid-edge": HYBRID_EDGE_SERVICES,
   healthcare: HEALTHCARE_SERVICES, "game-dev": GAME_DEV_SERVICES, blockchain: BLOCKCHAIN_SERVICES,
-  quantum: QUANTUM_SERVICES, space: SATELLITE_SERVICES, adtech: ADTECH_SERVICES };
+  quantum: QUANTUM_SERVICES, space: SATELLITE_SERVICES, adtech: ADTECH_SERVICES,
+  "customer-enablement": SUPPORT_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));
