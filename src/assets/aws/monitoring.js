@@ -15,6 +15,7 @@
 import { roundedBox, cylinder, sphere, onFace, sphereRadius } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab } from "./props.js";
+import { dialGauge } from "../shared/parts.js";
 
 const group = "monitoring";
 const DEG = Math.PI / 180;
@@ -249,23 +250,7 @@ function appInsightsProp(ctx, c) {
 
 function appSignalsProp(ctx, c) {
   // A speed gauge with green, yellow and red zones, the needle in the green: how fast the application answers.
-  const z = c.z, ox = c.x, y = c.y - 2, R = 22, oz = z + 4;
-  let out = roundedBox(ctx, { x: ox - 18, y: y - 4, z, w: 36, d: 10, h: 4, r: 2, material: "charcoal" });
-  out += slab(ctx, { y, t: 3, material: MO, smooth: true, pts: ring(ox, oz, R, 0, 180, 24) });
-  const arc = (r, a0, a1) => {
-    const p = (a) => [R + r * Math.cos(a * DEG), R - r * Math.sin(a * DEG)];
-    const [u0, v0] = p(a0), [u1, v1] = p(a1);
-    return `M${f2(u0)} ${f2(v0)}A${r} ${r} 0 0 1 ${f2(u1)} ${f2(v1)}`;
-  };
-  let f = `<path d="${arc(R - 3, 178, 2)}" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.6 })}/>`;
-  f += `<path d="${arc(R - 6, 172, 120)}" ${ctx.paint({ stroke: "green-left", sw: 3.4 })}/>`;
-  f += `<path d="${arc(R - 6, 116, 64)}" ${ctx.paint({ stroke: "yellow-left", sw: 3.4 })}/>`;
-  f += `<path d="${arc(R - 6, 60, 8)}" ${ctx.paint({ stroke: "red-left", sw: 3.4 })}/>`;
-  const na = 140 * DEG;
-  f += `<path d="M${R} ${R - 1}L${f2(R + 13 * Math.cos(na))} ${f2(R - 1 - 13 * Math.sin(na))}" ${ctx.paint({ stroke: "ink", sw: 1.8 })}/>`;
-  f += `<circle cx="${R}" cy="${R - 1}" r="2.2" ${ctx.paint({ fill: "charcoal-top", stroke: "ink", sw: 0.5 })}/>`;
-  out += onFace(ctx, "left", ox - R, y + 3, oz + R, f);
-  return out;
+  return dialGauge(ctx, { ox: c.x, y: c.y - 2, z: c.z });
 }
 
 function internetMonitorProp(ctx, c) {

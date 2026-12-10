@@ -14,9 +14,10 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { roundedBox, cylinder, onFace, sphere, polyhedron } from "../../core/shapes.js";
+import { roundedBox, cylinder, onFace, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab, server } from "./props.js";
+import { puzzlePts } from "../shared/parts.js";
 
 const group = "customer-enablement";
 const DEG = Math.PI / 180;
@@ -163,21 +164,6 @@ function gradCap(ctx, { cx, cy, z, s = 1 }) {
   out += tube(ctx, [[cx, cy, Z], [cx + b * 0.2, cy + b + 0.6, Z], [cx + b * 0.2, cy + b + 0.6, Z - 9 * s]], "yellow-top", 1.2);
   out += roundedBox(ctx, { x: cx + b * 0.2 - 1.5 * s, y: cy + b, z: Z - 14 * s, w: 3 * s, d: 2 * s, h: 5.5 * s, r: 0.6, material: "yellow" });
   return out + cylinder(ctx, { cx, cy, z: zb + 2 * s, r: 1.8 * s, h: 1, material: "yellow" });
-}
-
-/**
- * Outline of a puzzle piece with a body s × s at (u, v), v growing upward.
- * Each side is 1 (knob out), -1 (socket) or 0 (flat).
- */
-function puzzlePts(u, v, s, { right = 0, top = 0, left = 0, bottom = 0 }) {
-  const k = s * 0.16, n = s * 0.09;
-  // One side from (0, 0) to (s, 0); a knob bulges toward -y.
-  const side = (dir) => dir === 0 ? [[0, 0]] : [[0, 0], [s / 2 - n, 0], ...ring(s / 2, -(n + k * 0.62) * dir, k, dir > 0 ? 125 : -125, dir > 0 ? 415 : -415, 12), [s / 2 + n, 0]];
-  const place = (pts, ox, oy, a) => pts.map(([p, q]) => [ox + p * Math.cos(a) - q * Math.sin(a), oy + p * Math.sin(a) + q * Math.cos(a)]);
-  return [
-    ...place(side(bottom), u, v, 0), ...place(side(right), u + s, v, Math.PI / 2),
-    ...place(side(top), u + s, v + s, Math.PI), ...place(side(left), u, v + s, -Math.PI / 2),
-  ];
 }
 
 /** A closed or open padlock standing in the x–z plane. */

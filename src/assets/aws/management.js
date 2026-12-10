@@ -15,6 +15,7 @@
 import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, crate, ghostBox } from "./props.js";
+import { cone, column, gearSign, lighthouse } from "../shared/parts.js";
 
 const group = "management";
 const DEG = Math.PI / 180;
@@ -60,19 +61,6 @@ function textLines(ctx, u, v, w, n, gap = 4) {
 const tick = (ctx, u, v, s = 1, color = "green-left", sw = 1.6) =>
   `<path d="M${f2(u - 3 * s)} ${f2(v)}L${f2(u - s)} ${f2(v + 2.4 * s)}L${f2(u + 3.2 * s)} ${f2(v - 2.6 * s)}" ${ctx.paint({ stroke: color, sw })}/>`;
 
-/** A flat gear sign at local (u, v), outer radius R. */
-function gearSign(ctx, u, v, R = 4, fill = `${MG}-top`) {
-  let d = "";
-  const n = 8;
-  for (let k = 0; k < n * 2; k++) {
-    const a0 = ((k - 0.5) * 180) / n, a1 = ((k + 0.5) * 180) / n;
-    const r = k % 2 === 0 ? R : R * 0.74;
-    for (const a of [a0, a1]) d += `${d ? "L" : "M"}${f2(u + r * Math.cos(a * DEG))} ${f2(v + r * Math.sin(a * DEG))}`;
-  }
-  return `<path d="${d}Z" ${ctx.paint({ fill, stroke: "ink", sw: 0.6 })}/>` +
-    `<circle cx="${f2(u)}" cy="${f2(v)}" r="${f2(R * 0.32)}" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.5 })}/>`;
-}
-
 /** Outline of a gear in the x–z plane: (ox, oz) the centre, R the tip radius. */
 function gearPts(ox, oz, R, teeth = 8) {
   const pts = [], r = R * 0.76;
@@ -106,18 +94,6 @@ function cable(ctx, a, b, core = "charcoal-top", w = 1.6) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
 }
 
-/** A cone standing on (cx, cy, z), radius r, height h. */
-function cone(ctx, { cx, cy, z, r, h, material = "red", n = 16 }) {
-  const base = ring(cx, cy, r, 0, 360, n).slice(0, -1);
-  const apex = [cx, cy, z + h];
-  const faces = base.map((p, i) => {
-    const q = base[(i + 1) % base.length];
-    return { pts: [[p[0], p[1], z], [q[0], q[1], z], apex] };
-  });
-  faces.push({ pts: base.map((p) => [p[0], p[1], z]).reverse() });
-  return polyhedron(ctx, { material, faces });
-}
-
 /** A footprint on the ground at (x, y), turned by `a` degrees. */
 function footprint(ctx, x, y, a, fill = `${MG}-left`) {
   return onFace(ctx, "top", x, y, 0,
@@ -145,19 +121,6 @@ function star4(ctx, { ox, y, oz, R, material = "yellow" }) {
     pts.push([ox + r * Math.cos(a * DEG), oz + r * Math.sin(a * DEG)]);
   }
   return slab(ctx, { y, t: 1.6, material, pts });
-}
-
-/** A classical column: base, fluted shaft, capital. (cx, cy) its axis. */
-function column(ctx, { cx, cy, z, h, r = 5.5, material = "paperwhite", cap = "paperwhite" }) {
-  let out = roundedBox(ctx, { x: cx - r - 3, y: cy - r - 3, z, w: 2 * r + 6, d: 2 * r + 6, h: 3, r: 1, material: cap });
-  out += cylinder(ctx, { cx, cy, z: z + 3, r, h: h - 6, material });
-  // Flutes on the side facing the viewer.
-  for (const a of [20, 45, 70]) {
-    const px = cx + r * 0.98 * Math.cos(a * DEG), py = cy + r * 0.98 * Math.sin(a * DEG);
-    out += line3(ctx, [px, py, z + 4.5], [px, py, z + h - 4.5], { sw: 0.7, opacity: 0.4 });
-  }
-  out += roundedBox(ctx, { x: cx - r - 3, y: cy - r - 3, z: z + h - 3, w: 2 * r + 6, d: 2 * r + 6, h: 3, r: 1, material: cap });
-  return out;
 }
 
 /* ---------- props ---------- */
@@ -525,27 +488,7 @@ function licenseManagerProp(ctx, c) {
 
 function trustedAdvisorProp(ctx, c) {
   // A lighthouse on rocks, its lamp lit: advice that guides your setup away from trouble.
-  const z = c.z, cx = c.x, cy = c.y;
-  let out = roundedBox(ctx, { x: cx - 16, y: cy - 15, z, w: 30, d: 30, h: 4, r: 5, material: "stone" });
-  out += roundedBox(ctx, { x: cx - 10, y: cy - 10, z: z + 4, w: 20, d: 20, h: 2, r: 4, material: "stone" });
-  const bands = [["red", 7], ["paperwhite", 7], ["red", 7]];
-  let Z = z + 6, r = 7.5;
-  for (const [m, h] of bands) {
-    out += cylinder(ctx, { cx, cy, z: Z, r, h, material: m });
-    Z += h; r -= 0.8;
-  }
-  out += cylinder(ctx, { cx, cy, z: Z, r: r + 2, h: 1.5, material: "charcoal" });
-  out += cylinder(ctx, { cx, cy, z: Z + 1.5, r: r - 0.5, h: 6, material: "yellow" });
-  for (const a of [10, 45, 80]) {
-    const px = cx + (r - 0.5) * Math.cos(a * DEG), py = cy + (r - 0.5) * Math.sin(a * DEG);
-    out += line3(ctx, [px, py, Z + 1.5], [px, py, Z + 7.5], { sw: 0.9 });
-  }
-  // Two light beams, drawn flat on screen.
-  const [lx, ly] = ctx.P(cx, cy, Z + 4.5);
-  out += `<path d="M${f2(lx + 6)} ${f2(ly)}L${f2(lx + 26)} ${f2(ly - 7)}L${f2(lx + 26)} ${f2(ly + 4)}Z" ${ctx.paint({ fill: "yellow-top", opacity: 0.55 })}/>`;
-  out += `<path d="M${f2(lx - 6)} ${f2(ly)}L${f2(lx - 26)} ${f2(ly - 7)}L${f2(lx - 26)} ${f2(ly + 4)}Z" ${ctx.paint({ fill: "yellow-top", opacity: 0.55 })}/>`;
-  out += cone(ctx, { cx, cy, z: Z + 7.5, r: r + 1.5, h: 6, material: MG });
-  return out;
+  return lighthouse(ctx, { cx: c.x, cy: c.y, z: c.z });
 }
 
 function wellArchitectedToolProp(ctx, c) {

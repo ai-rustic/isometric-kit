@@ -10,9 +10,10 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { cylinder, polyhedron, boxFaces, sphere } from "../../core/shapes.js";
+import { cylinder, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server } from "./props.js";
+import { satellite } from "../shared/parts.js";
 
 const group = "space";
 const f2 = (n) => n.toFixed(2);
@@ -80,21 +81,6 @@ function dish(ctx, { m, axis, r, depth, focus }) {
   for (const t of [0.17, 0.5, 0.83]) out += rod(ctx, [at(0.86, t), feed], "metal-top", 1);
   out += sphere(ctx, { cx: feed[0], cy: feed[1], cz: feed[2], r: 2.6, fill: "red-top", sw: 1.2 });
   return { svg: out, feed };
-}
-
-/** A satellite: a golden box between two solar panels along x, a small antenna under it. (x, y, z) = the middle of the box. */
-function satellite(ctx, { x, y, z, s = 10, wing = 13, depth = 11 }) {
-  const panel = (dir) => {
-    const x0 = dir > 0 ? x + s / 2 + 4 : x - s / 2 - 4 - wing, y0 = y - depth / 2;
-    let g = rod(ctx, [[x + (dir * s) / 2, y, z], [x + dir * (s / 2 + 4), y, z]], "metal-top", 1.4);
-    g += polyhedron(ctx, { material: "blue", sw: 1.2, faces: boxFaces(x0, y0, z - 0.7, wing, depth, 1.4) });
-    for (const k of [1 / 3, 2 / 3]) g += path3(ctx, [[x0 + wing * k, y0, z + 0.7], [x0 + wing * k, y0 + depth, z + 0.7]], { sw: 0.8, opacity: 0.6 });
-    return g + path3(ctx, [[x0, y, z + 0.7], [x0 + wing, y, z + 0.7]], { sw: 0.8, opacity: 0.6 });
-  };
-  return panel(-1) +
-    cylinder(ctx, { cx: x, cy: y, z: z - s / 2 - 5, r: 3.2, h: 6, material: "metal", sw: 1.2 }) +
-    polyhedron(ctx, { material: "yellow", faces: boxFaces(x - s / 2, y - s / 2, z - s / 2, s, s, s) }) +
-    panel(1);
 }
 
 /** Signal arcs that leave world point `from` toward `to`, in the group colour. */

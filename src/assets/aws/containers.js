@@ -14,37 +14,11 @@
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, container, building } from "./props.js";
+import { shipWheel, flatWheel, wheelMarks, marketStall } from "../shared/parts.js";
 
 const group = "containers";
 
 /* ---------- shared pieces ---------- */
-
-/** Spokes and hub of a ship's wheel, in local face coordinates around (0, 0). */
-function wheelMarks(ctx, r, spokes = 7, rot = -Math.PI / 2) {
-  let out = `<circle r="${r * 0.72}" ${ctx.paint({ stroke: "ink", sw: 0.9 })}/>`;
-  for (let k = 0; k < spokes; k++) {
-    const a = rot + (k / spokes) * Math.PI * 2;
-    out += `<path d="M${(r * 0.22 * Math.cos(a)).toFixed(2)} ${(r * 0.22 * Math.sin(a)).toFixed(2)}L${(r * Math.cos(a)).toFixed(2)} ${(r * Math.sin(a)).toFixed(2)}" ${ctx.paint({ stroke: "ink", sw: 1 })}/>`;
-  }
-  out += `<circle r="${r * 0.22}" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.9 })}/>`;
-  return out;
-}
-
-/** A ship's wheel lying flat, its handles as short pegs around the rim. */
-function flatWheel(ctx, { cx, cy, z, r, material = "blue" }) {
-  const n = 7, pegs = [];
-  for (let k = 0; k < n; k++) {
-    const a = -Math.PI / 2 + (k / n) * Math.PI * 2;
-    pegs.push([cx + (r + 3) * Math.cos(a), cy + (r + 3) * Math.sin(a)]);
-  }
-  const peg = ([px, py]) => cylinder(ctx, { cx: px, cy: py, z, r: 1.8, h: 3, material: "yellow" });
-  const behind = pegs.filter(([px, py]) => px + py < cx + cy), front = pegs.filter(([px, py]) => px + py >= cx + cy);
-  let out = behind.map(peg).join("");
-  out += cylinder(ctx, { cx, cy, z, r, h: 3, material });
-  out += onFace(ctx, "top", cx, cy, z + 3, wheelMarks(ctx, r - 1));
-  out += front.map(peg).join("");
-  return out;
-}
 
 /** A gear outline in the x–z plane: n teeth between radii ri and ro. */
 function gearPts(cx, cz, ri, ro, n) {
@@ -83,17 +57,7 @@ function eksProp(ctx, c) {
   // A ship's wheel on a stand: Kubernetes steers the containers.
   let out = cylinder(ctx, { cx: c.x, cy: c.y - 4, z, r: 12, h: 5, material: "charcoal" });
   out += roundedBox(ctx, { x: c.x - 3, y: c.y - 8, z: z + 5, w: 6, d: 6, h: zc - z - 5, r: 1.5, material: "charcoal" });
-  const n = 7, pts = [];
-  for (let k = 0; k < n; k++) {
-    const a = -Math.PI / 2 + (k / n) * Math.PI * 2, s = (2 * Math.PI) / n, h = 0.11;
-    for (const [da, r] of [[-h, R], [-h, R + 6], [h, R + 6], [h, R]]) pts.push([c.x + r * Math.cos(a + da), zc - r * Math.sin(a + da)]);
-    for (let j = 1; j < 4; j++) {
-      const b = a + h + ((s - 2 * h) * j) / 4;
-      pts.push([c.x + R * Math.cos(b), zc - R * Math.sin(b)]);
-    }
-  }
-  out += slab(ctx, { y: yw, t, material: "blue", pts, smooth: true });
-  out += onFace(ctx, "left", c.x, yw + t, zc, wheelMarks(ctx, R - 1.5));
+  out += shipWheel(ctx, { ox: c.x, y: yw, oz: zc, R, t });
   return out;
 }
 
@@ -152,26 +116,11 @@ function ecrProp(ctx, c) {
 }
 
 function ecrPublicProp(ctx, c) {
-  const z = c.z, H = 36;
   // A market stall: containers on the counter, open to everyone.
-  const post = (u, v) => cylinder(ctx, { cx: c.x + u, cy: c.y + v, z, r: 1.4, h: H, material: "charcoal" });
-  let out = post(-23, -14) + post(23, -14) + post(-23, 14);
-  out += roundedBox(ctx, { x: c.x - 21, y: c.y - 4, z, w: 42, d: 14, h: 14, r: 1.5, material: "paperwhite" });
-  out += onFace(ctx, "left", c.x - 21, c.y + 10, z + 14, `<path d="M0 3h42" ${ctx.paint({ stroke: "green-left", sw: 2.4 })}/>`);
-  for (const [u, m] of [[-18, "blue"], [-5, "orange"], [8, "green"]]) {
-    out += container(ctx, { x: c.x + u, y: c.y - 1, z: z + 14, w: 11, d: 8, h: 7, material: m });
-  }
-  out += post(23, 14);
-  // Striped awning.
-  const ax = c.x - 26, ay = c.y - 17, aw = 52, ad = 34;
-  out += roundedBox(ctx, { x: ax, y: ay, z: z + H, w: aw, d: ad, h: 3, r: 1.5, material: "red" });
-  let stripes = "";
-  for (let i = 1; i < 8; i += 2) stripes += `<rect x="${(i * aw) / 8}" y="0" width="${aw / 8}" height="${ad}" ${ctx.paint({ fill: "paperwhite-top" })}/>`;
-  out += onFace(ctx, "top", ax, ay, z + H + 3, stripes + `<rect width="${aw}" height="${ad}" rx="1.5" ${ctx.paint({ stroke: "ink" })}/>`);
-  let valance = "";
-  for (let i = 1; i < 8; i += 2) valance += `<rect x="${(i * aw) / 8}" y="0" width="${aw / 8}" height="3" ${ctx.paint({ fill: "paperwhite-left" })}/>`;
-  out += onFace(ctx, "left", ax, ay + ad, z + H + 3, valance);
-  return out;
+  return marketStall(ctx, c, {
+    goods: (top) => [[-18, "blue"], [-5, "orange"], [8, "green"]]
+      .map(([u, m]) => container(ctx, { x: c.x + u, y: c.y - 1, z: top, w: 11, d: 8, h: 7, material: m })).join(""),
+  });
 }
 
 function rosaProp(ctx, c) {

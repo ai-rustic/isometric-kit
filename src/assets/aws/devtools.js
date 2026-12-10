@@ -16,6 +16,7 @@
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, crate, ghostBox } from "./props.js";
+import { codeLines, header, codeSign, prompt, gitGraph, star4, ballCloud as cloud } from "../shared/parts.js";
 
 const group = "developer-tools";
 const DEG = Math.PI / 180;
@@ -56,51 +57,6 @@ function foot(ctx, { x, y, w, z, material = "charcoal" }) {
   return roundedBox(ctx, { x, y: y - 2.5, z, w, d: 6, h: 3, r: 1, material });
 }
 
-/** Code lines with indents and a few colours, starting at local (u, v). */
-function codeLines(ctx, u, v, w, n, { gap = 3.6, light = false } = {}) {
-  const indent = [0, 3, 6, 6, 3, 0, 3];
-  const cols = light
-    ? [`${DT}-top`, "blue-top", "paperwhite-top", "green-top", "paperwhite-top"]
-    : [`${DT}-left`, "blue-left", "ink", "green-left", "ink"];
-  let f = "";
-  for (let k = 0; k < n; k++) {
-    const i = indent[k % indent.length], len = Math.max(4, w - i - ((k * 5) % 9));
-    f += `<path d="M${f2(u + i)} ${f2(v + k * gap)}h${f2(len)}" ${ctx.paint({ stroke: cols[k % cols.length], sw: 1.1, opacity: light ? 0.9 : 0.75 })}/>`;
-  }
-  return f;
-}
-
-/** A window header bar with three dots. */
-function header(ctx, W, fill = "stone-top", h = 5) {
-  let f = `<rect x="0" y="0" width="${W}" height="${h}" ${ctx.paint({ fill, stroke: "ink", sw: 0.6 })}/>`;
-  ["red-top", "yellow-top", "green-top"].forEach((m, k) => {
-    f += `<circle cx="${f2(2.5 + k * 3)}" cy="${f2(h / 2)}" r="1" ${ctx.paint({ fill: m, stroke: "ink", sw: 0.4 })}/>`;
-  });
-  return f;
-}
-
-/** The "</>" code sign at local (u, v), half-height s. */
-function codeSign(ctx, u, v, s = 3, color = "ink", sw = 1.4) {
-  return `<path d="M${f2(u - s * 0.7)} ${f2(v - s)}L${f2(u - s * 1.7)} ${f2(v)}L${f2(u - s * 0.7)} ${f2(v + s)}` +
-    `M${f2(u + s * 0.7)} ${f2(v - s)}L${f2(u + s * 1.7)} ${f2(v)}L${f2(u + s * 0.7)} ${f2(v + s)}` +
-    `M${f2(u + s * 0.35)} ${f2(v - s * 1.1)}L${f2(u - s * 0.35)} ${f2(v + s * 1.1)}" ${ctx.paint({ stroke: color, sw })}/>`;
-}
-
-/** A terminal prompt "> _" at local (u, v), size s. */
-function prompt(ctx, u, v, s = 1, color = "green-top") {
-  return `<path d="M${f2(u)} ${f2(v - 2.4 * s)}L${f2(u + 2.6 * s)} ${f2(v)}L${f2(u)} ${f2(v + 2.4 * s)}M${f2(u + 4 * s)} ${f2(v + 2.6 * s)}h${f2(4 * s)}" ${ctx.paint({ stroke: color, sw: 1.4 * s })}/>`;
-}
-
-/** A Git branch graph at local (u, v): a main line, a branch that leaves and merges back. */
-function gitGraph(ctx, u, v, w, { line = "ink", main = "paperwhite-top", branch = "blue-top" } = {}) {
-  const a = u + w * 0.2, b = u + w * 0.8, top = v - w * 0.24;
-  let f = `<path d="M${f2(u)} ${f2(v)}H${f2(u + w)}" ${ctx.paint({ stroke: line, sw: 1.4 })}/>`;
-  f += `<path d="M${f2(a)} ${f2(v)}Q${f2(a + 2)} ${f2(top)} ${f2(a + w * 0.18)} ${f2(top)}H${f2(b - w * 0.18)}Q${f2(b - 2)} ${f2(top)} ${f2(b)} ${f2(v)}" ${ctx.paint({ stroke: line, sw: 1.4 })}/>`;
-  for (const p of [u, a, u + w / 2, b, u + w]) f += `<circle cx="${f2(p)}" cy="${f2(v)}" r="1.8" ${ctx.paint({ fill: main, stroke: "ink", sw: 0.6 })}/>`;
-  for (const p of [a + w * 0.18, b - w * 0.18]) f += `<circle cx="${f2(p)}" cy="${f2(top)}" r="1.8" ${ctx.paint({ fill: branch, stroke: "ink", sw: 0.6 })}/>`;
-  return f;
-}
-
 /** A check mark at local (u, v), size s. */
 const tick = (ctx, u, v, s = 1, color = "green-left", sw = 1.6) =>
   `<path d="M${f2(u - 3 * s)} ${f2(v)}L${f2(u - s)} ${f2(v + 2.4 * s)}L${f2(u + 3.2 * s)} ${f2(v - 2.6 * s)}" ${ctx.paint({ stroke: color, sw })}/>`;
@@ -114,22 +70,6 @@ function line3(ctx, a, b, { color = "ink", sw = 1.4, dash, opacity } = {}) {
 /** A cable or pipe between two world points: dark outline, coloured core. */
 function cable(ctx, a, b, core = "charcoal-top", w = 1.6) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
-}
-
-/** A small cloud of balls centred on (x, y, z), s its size. Back balls first. */
-function cloud(ctx, x, y, z, s = 1, fill = "paperwhite-top") {
-  const balls = [[-6, 0, 0, 4.2], [6, 0, 0, 4.2], [-2, 0, 2.8, 5.4], [3, 0, 3.6, 4.6], [0, 2, -0.5, 4.8]];
-  return balls.map(([dx, dy, dz, r]) => sphere(ctx, { cx: x + dx * s, cy: y + dy * s, cz: z + dz * s, r: r * s, fill, shine: false })).join("");
-}
-
-/** A four-point star in the x–z plane, (ox, oz) its centre. */
-function star4(ctx, { ox, y, oz, R, material = "yellow" }) {
-  const pts = [];
-  for (let k = 0; k < 8; k++) {
-    const a = 90 + k * 45, r = k % 2 === 0 ? R : R * 0.32;
-    pts.push([ox + r * Math.cos(a * DEG), oz + r * Math.sin(a * DEG)]);
-  }
-  return slab(ctx, { y, t: 1.6, material, pts });
 }
 
 /** A dashed ring on the ground: the serverless mark. */

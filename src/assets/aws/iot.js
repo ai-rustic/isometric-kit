@@ -12,9 +12,10 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { roundedBox, cylinder, onFace, sphere, polyhedron } from "../../core/shapes.js";
+import { roundedBox, cylinder, onFace, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab, chip, building, ghostBox } from "./props.js";
+import { waves, device, factory } from "../shared/parts.js";
 
 const group = "iot";
 const DEG = Math.PI / 180;
@@ -48,35 +49,6 @@ function rod(ctx, a, b, core = "metal-top", w = 1.4) {
 /** A line on the ground, in local points relative to (x, y). */
 function groundLine(ctx, x, y, z, d, { color = "ink", sw = 1.4, dash, opacity } = {}) {
   return onFace(ctx, "top", x, y, z, `<path d="${d}" ${ctx.paint({ stroke: color, sw, dash, opacity })}/>`);
-}
-
-/** Signal arcs above a world point, opening upward: a wireless link. */
-function waves(ctx, at, { n = 3, r0 = 4, step = 3.4, color = `${IOT}-left`, sw = 1.5 } = {}) {
-  const [px, py] = ctx.P(...at);
-  let out = "";
-  for (let k = 0; k < n; k++) {
-    const r = r0 + k * step, a = r * Math.SQRT1_2;
-    const d = `M${f2(px - a)} ${f2(py - a)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(px + a)} ${f2(py - a)}`;
-    out += `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: sw + 1.2 })}/>`;
-    out += `<path d="${d}" ${ctx.paint({ stroke: color, sw })}/>`;
-  }
-  return out;
-}
-
-/**
- * An IoT device: a small box with a light on its front, an antenna with a
- * ball tip in the group colour and, when `signal`, arcs above the tip.
- */
-function device(ctx, { x, y, z, w = 10, d = 10, h = 8, material = "blue", ant = 8, signal = true, arcs = 2 }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 1.6, material });
-  out += onFace(ctx, "left", x, y + d, z + h,
-    `<circle cx="${f2(w * 0.28)}" cy="${f2(h * 0.5)}" r="1.1" ${ctx.paint({ fill: "green-top", stroke: "ink", sw: 0.4 })}/>` +
-    `<path d="M${f2(w * 0.5)} ${f2(h * 0.5)}h${f2(w * 0.28)}" ${ctx.paint({ stroke: "ink", sw: 0.7, opacity: 0.5 })}/>`);
-  const ax = x + w * 0.7, ay = y + d * 0.35, top = z + h + ant;
-  out += rod(ctx, [ax, ay, z + h], [ax, ay, top], "charcoal-top", 1);
-  out += sphere(ctx, { cx: ax, cy: ay, cz: top + 1.2, r: 1.8, fill: `${IOT}-top` });
-  if (signal) out += waves(ctx, [ax, ay, top + 3], { n: arcs, r0: 3.4, step: 2.8, sw: 1.2 });
-  return out;
 }
 
 /** Outline of a gear in the x–z plane: (ox, oz) the centre, R the tip radius. */
@@ -115,32 +87,6 @@ function padlock(ctx, { x, y, z, s = 1, material = "yellow" }) {
   out += onFace(ctx, "left", x, y + 4 * s, z + h,
     `<circle cx="${f2(w / 2)}" cy="${f2(h * 0.4)}" r="${f2(1.6 * s)}" ${ctx.paint({ fill: "charcoal-top" })}/>` +
     `<path d="M${f2(w / 2)} ${f2(h * 0.4)}V${f2(h * 0.72)}" ${ctx.paint({ stroke: "charcoal-top", sw: 1.4 })}/>`);
-  return out;
-}
-
-/** A factory: a block with a sawtooth roof along x and a chimney at the back. */
-function factory(ctx, { x, y, z, w, d, h, wall = "stone", roof = IOT, teeth = 3, chimney = true }) {
-  let out = "";
-  if (chimney) out += cylinder(ctx, { cx: x + w * 0.2, cy: y + 3, z, r: 2.6, h: h + 14, material: "metal" });
-  out += roundedBox(ctx, { x, y, z, w, d, h, r: 1, material: wall });
-  let front = "";
-  for (let k = 0; k < 3; k++) front += `<rect x="${f2(3 + k * ((w - 6) / 3))}" y="4" width="${f2((w - 6) / 3 - 2)}" height="5" rx="0.6" ${ctx.paint({ fill: "blue-top", stroke: "ink", sw: 0.6 })}/>`;
-  front += `<rect x="${f2(w - 10)}" y="${f2(h - 8)}" width="7" height="8" rx="0.6" ${ctx.paint({ fill: "charcoal-left", stroke: "ink", sw: 0.7 })}/>`;
-  out += onFace(ctx, "left", x, y + d, z + h, front);
-  // Sawtooth roof: each tooth rises at the back (low y) and slopes to the front.
-  const tw = w / teeth, Z = z + h, R = 6;
-  for (let k = 0; k < teeth; k++) {
-    const x0 = x + k * tw, x1 = x0 + tw;
-    out += polyhedron(ctx, {
-      material: roof,
-      faces: [
-        { pts: [[x0, y, Z], [x1, y, Z], [x1, y, Z + R], [x0, y, Z + R]] },
-        { pts: [[x0, y, Z + R], [x1, y, Z + R], [x1, y + d, Z], [x0, y + d, Z]] },
-        { pts: [[x0, y, Z], [x0, y, Z + R], [x0, y + d, Z]] },
-        { pts: [[x1, y, Z], [x1, y, Z + R], [x1, y + d, Z]] },
-      ],
-    });
-  }
   return out;
 }
 

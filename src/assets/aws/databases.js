@@ -16,6 +16,7 @@
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab } from "./props.js";
+import { drumH, drum, key, bolt, clock } from "../shared/parts.js";
 
 const group = "databases";
 const DEG = Math.PI / 180;
@@ -32,43 +33,6 @@ function ring(cx, cy, r, a0, a1, n = 16) {
   return out;
 }
 
-/** Height of a drum of `tiers` discs of height `th`. */
-const drumH = (tiers, th) => tiers * th + (tiers - 1) * 1.6;
-
-/**
- * A database drum: discs stacked with a dark groove between them, a small
- * light on the front of each disc.
- */
-function drum(ctx, { cx, cy, z, r, tiers = 3, th = 9, material = "blue", light = "green-top" }) {
-  let out = "", zz = z;
-  for (let i = 0; i < tiers; i++) {
-    out += cylinder(ctx, { cx, cy, z: zz, r, h: th, material });
-    // A light on the front of the disc, where the wall faces the viewer.
-    const [lx, ly] = ctx.P(cx + r * 0.62, cy + r * 0.78, zz + th / 2);
-    out += `<circle cx="${lx.toFixed(2)}" cy="${ly.toFixed(2)}" r="1.3" ${ctx.paint({ fill: light, stroke: "ink", sw: 0.5 })}/>`;
-    zz += th;
-    if (i < tiers - 1) {
-      out += cylinder(ctx, { cx, cy, z: zz, r: r - 1.4, h: 1.6, material: "charcoal" });
-      zz += 1.6;
-    }
-  }
-  return out;
-}
-
-/**
- * A key standing upright in the x–z plane: a round bow with a hole, a shaft
- * and teeth. (x, z) is the lower left of its bow; it stands from y to y + t.
- */
-function key(ctx, { x, y, z, len = 32, r = 7, t = 2.5, material = "yellow" }) {
-  const bx = x + r, bz = z + r, s = r * Math.sin(25 * DEG);
-  const pts = ring(bx, bz, r, 25, 335, 20);
-  const e = x + len;
-  pts.push([e - 12, bz - s], [e - 12, bz - s - 4], [e - 8, bz - s - 4], [e - 8, bz - s], [e - 5, bz - s], [e - 5, bz - s - 5], [e, bz - s - 5], [e, bz + s]);
-  let out = slab(ctx, { y, t, material, pts, smooth: true });
-  out += onFace(ctx, "left", x, y + t, z + 2 * r, `<circle cx="${r}" cy="${r}" r="${(r * 0.42).toFixed(2)}" ${ctx.paint({ fill: "panel-left", stroke: "ink", sw: 0.7 })}/>`);
-  return out;
-}
-
 /** A memory stick standing on two feet: chips on its face, gold pins below. */
 function ram(ctx, { x, y, z, w = 48, h = 15, material = "green", chips = 4 }) {
   let out = "";
@@ -80,26 +44,6 @@ function ram(ctx, { x, y, z, w = 48, h = 15, material = "green", chips = 4 }) {
   const pins = Math.floor((w - 5) / 3);
   for (let k = 0; k < pins; k++) face += `<rect x="${(2.5 + k * 3).toFixed(2)}" y="${h - 3}" width="1.8" height="2.6" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.4 })}/>`;
   out += onFace(ctx, "left", x, y + 2, z + 3 + h, face);
-  return out;
-}
-
-/** A lightning bolt standing in the x–z plane, (x, z) its lower left. */
-function bolt(ctx, { x, y, z, s = 1, material = "yellow" }) {
-  const P = [[2, 26], [11, 26], [7, 15], [13, 15], [3, 0], [6, 11], [0, 11]];
-  return slab(ctx, { y, t: 2.5, material, pts: P.map(([u, v]) => [x + u * s, z + v * s]) });
-}
-
-/** A clock standing in the x–z plane: a round face with marks and hands. */
-function clock(ctx, { ox, y, oz, r = 12, material = "orange", hour = -60, minute = 60 }) {
-  let out = slab(ctx, { y, t: 3, material, pts: ring(ox, oz, r, 0, 360, 28).slice(0, -1), smooth: true });
-  let face = `<circle cx="${r}" cy="${r}" r="${r - 2.2}" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.7 })}/>`;
-  for (let k = 0; k < 12; k++) {
-    const a = k * 30 * DEG, i = k % 3 === 0 ? r - 6 : r - 4.6, o = r - 3.4;
-    face += `<path d="M${(r + i * Math.sin(a)).toFixed(2)} ${(r - i * Math.cos(a)).toFixed(2)}L${(r + o * Math.sin(a)).toFixed(2)} ${(r - o * Math.cos(a)).toFixed(2)}" ${ctx.paint({ stroke: "ink", sw: k % 3 === 0 ? 1 : 0.6 })}/>`;
-  }
-  const hand = (deg, len, sw) => `<path d="M${r} ${r}L${(r + len * Math.sin(deg * DEG)).toFixed(2)} ${(r - len * Math.cos(deg * DEG)).toFixed(2)}" ${ctx.paint({ stroke: "ink", sw })}/>`;
-  face += hand(hour, r * 0.42, 1.6) + hand(minute, r * 0.62, 1.1) + `<circle cx="${r}" cy="${r}" r="1.2" ${ctx.paint({ fill: "red-top", stroke: "ink", sw: 0.4 })}/>`;
-  out += onFace(ctx, "left", ox - r, y + 3, oz + r, face);
   return out;
 }
 

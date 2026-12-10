@@ -15,6 +15,7 @@
 import { roundedBox, onFace, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab, server } from "./props.js";
+import { path3, tube as cable, box2, dot, line2, fill2, desktop, monitor, keyboard, mouse } from "../shared/parts.js";
 
 const group = "end-user-computing";
 const DEG = Math.PI / 180;
@@ -24,81 +25,11 @@ const EU = "aws-end-user-computing";
 
 /* ---------- shared pieces ---------- */
 
-/** A path through world points, drawn in screen space. */
-function path3(ctx, pts, { color = "ink", sw = 1.4, dash } = {}) {
-  const d = pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L");
-  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw, dash })}/>`;
-}
-
-/** A cable through world points: dark outline, coloured core. */
-const cable = (ctx, pts, core, w) => path3(ctx, pts, { sw: w + 1.8 }) + path3(ctx, pts, { color: core, sw: w });
-
-/** A rectangle on a face. */
-const box2 = (ctx, u, v, w, h, fill, { rx = 0.6, sw = 0.5 } = {}) =>
-  `<rect x="${f2(u)}" y="${f2(v)}" width="${f2(w)}" height="${f2(h)}" rx="${rx}" ${ctx.paint({ fill, stroke: "ink", sw })}/>`;
-
-/** A circle on a face. */
-const dot = (ctx, u, v, r, fill, sw = 0.5) =>
-  `<circle cx="${f2(u)}" cy="${f2(v)}" r="${f2(r)}" ${ctx.paint({ fill, stroke: "ink", sw })}/>`;
-
-/** A stroked path on a face. */
-const line2 = (ctx, d, color = "ink", sw = 0.8, opacity) =>
-  `<path d="${d}" ${ctx.paint({ stroke: color, sw, opacity })}/>`;
-
-/** A filled path on a face. */
-const fill2 = (ctx, d, fill, sw = 0.6) =>
-  `<path d="${d}" ${ctx.paint({ fill, stroke: "ink", sw })}/>`;
-
 /** A small cloud of balls centred on (x, y, z), s its size: the AWS cloud. */
 function cloud(ctx, x, y, z, s = 1, fill = "paperwhite-top") {
   const balls = [[-6, 0, 0, 4.2], [6, 0, 0, 4.2], [-2, 0, 2.8, 5.4], [3, 0, 3.6, 4.6], [0, 2, -0.5, 4.8]];
   return balls.map(([dx, dy, dz, r]) => sphere(ctx, { cx: x + dx * s, cy: y + dy * s, cz: z + dz * s, r: r * s, fill, shine: false })).join("");
 }
-
-/** A desktop picture: wallpaper, an open window and a task bar. */
-function desktop(ctx, W, H, { window = true } = {}) {
-  const bar = Math.max(2.4, H * 0.12);
-  let f = box2(ctx, 0, 0, W, H, `${EU}-top`, { rx: 0.8 });
-  // App icons down the left side.
-  for (let k = 0; k < 3; k++) f += box2(ctx, W * 0.06, H * (0.1 + k * 0.23), H * 0.14, H * 0.14, ["yellow-top", "green-top", "blue-top"][k], { rx: 0.7 });
-  if (window) {
-    const x = W * 0.3, y = H * 0.16, w = W * 0.6, h = H * 0.56;
-    f += box2(ctx, x, y, w, h, "paperwhite-top", { rx: 0.8, sw: 0.7 }) + box2(ctx, x, y, w, h * 0.22, "blue-left", { rx: 0.6 });
-    f += line2(ctx, `M${f2(x + 2)} ${f2(y + h * 0.46)}h${f2(w * 0.7)}M${f2(x + 2)} ${f2(y + h * 0.72)}h${f2(w * 0.45)}`, "ink", 0.8, 0.55);
-  }
-  f += box2(ctx, 0, H - bar, W, bar, "charcoal-left", { rx: 0.6 });
-  for (let k = 0; k < 3; k++) f += box2(ctx, W * 0.36 + k * bar * 1.4, H - bar * 0.75, bar * 0.6, bar * 0.5, "paperwhite-top", { rx: 0.2, sw: 0.2 });
-  return f;
-}
-
-/**
- * A screen on a foot, its front toward the viewer's left (the face at y + d).
- * `draw(W, H)` paints the picture; default a virtual desktop.
- */
-function monitor(ctx, { x, y, z, w, h, d = 3, lift = 6, draw = (W, H) => desktop(ctx, W, H) }) {
-  const fw = Math.min(16, w * 0.45);
-  let out = roundedBox(ctx, { x: x + w / 2 - fw / 2, y: y - 2, z, w: fw, d: d + 5, h: 1.6, r: 1.4, material: "metal" });
-  out += roundedBox(ctx, { x: x + w / 2 - 2, y: y, z: z + 1.6, w: 4, d: 2, h: lift, r: 0.6, material: "metal" });
-  const Z = z + 1.6 + lift;
-  out += roundedBox(ctx, { x, y, z: Z, w, d, h, r: 1, material: "charcoal" });
-  return out + onFace(ctx, "left", x, y + d, Z + h, `<g transform="translate(1.8 1.8)">${draw(w - 3.6, h - 3.6)}</g>`);
-}
-
-/** A keyboard lying on the ground, rows of keys on its top. */
-function keyboard(ctx, { x, y, z, w = 26, d = 10 }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h: 2, r: 1.2, material: "stone" });
-  const n = Math.floor((w - 3) / 3.2), g = (w - 2.4) / n;
-  let keys = "";
-  for (let r = 0; r < 2; r++) for (let q = 0; q < n; q++) keys += box2(ctx, 1.4 + q * g, 1.3 + r * 2.6, g - 0.8, 1.9, "paperwhite-top", { rx: 0.4, sw: 0.4 });
-  keys += box2(ctx, 1.4, 6.5, g * 1.6, 1.9, `${EU}-top`, { rx: 0.4, sw: 0.4 }) + box2(ctx, 1.4 + g * 2, 6.5, g * (n - 4) - 0.8, 1.9, "paperwhite-top", { rx: 0.4, sw: 0.4 }) +
-    box2(ctx, 1.4 + g * (n - 1.8), 6.5, g * 1.8 - 0.8, 1.9, "paperwhite-top", { rx: 0.4, sw: 0.4 });
-  return out + onFace(ctx, "top", x, y, z + 2, keys);
-}
-
-/** A mouse lying on the ground. */
-const mouse = (ctx, { x, y, z }) =>
-  roundedBox(ctx, { x, y, z, w: 5, d: 8, h: 2.4, r: 2.4, material: "stone" }) +
-  onFace(ctx, "top", x, y, z + 2.4, line2(ctx, "M0.4 3.4H4.6M2.5 0.4V3.4", "ink", 0.6));
 
 /** A padlock drawn on a face, centred at (u, v), s its half width. */
 const lockFace = (ctx, u, v, s, fill = "yellow-top") => {

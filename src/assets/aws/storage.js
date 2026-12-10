@@ -16,6 +16,7 @@
 import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, building } from "./props.js";
+import { shelf, folder, drive } from "../shared/parts.js";
 
 const group = "storage";
 const DEG = Math.PI / 180;
@@ -29,59 +30,6 @@ function ring(cx, cy, r, a0, a1, n = 16) {
     const a = (a0 + ((a1 - a0) * k) / n) * DEG;
     out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]);
   }
-  return out;
-}
-
-/**
- * An object shelf: a metal cabinet whose front (left) face is a grid of
- * cells, each holding one coloured object; a few cells stay empty.
- * Shelf lines run along the right side.
- */
-const OBJ = ["red", "blue", "yellow", "green", "purple", "orange", "teal"];
-function shelf(ctx, { x, y, z, w, d, h, cols, rows, material = "charcoal", cell = "panel-left", objects = OBJ, empty = 5 }) {
-  cols = cols ?? Math.max(2, Math.round(w / 12));
-  rows = rows ?? Math.max(1, Math.round(h / 11));
-  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 1.5, material });
-  const cw = (w - 5) / cols, rh = (h - 5) / rows;
-  let face = "";
-  for (let r = 0; r < rows; r++) for (let k = 0; k < cols; k++) {
-    const u = 2.5 + k * cw, v = 2.5 + r * rh, m = objects[(r * 3 + k * 2) % objects.length];
-    face += `<rect x="${u.toFixed(2)}" y="${v.toFixed(2)}" width="${(cw - 1.5).toFixed(2)}" height="${(rh - 1.5).toFixed(2)}" rx="0.8" ${ctx.paint({ fill: cell, stroke: "ink", sw: 0.6 })}/>`;
-    if ((r + k) % empty !== 3) {
-      const oh = Math.min(6, rh - 3.5);
-      face += `<rect x="${(u + 2).toFixed(2)}" y="${(v + rh - 3 - oh).toFixed(2)}" width="${(cw - 5.5).toFixed(2)}" height="${oh.toFixed(2)}" rx="0.8" ${ctx.paint({ fill: `${m}-left`, stroke: "ink", sw: 0.6 })}/>`;
-    }
-  }
-  out += onFace(ctx, "left", x, y + d, z + h, face);
-  let side = "";
-  for (let i = 1; i < rows; i++) side += `<path d="M2 ${(i * rh + 2.5).toFixed(2)}H${d - 2}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.5 })}/>`;
-  out += onFace(ctx, "right", x + w, y + d, z + h, side);
-  return out;
-}
-
-/**
- * An upright file folder seen from the front: the back with its tab, a sheet
- * of paper, the front cover. It stands in the x–z plane from y to y + 5.
- */
-function folder(ctx, { x, y, z, w, h, material = "yellow", paper = true }) {
-  const tw = Math.min(14, w * 0.42);
-  let out = slab(ctx, { y, t: 2, material, pts: [[x, z], [x + w, z], [x + w, z + h], [x + tw, z + h], [x + tw - 2.5, z + h + 3.5], [x, z + h + 3.5]] });
-  if (paper) out += slab(ctx, { y: y + 2, t: 1, material: "paperwhite", pts: [[x + 2.5, z + 2], [x + w - 2.5, z + 2], [x + w - 2.5, z + h + 1], [x + 2.5, z + h + 1]] });
-  out += slab(ctx, { y: y + (paper ? 3 : 2), t: 1.6, material, pts: [[x, z], [x + w, z], [x + w, z + h - 3.5], [x, z + h - 3.5]] });
-  return out;
-}
-
-/** A hard drive lying flat: a platter and an arm seen on its top. */
-function drive(ctx, { x, y, z, w, d, h, material = "charcoal" }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 2, material });
-  const pr = Math.min(w, d) * 0.36, px = w * 0.42, py = d / 2;
-  out += onFace(ctx, "top", x, y, z + h,
-    `<circle cx="${px}" cy="${py}" r="${pr}" ${ctx.paint({ fill: "metal-top", stroke: "ink", sw: 0.8 })}/>` +
-    `<circle cx="${px}" cy="${py}" r="${pr * 0.62}" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.35 })}/>` +
-    `<circle cx="${px}" cy="${py}" r="${pr * 0.2}" ${ctx.paint({ fill: "panel-left", stroke: "ink", sw: 0.6 })}/>` +
-    `<path d="M${w - 4} ${d - 4}L${px + pr * 0.35} ${py + pr * 0.2}" ${ctx.paint({ stroke: "yellow-top", sw: 1.8 })}/>` +
-    `<circle cx="${w - 4}" cy="${d - 4}" r="1.8" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.6 })}/>`);
-  out += onFace(ctx, "left", x, y + d, z + h, `<circle cx="${w - 4}" cy="${h / 2}" r="1.2" ${ctx.paint({ fill: "green-top", stroke: "ink", sw: 0.5 })}/>`);
   return out;
 }
 

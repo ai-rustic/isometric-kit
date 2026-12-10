@@ -40,3 +40,15 @@ export const GROUP_MATERIALS = Object.freeze({
   "aws-adtech": "#c5cfe7",
   "aws-customer-enablement": "#edc0ed",
 });
+
+/**
+ * Extra group colours for packs whose groups have no AWS counterpart (the
+ * AWS group with the same role is already taken, or there is none). Provider
+ * neutral, so any pack can use them: material `group-<role>`. They keep
+ * ΔE76 ≥ 12 to every AWS group colour and to each other, in both themes
+ * (see test/azure.test.js).
+ */
+export const EXTRA_GROUP_MATERIALS = Object.freeze({
+  "group-devops": "#af7c5a",
+  "group-identity": "#8c48d8",
+});

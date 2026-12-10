@@ -13,6 +13,7 @@
  */
 
 import { toSVG } from "../../core/scene.js";
+import { servicePack } from "../shared/service-kit.js";
 import { AWS_GROUPS, awsGroup } from "./groups.js";
 import { COMPUTE_SERVICES } from "./compute.js";
 import { CONTAINERS_SERVICES } from "./containers.js";
@@ -94,21 +95,22 @@ const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES
   quantum: QUANTUM_SERVICES, space: SATELLITE_SERVICES, adtech: ADTECH_SERVICES,
   "customer-enablement": SUPPORT_SERVICES };
 
+const pack = servicePack({ provider: "aws", label: "AWS", groups: AWS_GROUPS, groupOf: awsGroup, lists: GROUP_LISTS });
+
 /** Every AWS service factory, in catalog order (group, then item). */
-export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));
+export const AWS_SERVICES = pack.services;
 
 /** Services of one group (empty when the group has no assets yet). */
-export const awsServicesOf = (key) => (awsGroup(key), GROUP_LISTS[key] ?? []);
+export const awsServicesOf = pack.servicesOf;
 
 /** Catalog name of a service: `aws-<group>-<id>`. */
-export const awsAssetName = (make) => `aws-${make.meta.group}-${make.meta.id}`;
+export const awsAssetName = pack.assetName;
 
 /** Asset sheet entries for the preview page and the SVG export. */
-export const AWS_CATALOG = Object.freeze(Object.fromEntries(AWS_SERVICES.map((make) => [awsAssetName(make), make])));
+export const AWS_CATALOG = pack.catalog;
 
 /** Standalone SVG of an AWS catalog entry. */
 export function awsAssetSVG(name, opts = {}) {
-  const make = AWS_CATALOG[name];
-  if (!make) throw new Error(`Unknown AWS asset: ${name}`);
+  const make = pack.entry(name);
   return toSVG(make(), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });
 }
