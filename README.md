@@ -1,22 +1,16 @@
-# isometric-kit
+# @ai-rustic/isometric-kit
 
-Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn. Có theme sáng và tối.
+Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn và bộ minh họa 30 nhóm dịch vụ AWS. Có theme sáng và tối.
 
-Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy. Chạy được trong trình duyệt và trong Node.
+Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy (`0 dependencies`). Chạy được trong trình duyệt và trong Node (`>= 18`).
 
-> Trạng thái: bản asset. Gói npm **chưa publish**. Cấu trúc và `exports` đã sẵn để đóng gói sau.
-
-## Bắt đầu nhanh
+## Cài đặt
 
 ```bash
-npm install            # chỉ cài công cụ kiểm tra trình duyệt (playwright-core)
-npm test               # test lõi vẽ: phép chiếu, thứ tự vẽ, xuất SVG
-npm run preview        # mở http://127.0.0.1:5178/preview/
-npm run export:svg     # ghi file .svg tĩnh vào dist/svg/<theme>/
-npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp vào artifacts/
+npm install @ai-rustic/isometric-kit
 ```
 
-## Dùng trong dự án khác
+## Cách dùng
 
 ```js
 import { toSVG, serverRack, bank, character, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";
@@ -59,23 +53,52 @@ import { mountStepScene, secureMessage } from "@ai-rustic/isometric-kit";
 mountStepScene(document.querySelector("#demo"), secureMessage);
 ```
 
-Trước khi publish, dự án khác import trực tiếp từ thư mục hoặc từ Git:
-`import { ... } from "./vendor/isometric-kit/src/index.js"`.
+## Subpath exports (import gọn)
+
+Thay vì import toàn bộ gói (gồm cả 425 dịch vụ AWS), bạn có thể import đúng phần cần dùng:
+
+| Import path | Nội dung |
+|---|---|
+| `@ai-rustic/isometric-kit` | Toàn bộ thư viện (core + base assets + AWS + scenes) |
+| `@ai-rustic/isometric-kit/core` | Chỉ lõi vẽ: phép chiếu, hình khối, bảng màu, ghép cảnh |
+| `@ai-rustic/isometric-kit/assets/base` | Chỉ bộ asset cơ bản (không nạp bộ AWS) |
+| `@ai-rustic/isometric-kit/assets` | Toàn bộ asset (cơ bản + AWS) |
+| `@ai-rustic/isometric-kit/aws` | Toàn bộ 30 nhóm dịch vụ AWS |
+| `@ai-rustic/isometric-kit/aws/groups` | Danh sách `AWS_GROUPS` và `awsGroup` |
+| `@ai-rustic/isometric-kit/aws/<group>` | Chỉ một nhóm dịch vụ AWS (vd: `compute`, `networking`, `developer-tools`, ...) |
+| `@ai-rustic/isometric-kit/scenes` | Trình chạy cảnh nhiều bước (`mountStepScene`, `stepSVG`, `secureMessage`) |
+
+Ví dụ chỉ nạp lõi và nhóm Compute:
+
+```js
+import { toSVG } from "@ai-rustic/isometric-kit/core";
+import { awsEc2, awsLambda } from "@ai-rustic/isometric-kit/aws/compute";
+
+const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 120, y: 0 })], { theme: "light" });
+```
+
+## Phát triển cục bộ
+
+```bash
+npm install            # chỉ cài công cụ kiểm tra trình duyệt (playwright-core)
+npm test               # test lõi vẽ, xuất SVG và subpath exports
+npm run preview        # mở showcase tại http://127.0.0.1:5178/ (và /preview/)
+npm run export:svg     # ghi file .svg tĩnh vào dist/svg/<theme>/
+npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp vào artifacts/
+```
 
 ## Cấu trúc
 
 | Thư mục | Nội dung |
 |---|---|
 | `src/core` | Phép chiếu 30°, bảng màu và theme, khối bo góc, trụ, khối đa diện, cầu, bóng đổ, đặt nội dung lên mặt khối, thứ tự vẽ, ghép cảnh |
-| `src/assets` | Rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
+| `src/assets` | Asset cơ bản (`base.js`): rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
 | `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ theo chức năng, bảng 30 màu nhóm, mỗi nhóm một file |
 | `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
 | `preview` | Trang xem thử mọi asset trên nền sáng và tối |
 | `scripts` | Xuất SVG, máy chủ xem thử, tự kiểm tra trình duyệt |
-| `test` | Test của lõi vẽ (chạy bằng `node --test`) |
+| `test` | Test của lõi vẽ và exports (chạy bằng `node --test`) |
 | `docs/flows` | Tài liệu luồng |
-
-Điểm vào: `src/index.js`. Có thêm `./core`, `./assets`, `./scenes` trong `exports`.
 
 ## Quy ước toạ độ
 
