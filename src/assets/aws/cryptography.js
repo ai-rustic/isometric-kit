@@ -15,6 +15,7 @@
 import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab } from "./props.js";
+import { rosette } from "../shared/parts.js";
 
 const group = "cryptography";
 const DEG = Math.PI / 180;
@@ -96,18 +97,6 @@ function hangingKey(ctx, { ox, y, oz, s = 1, L = 14, material = CRY }) {
   let out = slab(ctx, { y, t: 1.4, material, pts: shaft });
   out += slab(ctx, { y, t: 1.4, material, pts: circle(ox, oz, r, 20), smooth: true });
   out += onFace(ctx, "left", ox - r, y + 1.4, oz + r, `<circle cx="${f2(r)}" cy="${f2(r * 0.9)}" r="${f2(r * 0.38)}" ${ctx.paint({ fill: "charcoal-left", stroke: "ink", sw: 0.6 })}/>`);
-  return out;
-}
-
-/** A rosette standing in the x–z plane: a disc with two ribbon tails, (ox, oz) the disc centre. */
-function rosette(ctx, { ox, y, oz, r = 5.5, material = CRY }) {
-  let out = "";
-  for (const k of [-1, 1]) {
-    out += slab(ctx, { y: y - 0.4, t: 0.8, material: "red", pts: [[ox + k * 1, oz], [ox + k * 4.6, oz - r - 6], [ox + k * 2.6, oz - r - 4.4], [ox + k * 1, oz - r - 6.4], [ox - k * 1.4, oz]] });
-  }
-  out += slab(ctx, { y, t: 1.8, material, smooth: true, pts: circle(ox, oz, r, 20) });
-  out += onFace(ctx, "left", ox - r, y + 1.8, oz + r,
-    `<circle cx="${f2(r)}" cy="${f2(r)}" r="${f2(r * 0.66)}" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.5 })}/>` + tick(ctx, r, r, 0.6, "ink", 1.1));
   return out;
 }
 

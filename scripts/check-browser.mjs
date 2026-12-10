@@ -139,19 +139,18 @@ try {
     await page.keyboard.press("ArrowLeft");
     check((await sec.locator(".iso-stage").getAttribute("data-step")) === "1", `${theme}: Left arrow key goes back`);
   }
-  // 6. AWS sections ("Dịch vụ AWS" and "AWS theo icon"): every catalog item has a card per theme,
+  // 6. Service pack sections ("Dịch vụ AWS", "Dịch vụ Azure"): every catalog item has a card per theme,
   //    no labels inside the drawings, the group filter works for every group, card text lines up.
-  async function checkAwsSection({ sec, label, catalog, servicesOf, swatches }) {
-    const aws = await page.evaluate(async ({ sec, catalog, servicesOf }) => {
+  async function checkPackSection({ sec, label, catalog, groupList, servicesOf, groups }) {
+    const aws = await page.evaluate(async ({ sec, catalog, groupList, servicesOf }) => {
       const kit = await import("/src/index.js");
       const total = Object.keys(kit[catalog]).length;
       const per = (t) => document.querySelectorAll(`#${sec}-${t} .card`).length;
       // The drawings carry no text labels: names live on the card.
       const labels = document.querySelectorAll(`#${sec} .iso-pill, #${sec} .iso-aws-badge, #${sec} .iso-aws-status`).length;
-      const texts = document.querySelectorAll(`#${sec} svg text`).length;
       // Measure what is on screen, not the attribute: CSS can override `hidden`.
       const visible = () => [...document.querySelectorAll(`#${sec} .card`)].filter((c) => getComputedStyle(c).display !== "none");
-      const groups = kit.AWS_GROUPS.filter((g) => kit[servicesOf](g.key).length).map((g) => {
+      const groups = kit[groupList].filter((g) => kit[servicesOf](g.key).length).map((g) => {
         const btn = document.querySelector(`#${sec} .aws-filter button[data-group="${g.key}"]`);
         btn.click();
         const shown = visible();
@@ -159,16 +158,15 @@ try {
           only: shown.every((c) => c.dataset.group === g.key), pressed: btn.getAttribute("aria-pressed") };
       });
       // The first group without assets yet must be disabled.
-      const empty = kit.AWS_GROUPS.find((g) => kit[servicesOf](g.key).length === 0);
+      const empty = kit[groupList].find((g) => kit[servicesOf](g.key).length === 0);
       const emptyDisabled = !empty || document.querySelector(`#${sec} .aws-filter button[data-group="${empty.key}"]`).disabled;
       document.querySelector(`#${sec} .aws-filter button[data-group=""]`).click();
-      return { total, light: per("light"), dark: per("dark"), labels, texts, groups, emptyDisabled, all: visible().length,
+      return { total, light: per("light"), dark: per("dark"), labels, groups, emptyDisabled, all: visible().length,
         swatches: document.querySelectorAll(`#${sec}-light .swatches > div`).length };
-    }, { sec, catalog, servicesOf });
+    }, { sec, catalog, groupList, servicesOf });
     check(aws.total > 0 && aws.light === aws.total && aws.dark === aws.total, `${label}: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
-    if (swatches) check(aws.swatches === 30, `${label}: the palette shows 30 group colours (${aws.swatches})`);
+    check(aws.swatches === groups, `${label}: the palette shows ${groups} group colours (${aws.swatches})`);
     check(aws.labels === 0, `${label}: no name pill, badge or status tag inside the drawings (${aws.labels})`);
-    if (!swatches) check(aws.texts === 0, `${label}: no text inside the drawings (${aws.texts})`);
     for (const g of aws.groups) {
       check(g.only && g.shown === g.expected && g.pressed === "true", `${label}: the ${g.key} filter shows only ${g.key} cards (${g.shown})`);
     }
@@ -209,7 +207,8 @@ try {
     }
     await page.locator(`#${sec} .aws-filter button[data-group=""]`).click();
   }
-  await checkAwsSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", servicesOf: "awsServicesOf", swatches: true });
+  await checkPackSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", groupList: "AWS_GROUPS", servicesOf: "awsServicesOf", groups: 30 });
+  await checkPackSection({ sec: "azure", label: "Azure", catalog: "AZURE_CATALOG", groupList: "AZURE_GROUPS", servicesOf: "azureServicesOf", groups: 19 });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
 
@@ -224,6 +223,28 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const reduced = await motion();
   check(reduced.transition === "0s" && reduced.animation === "none", `motion stops under prefers-reduced-motion (${reduced.transition}, ${reduced.animation})`);
+
+  // 8. The showcase page: the Azure pack has its own tab, search and group filter, in both themes.
+  await page.goto(`${base}/`);
+  await page.locator('.pack-tab[data-pack="azure"]').click();
+  const tiles = () => page.locator("#specimen-grid .tile").count();
+  const want = await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    return { all: kit.AZURE_SERVICES.length, databases: kit.azureServicesOf("databases").length, names: kit.AZURE_SERVICES.map((m) => m.meta.name) };
+  });
+  check((await tiles()) === want.all, `showcase: the Azure tab shows every Azure asset (${await tiles()} of ${want.all})`);
+  await page.locator("#search-input").fill("cosmos");
+  await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1).catch(() => {});
+  check((await page.locator("#specimen-grid .tile__name").allTextContents()).join() === "Azure Cosmos DB", "showcase: searching 'cosmos' in the Azure tab finds Azure Cosmos DB only");
+  await page.locator("#search-clear").click();
+  await page.locator("#group-filter-trigger").click();
+  await page.locator('#group-pop-grid [data-subgroup="databases"]').click();
+  check((await tiles()) === want.databases, `showcase: the Databases filter shows only its assets (${await tiles()} of ${want.databases})`);
+  for (const theme of ["light", "dark"]) {
+    if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
+    check((await page.locator("html").getAttribute("data-iso-theme")) === theme, `showcase: the ${theme} theme is on`);
+    await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-azure-databases-${theme}.png` });
+  }
 
   check(problems.length === 0, `console is clean${problems.length ? " -> " + problems.join(" | ") : ""}`);
 } finally {

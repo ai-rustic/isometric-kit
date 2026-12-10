@@ -1,4 +1,4 @@
-import { GROUP_MATERIALS } from "./group-palette.js";
+import { GROUP_MATERIALS, EXTRA_GROUP_MATERIALS } from "./group-palette.js";
 
 /**
  * Palette and themes. Every colour is a CSS custom property `--iso-<token>`,
@@ -49,7 +49,7 @@ export const MATERIALS = {
   orange: "#f2a65a",
 };
 
-export { GROUP_MATERIALS };
+export { GROUP_MATERIALS, EXTRA_GROUP_MATERIALS };
 
 export const SHADES = ["top", "left", "right"];
 
@@ -84,7 +84,7 @@ function materialShades(base, theme) {
  */
 export function palette(theme = "light") {
   const out = { ...(theme === "dark" ? DARK_BASE : LIGHT_BASE) };
-  for (const [name, hex] of Object.entries({ ...MATERIALS, ...GROUP_MATERIALS })) {
+  for (const [name, hex] of Object.entries({ ...MATERIALS, ...GROUP_MATERIALS, ...EXTRA_GROUP_MATERIALS })) {
     const s = materialShades(hex, theme);
     for (const k of SHADES) out[`${name}-${k}`] = s[k];
   }

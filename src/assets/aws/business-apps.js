@@ -15,6 +15,7 @@
 import { roundedBox, cylinder, onFace, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab, crate } from "./props.js";
+import { truck } from "../shared/parts.js";
 
 const group = "business-apps";
 const DEG = Math.PI / 180;
@@ -274,26 +275,11 @@ function workMailProp(ctx, c) {
 
 function supplyChainProp(ctx, c) {
   // A delivery truck with crates on its bed; the cab faces the viewer's left.
-  const z = c.z, x = c.x - 18, y = c.y - 10, d = 18, wz = z + 4;
-  let out = "";
-  // Wheels on the far side are hidden; draw the bed, crates, cab, then the near wheels.
-  out += roundedBox(ctx, { x: x + 2, y: y + 1, z, w: 40, d: d - 2, h: 4, r: 1, material: "charcoal" });
-  // The cargo box in the group colour (back), crates in front of it... a flat bed with two crates and a box.
-  out += roundedBox(ctx, { x: x + 14, y, z: wz, w: 28, d, h: 3, r: 1, material: BA });
-  out += crate(ctx, { x: x + 28, y: y + 1, z: wz + 3, s: 12 });
-  out += crate(ctx, { x: x + 15, y: y + 4, z: wz + 3, s: 12 });
-  out += crate(ctx, { x: x + 28, y: y + 3, z: wz + 15, s: 10 });
-  // The cab.
-  out += roundedBox(ctx, { x, y, z: wz, w: 13, d, h: 18, r: 2, material: BA });
-  out += onFace(ctx, "right", x + 13, y + d, wz + 18, box2(ctx, 3, 2.4, d - 6, 6, "blue-top", { rx: 1 }));
-  out += onFace(ctx, "left", x, y + d, wz + 18, box2(ctx, 2, 2.4, 8, 6, "blue-top", { rx: 1 }) +
-    `<path d="M1.6 12h3" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.6 })}/>`);
-  // Near wheels on the y + d side.
-  for (const wx of [x + 7, x + 34]) {
-    out += slab(ctx, { y: y + d, t: 2.4, material: "charcoal", smooth: true, pts: ring(wx, z + 4, 4.4, 0, 360, 20).slice(0, -1) });
-    out += onFace(ctx, "left", wx - 1.8, y + d + 2.4, z + 5.8, `<circle cx="1.8" cy="1.8" r="1.8" ${ctx.paint({ fill: "metal-top", stroke: "ink", sw: 0.5 })}/>`);
-  }
-  return out;
+  const x = c.x - 18, y = c.y - 10;
+  return truck(ctx, { x, y, z: c.z, load: (top) =>
+    crate(ctx, { x: x + 28, y: y + 1, z: top, s: 12 }) +
+    crate(ctx, { x: x + 15, y: y + 4, z: top, s: 12 }) +
+    crate(ctx, { x: x + 28, y: y + 3, z: top + 12, s: 10 }) });
 }
 
 function connectDecisionsProp(ctx, c) {

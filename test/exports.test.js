@@ -35,6 +35,8 @@ test("core, assets/base, assets, aws, aws/groups and scenes subpaths resolve", a
   assert.equal(typeof base.serverRack, "function");
   assert.equal(typeof base.assetSVG, "function");
   assert.equal("AWS_CATALOG" in base, false, "assets/base stays free of AWS exports");
+  assert.equal("AZURE_CATALOG" in base, false, "assets/base stays free of Azure exports");
+  assert.equal("AZURE_CATALOG" in aws, false, "the AWS pack stays free of Azure exports");
   assert.equal(typeof aws.awsEc2, "function");
   assert.equal(groups.AWS_GROUPS.length, 30);
   assert.equal(typeof scenes.mountStepScene, "function");
@@ -64,4 +66,20 @@ test("every AWS group key has a matching ./aws/<group> subpath export", async ()
   const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 100, y: 0 })], { theme: "light" });
   assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
   assert.ok(svg.endsWith("</svg>"));
+});
+
+test("every Azure group key has a matching ./azure/<group> subpath export", async () => {
+  const { AZURE_GROUPS } = await import("@ai-rustic/isometric-kit/azure/groups");
+  const { azureServicesOf, azureFunctions } = await import("@ai-rustic/isometric-kit/azure");
+  assert.equal(typeof azureFunctions, "function");
+  for (const g of AZURE_GROUPS) {
+    const subpath = `./azure/${g.key}`;
+    assert.ok(subpath in pkg.exports, `missing export ${subpath}`);
+    const mod = await import(`@ai-rustic/isometric-kit/azure/${g.key}`);
+    const expected = azureServicesOf(g.key);
+    assert.ok(expected.length > 0, `group ${g.key} has services`);
+    assert.deepEqual(Object.values(mod).find((v) => Array.isArray(v)), expected, `${subpath} exports its group list`);
+    const named = new Map(Object.entries(mod).map(([name, v]) => [v, name]));
+    for (const svc of expected) assert.match(named.get(svc) ?? "", /^azure[A-Z]/, `${subpath} exports ${svc.meta.id}`);
+  }
 });

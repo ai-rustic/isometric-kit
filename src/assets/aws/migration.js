@@ -19,6 +19,7 @@
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, building } from "./props.js";
+import { moveArrow } from "../shared/parts.js";
 
 const group = "migration";
 const DEG = Math.PI / 180;
@@ -52,29 +53,6 @@ function line3(ctx, a, b, { color = "ink", sw = 1.4, dash, opacity } = {}) {
 /** A rod between two world points: dark outline, light core. */
 function rod(ctx, a, b, core = "metal-top", w = 1.4) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
-}
-
-/**
- * The move arrow: a thick arc from world point a to world point b, raised
- * by `lift` at its middle, with a head at b. Drawn in screen space.
- */
-function moveArrow(ctx, a, b, { lift = 14, color = MG, w = 3, head = 5.5, dash } = {}) {
-  const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2 + lift];
-  const N = 18, P = [];
-  for (let k = 0; k <= N; k++) {
-    const t = k / N, s = 1 - t;
-    P.push(ctx.P(...[0, 1, 2].map((i) => s * s * a[i] + 2 * s * t * m[i] + t * t * b[i])));
-  }
-  const [px, py] = P[N], [qx, qy] = P[N - 2];
-  const L = Math.hypot(px - qx, py - qy) || 1, ux = (px - qx) / L, uy = (py - qy) / L;
-  // Stop the shaft inside the head.
-  const body = P.slice(0, N - 1).concat([[px - ux * head * 0.8, py - uy * head * 0.8]]);
-  const d = "M" + body.map(([x, y]) => `${f2(x)} ${f2(y)}`).join("L");
-  let out = `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: w + 1.6, dash })}/>`;
-  out += `<path d="${d}" ${ctx.paint({ stroke: `${color}-top`, sw: w, dash })}/>`;
-  const bx = px - ux * head * 1.5, by = py - uy * head * 1.5, nx = -uy * head * 0.85, ny = ux * head * 0.85;
-  out += `<path d="M${f2(px)} ${f2(py)}L${f2(bx + nx)} ${f2(by + ny)}L${f2(bx - nx)} ${f2(by - ny)}Z" ${ctx.paint({ fill: `${color}-top`, stroke: "ink", sw: 0.8 })}/>`;
-  return out;
 }
 
 /** Arrow on the ground plane, in local points relative to (cx, cy); head at the last point. */

@@ -19,6 +19,7 @@ import { slab, server } from "./props.js";
 import { awsEcsAnywhere, awsEksAnywhere } from "./containers.js";
 import { awsStorageGateway } from "./storage.js";
 import { awsIotGreengrass } from "./iot.js";
+import { officeTower as tower } from "../shared/parts.js";
 
 const group = "hybrid-edge";
 const f2 = (n) => n.toFixed(2);
@@ -70,19 +71,6 @@ function waves(ctx, at, { n = 3, r0 = 5, step = 4 } = {}) {
 const person = (ctx, { cx, cy, z, s = 1, shirt }) =>
   cylinder(ctx, { cx, cy, z, r: 5 * s, h: 13 * s, material: shirt }) +
   sphere(ctx, { cx, cy, cz: z + 17.5 * s, r: 4.5 * s, fill: "skin-top" });
-
-/** A city block: a plain box with rows of windows on its two visible sides. */
-function tower(ctx, { x, y, z, w, d, h, material }) {
-  const rows = Math.floor((h - 3) / 6);
-  const side = (len) => {
-    const n = Math.floor((len - 2) / 4), g = (len - 2) / n;
-    let f = "";
-    for (let r = 0; r < rows; r++) for (let q = 0; q < n; q++) f += box2(ctx, 1 + g * q + g / 2 - 1.2, 3 + r * 6, 2.4, 3.4, (r * 2 + q) % 5 === 1 ? "yellow-top" : "paperwhite-top", { rx: 0.3 });
-    return f;
-  };
-  return roundedBox(ctx, { x, y, z, w, d, h, r: 0.8, material }) +
-    onFace(ctx, "left", x, y + d, z + h, side(w)) + onFace(ctx, "right", x + w, y + d, z + h, side(d));
-}
 
 /** One steel lattice section of a mast: four posts and cross braces. */
 function lattice(ctx, { x, y, z, s, h, color = "metal-top" }) {

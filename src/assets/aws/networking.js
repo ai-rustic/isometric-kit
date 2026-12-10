@@ -12,9 +12,10 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { roundedBox, cylinder, sphere, sphereRadius, onFace, polyhedron } from "../../core/shapes.js";
+import { roundedBox, cylinder, sphere, onFace, polyhedron } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, building, ghostBox } from "./props.js";
+import { globe, yard, pathArrow as groundArrow, hub, cube, pole, arrowSign } from "../shared/parts.js";
 
 const group = "networking";
 const DEG = Math.PI / 180;
@@ -53,38 +54,6 @@ function rod(ctx, a, b, core = "metal-top", w = 1.4) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
 }
 
-/**
- * A globe: a ball with its equator, a meridian and two parallels.
- * (cx, cy, cz) is its centre in world units.
- */
-function globe(ctx, { cx, cy, cz, r, fill = "blue-top", lines = "teal-left" }) {
-  const [sx, sy] = ctx.P(cx, cy, cz);
-  const R = sphereRadius(r);
-  let out = sphere(ctx, { cx, cy, cz, r, fill, shine: false });
-  const p = (o) => ctx.paint({ stroke: lines, sw: 1.1, ...o });
-  out += `<ellipse cx="${f2(sx)}" cy="${f2(sy)}" rx="${f2(R)}" ry="${f2(R * 0.34)}" ${p()}/>`;
-  out += `<ellipse cx="${f2(sx)}" cy="${f2(sy)}" rx="${f2(R * 0.42)}" ry="${f2(R)}" ${p()}/>`;
-  out += `<path d="M${f2(sx)} ${f2(sy - R)}V${f2(sy + R)}" ${p()}/>`;
-  for (const k of [-0.6, 0.6]) {
-    const half = R * Math.sqrt(1 - k * k);
-    out += `<path d="M${f2(sx - half)} ${f2(sy + k * R)}H${f2(sx + half)}" ${p({ opacity: 0.8 })}/>`;
-  }
-  out += `<path d="M${f2(sx - R * 0.55)} ${f2(sy - R * 0.25)}A${f2(R * 0.62)} ${f2(R * 0.62)} 0 0 1 ${f2(sx - R * 0.1)} ${f2(sy - R * 0.62)}" ${ctx.paint({ stroke: "#ffffff", sw: 1.2, opacity: 0.55 })}/>`;
-  return out;
-}
-
-/** A small walled yard: a low plate with a rim. A VPC. */
-function yard(ctx, { x, y, z, w, d, rim = 4, material = "purple", floor = "stone" }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h: 2, r: 1.5, material: floor });
-  const t = 2.2, Z = z + 2;
-  // Back walls first, front walls last.
-  out += roundedBox(ctx, { x, y, z: Z, w, d: t, h: rim, r: 0.6, material });
-  out += roundedBox(ctx, { x, y: y + t, z: Z, w: t, d: d - t, h: rim, r: 0.6, material });
-  return { back: out, front: (inner = "") => inner +
-    roundedBox(ctx, { x: x + w - t, y: y + t, z: Z, w: t, d: d - t, h: rim, r: 0.6, material }) +
-    roundedBox(ctx, { x, y: y + d - t, z: Z, w: w - t, d: t, h: rim, r: 0.6, material }) };
-}
-
 /** A padlock standing in the x–z plane, (x, z) its lower left. */
 function padlock(ctx, { x, y, z, s = 1, material = "yellow" }) {
   const w = 14 * s, h = 11 * s, R = 4.4 * s, b = 1.8 * s;
@@ -98,25 +67,6 @@ function padlock(ctx, { x, y, z, s = 1, material = "yellow" }) {
   return out;
 }
 
-/** An arrow lying on the ground along a path of [u, v] points; head at the end. */
-function groundArrow(ctx, cx, cy, z, pts, { color = "green-left", sw = 2 } = {}) {
-  const d = "M" + pts.map(([u, v]) => `${u} ${v}`).join("L");
-  const [a, b] = pts.slice(-2);
-  const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
-  const ux = (b[0] - a[0]) / len, uy = (b[1] - a[1]) / len, hw = 3.2, hl = 5;
-  const head = `M${f2(b[0] - ux * hl - uy * hw)} ${f2(b[1] - uy * hl + ux * hw)}L${f2(b[0])} ${f2(b[1])}L${f2(b[0] - ux * hl + uy * hw)} ${f2(b[1] - uy * hl - ux * hw)}`;
-  return groundLine(ctx, cx, cy, z, d + head, { sw: sw + 1.6 }) + groundLine(ctx, cx, cy, z, d + head, { color, sw });
-}
-
-/** The hub of a load balancer: a round puck with arrows fanning out on top. */
-function hub(ctx, { cx, cy, z, r = 9, h = 9, material = "orange" }) {
-  let out = cylinder(ctx, { cx, cy, z, r, h, material });
-  const a = r * 0.55;
-  out += onFace(ctx, "top", cx, cy, z + h,
-    `<path d="M${-a} 0H${a * 0.5}M${a * 0.1} ${-a * 0.6}L${a} 0L${a * 0.1} ${a * 0.6}M${-a * 0.2} 0L${a * 0.5} ${-a}M${-a * 0.2} 0L${a * 0.5} ${a}" ${ctx.paint({ stroke: "ink", sw: 1.2 })}/>`);
-  return out;
-}
-
 /** A sheet of paper standing in the x–z plane with text lines on it. */
 function sheet(ctx, { x, y, z, w = 12, h = 15, material = "paperwhite", mark = "blue-left" }) {
   let out = slab(ctx, { y, t: 1.2, material, pts: [[x, z], [x + w, z], [x + w, z + h], [x, z + h]] });
@@ -125,9 +75,6 @@ function sheet(ctx, { x, y, z, w = 12, h = 15, material = "paperwhite", mark = "
   out += onFace(ctx, "left", x, y + 1.2, z + h, f);
   return out;
 }
-
-/** A small cube: a packet of data. */
-const cube = (ctx, x, y, z, s, material) => roundedBox(ctx, { x, y, z, w: s, d: s, h: s, r: 1, material });
 
 /** A cloud standing in the x–z plane, centred on ox, its base at z. */
 function cloud(ctx, { ox, y, z, s = 1, material = "paperwhite", t = 3 }) {
@@ -138,23 +85,6 @@ function cloud(ctx, { ox, y, z, s = 1, material = "paperwhite", t = 3 }) {
     .concat(ring(-14, 5, 5, 140, 270, 6));
   const pts = P.map(([u, v]) => [ox + u * s, z + v * s]);
   return slab(ctx, { y, t, material, pts, smooth: true });
-}
-
-/** A thin pole with a ball on top. */
-function pole(ctx, { x, y, z, h, w = 3, material = "metal", ball }) {
-  let out = roundedBox(ctx, { x: x - w / 2, y: y - w / 2, z, w, d: w, h, r: 0.8, material });
-  if (ball) out += sphere(ctx, { cx: x, cy: y, cz: z + h + 1.5, r: 2.4, fill: ball });
-  return out;
-}
-
-/** A road sign shaped as an arrow, in the x–z plane; dir = +1 points to +x. */
-function arrowSign(ctx, { x, y, z, w = 22, h = 8, dir = 1, material = "green" }) {
-  const tip = 5;
-  const P = dir > 0
-    ? [[0, 0], [w - tip, 0], [w, h / 2], [w - tip, h], [0, h]]
-    : [[tip, 0], [w, 0], [w, h], [tip, h], [0, h / 2]];
-  return slab(ctx, { y, t: 1.8, material, pts: P.map(([u, v]) => [x + u, z + v]) }) +
-    onFace(ctx, "left", x, y + 1.8, z + h, `<path d="M${dir > 0 ? 3 : tip + 2} ${h / 2}h${w - tip - 5}" ${ctx.paint({ stroke: "paperwhite-top", sw: 1.2, opacity: 0.9 })}/>`);
 }
 
 /* ---------- props ---------- */

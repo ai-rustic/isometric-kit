@@ -15,6 +15,7 @@
 import { roundedBox, cylinder, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab } from "./props.js";
+import { lines, browser, phone } from "../shared/parts.js";
 
 const group = "frontend-mobile";
 const DEG = Math.PI / 180;
@@ -55,38 +56,9 @@ function header(ctx, W, fill = `${FM}-top`, h = 5) {
   return f;
 }
 
-/** Text-like lines: (u, v) the first, n lines, `gap` apart. */
-function lines(ctx, u, v, w, n, { gap = 3.4, color = "ink", opacity = 0.5, sw = 1 } = {}) {
-  let f = "";
-  for (let k = 0; k < n; k++) f += `<path d="M${f2(u)} ${f2(v + k * gap)}h${f2(Math.max(3, w - ((k * 5) % 8)))}" ${ctx.paint({ stroke: color, sw, opacity })}/>`;
-  return f;
-}
-
 /** A filled rectangle on a face. */
 const box2 = (ctx, u, v, w, h, fill, { rx = 0.8, sw = 0.5, dash } = {}) =>
   `<rect x="${f2(u)}" y="${f2(v)}" width="${f2(w)}" height="${f2(h)}" rx="${rx}" ${ctx.paint({ fill, stroke: "ink", sw, dash })}/>`;
-
-/** A browser window on a foot: a panel with a header in the group colour. */
-function browser(ctx, { x, y, z, w = 36, h = 28, draw }) {
-  let out = foot(ctx, { x: x + w / 2 - 10, y: y + 0.8, w: 20, z });
-  out += panel(ctx, { x, y, z: z + 3, w, h, draw: (W, H) => header(ctx, W) + (draw ? draw(W, H) : "") });
-  return out;
-}
-
-/**
- * An upright phone facing the viewer's left: a thin dark body, a light
- * screen, a home dot. `screen(w, h)` draws inside the screen, origin at its
- * top-left corner.
- */
-function phone(ctx, { x, y, z, w = 16, h = 28, t = 3, material = "charcoal", screen }) {
-  let out = roundedBox(ctx, { x, y, z, w, d: t, h, r: 1.4, material });
-  const sw = w - 3.2, sh = h - 7;
-  let face = box2(ctx, 1.6, 3, sw, sh, "paperwhite-top", { rx: 1, sw: 0.6 });
-  face += `<circle cx="${f2(w / 2)}" cy="${f2(h - 2)}" r="0.9" ${ctx.paint({ fill: "metal-top", stroke: "ink", sw: 0.4 })}/>`;
-  if (screen) face += `<g transform="translate(1.6 3)">${screen(sw, sh)}</g>`;
-  out += onFace(ctx, "left", x, y + t, z + h, face);
-  return out;
-}
 
 /** An app screen: a bar in the group colour, then a few blocks. */
 const appScreen = (ctx) => (W, H) =>

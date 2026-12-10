@@ -14,6 +14,9 @@ const {
   AWS_GROUPS,
   AWS_CATALOG,
   awsServicesOf,
+  AZURE_GROUPS,
+  AZURE_CATALOG,
+  azureServicesOf,
   ICONS,
   MATERIALS,
   THEMES,
@@ -503,58 +506,67 @@ const CORE_ITEMS = [
   },
 ];
 
-/** Dynamically build AWS pack items from live AWS_CATALOG + AWS_GROUPS. */
-const AWS_GROUP_MAP = new Map(AWS_GROUPS.map((g) => [g.key, g]));
-
-const AWS_ITEMS = Object.entries(AWS_CATALOG).map(([catalogName, factory]) => {
-  const m = factory.meta;
-  const group = AWS_GROUP_MAP.get(m.group);
-  const exportName = EXPORT_NAME_BY_FN.get(factory) ?? catalogName;
-  const descEn = AWS_DESC_EN[m.id] ?? m.desc;
-  return {
-    id: catalogName,
-    pack: "aws",
-    subgroup: m.group,
-    subgroupLabel: group ? group.name : m.group,
-    subgroupNo: group?.no ?? 0,
-    name: m.name,
-    desc: descEn,
-    refersTo: m.refersTo,
-    exportName,
-    accent: `var(--iso-aws-${m.group}-top)`,
-    keywords: [
-      catalogName,
-      m.id,
-      m.name,
-      descEn,
-      m.desc,
-      m.group,
-      group?.name ?? "",
-      group?.nameVi ?? "",
-      group?.code ?? "",
+/**
+ * Showcase items of a cloud service pack, built from its live catalog and groups.
+ * `descOf(meta)` gives the English description.
+ */
+function serviceItems({ pack, catalog, groups, descOf }) {
+  const groupMap = new Map(groups.map((g) => [g.key, g]));
+  return Object.entries(catalog).map(([catalogName, factory]) => {
+    const m = factory.meta;
+    const group = groupMap.get(m.group);
+    const exportName = EXPORT_NAME_BY_FN.get(factory) ?? catalogName;
+    const descEn = descOf(m);
+    return {
+      id: catalogName,
+      pack,
+      subgroup: m.group,
+      subgroupLabel: group ? group.name : m.group,
+      subgroupNo: group?.no ?? 0,
+      name: m.name,
+      desc: descEn,
+      refersTo: m.refersTo,
+      source: m.source ?? null,
       exportName,
-      "aws",
-      "cloud",
-    ],
-    defaults: { label: "" },
-    controls: [
-      { key: "label", label: "Attach pill label (optional)", type: "text", maxLength: 24 },
-    ],
-    renderItem: (opts) => {
-      const base = factory();
-      if (opts.label && opts.label.trim()) {
-        return [base, pill({ at: [28, 28, 0], offset: [0, 44], text: opts.label.trim() })];
-      }
-      return base;
-    },
-    snippet: (opts) => {
-      if (opts.label && opts.label.trim()) {
-        return `import { toSVG, ${exportName}, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  ${exportName}({ x: 0, y: 0 }),\n  pill({ at: [28, 28, 0], offset: [0, 44], text: ${JSON.stringify(opts.label.trim())} }),\n]);`;
-      }
-      return `import { toSVG, ${exportName} } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(${exportName}({ x: 0, y: 0 }));`;
-    },
-  };
-});
+      accent: `var(--iso-${group.material}-top)`,
+      padding: 14,
+      keywords: [
+        catalogName,
+        m.id,
+        m.name,
+        descEn,
+        m.desc,
+        m.group,
+        group?.name ?? "",
+        group?.nameVi ?? "",
+        group?.code ?? "",
+        exportName,
+        pack,
+        "cloud",
+      ],
+      defaults: { label: "" },
+      controls: [
+        { key: "label", label: "Attach pill label (optional)", type: "text", maxLength: 24 },
+      ],
+      renderItem: (opts) => {
+        const base = factory();
+        if (opts.label && opts.label.trim()) {
+          return [base, pill({ at: [28, 28, 0], offset: [0, 44], text: opts.label.trim() })];
+        }
+        return base;
+      },
+      snippet: (opts) => {
+        if (opts.label && opts.label.trim()) {
+          return `import { toSVG, ${exportName}, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  ${exportName}({ x: 0, y: 0 }),\n  pill({ at: [28, 28, 0], offset: [0, 44], text: ${JSON.stringify(opts.label.trim())} }),\n]);`;
+        }
+        return `import { toSVG, ${exportName} } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(${exportName}({ x: 0, y: 0 }));`;
+      },
+    };
+  });
+}
+
+const AWS_ITEMS = serviceItems({ pack: "aws", catalog: AWS_CATALOG, groups: AWS_GROUPS, descOf: (m) => AWS_DESC_EN[m.id] ?? m.desc });
+const AZURE_ITEMS = serviceItems({ pack: "azure", catalog: AZURE_CATALOG, groups: AZURE_GROUPS, descOf: (m) => m.descEn });
 
 /** Render a standalone 16x16 line icon SVG using the kit's `icon()` helper. */
 export function iconStandaloneSVG(name, { size = 44, theme = null } = {}) {
@@ -605,11 +617,24 @@ const ICON_ITEMS = Object.keys(ICONS).map((name) => {
   };
 });
 
-const AWS_GROUP_CATALOG = AWS_GROUPS.map((g) => ({
-  ...g,
-  count: awsServicesOf(g.key).length,
-}));
-const AWS_POPULATED_COUNT = AWS_GROUP_CATALOG.filter((g) => g.count > 0).length;
+/** Pack descriptor of a cloud service pack: tab, group filter and palette text. */
+function servicePackEntry({ id, label, items, groups, servicesOf, accent, paletteNote }) {
+  const groupCatalog = groups.map((g) => ({ ...g, count: servicesOf(g.key).length }));
+  const populated = groupCatalog.filter((g) => g.count > 0);
+  return {
+    id,
+    label,
+    shortLabel: label,
+    description: `Procedural 30° ${label} service illustrations across ${populated.length} of ${groupCatalog.length} color-coded groups.`,
+    accent,
+    hasGroupPalette: true,
+    paletteToggleLabel: `${groupCatalog.length}-group palette`,
+    paletteDescription: `All ${groupCatalog.length} ${label} catalog groups carry distinct pastel materials (ΔE76 ≥ 12).${paletteNote ?? ""} Select any populated group to filter.`,
+    groupCatalog,
+    subgroups: populated.map((g) => ({ key: g.key, label: g.name, color: `var(--iso-${g.material}-top)`, count: g.count })),
+    items,
+  };
+}
 
 /**
  * Declarative Multi-Pack Registry.
@@ -630,24 +655,9 @@ export const PACKS = [
     ],
     items: CORE_ITEMS,
   },
-  {
-    id: "aws",
-    label: "AWS",
-    shortLabel: "AWS",
-    description: `Procedural 30° AWS service illustrations across ${AWS_POPULATED_COUNT} of ${AWS_GROUP_CATALOG.length} color-coded groups.`,
-    accent: "var(--iso-aws-compute-top)",
-    hasGroupPalette: true,
-    paletteToggleLabel: `${AWS_GROUP_CATALOG.length}-group palette`,
-    paletteDescription: `All ${AWS_GROUP_CATALOG.length} AWS catalog groups carry distinct pastel materials (ΔE76 ≥ 12). Select any populated group to filter.`,
-    groupCatalog: AWS_GROUP_CATALOG,
-    subgroups: AWS_GROUP_CATALOG.filter((g) => g.count > 0).map((g) => ({
-      key: g.key,
-      label: g.name,
-      color: `var(--iso-aws-${g.key}-top)`,
-      count: g.count,
-    })),
-    items: AWS_ITEMS,
-  },
+  servicePackEntry({ id: "aws", label: "AWS", items: AWS_ITEMS, groups: AWS_GROUPS, servicesOf: awsServicesOf, accent: "var(--iso-aws-compute-top)" }),
+  servicePackEntry({ id: "azure", label: "Azure", items: AZURE_ITEMS, groups: AZURE_GROUPS, servicesOf: azureServicesOf, accent: "var(--iso-aws-storage-top)",
+    paletteNote: " Groups with an AWS counterpart share its material." }),
   {
     id: "icons",
     label: "Icons",
@@ -751,6 +761,24 @@ export const SCENES = [
   },
 ];
 
+/** Swatch Lab entries for the group colours of a service pack. */
+const groupPalette = (id, label, groups) => ({
+  id,
+  label,
+  count: groups.length,
+  entries: groups.map((g) => ({
+    name: g.material,
+    label: `${String(g.no).padStart(2, "0")}. ${g.name}`,
+    hex: g.color,
+    lightTop: THEMES.light[`${g.material}-top`],
+    lightLeft: THEMES.light[`${g.material}-left`],
+    lightRight: THEMES.light[`${g.material}-right`],
+    darkTop: THEMES.dark[`${g.material}-top`],
+    darkLeft: THEMES.dark[`${g.material}-left`],
+    darkRight: THEMES.dark[`${g.material}-right`],
+  })),
+});
+
 /** Material groups for the 3D Swatch Lab. */
 export const MATERIAL_GROUPS = [
   {
@@ -768,22 +796,8 @@ export const MATERIAL_GROUPS = [
       darkRight: THEMES.dark[`${name}-right`],
     })),
   },
-  {
-    id: "aws",
-    label: "AWS Group Palette",
-    count: AWS_GROUPS.length,
-    entries: AWS_GROUPS.map((g) => ({
-      name: g.material,
-      label: `${String(g.no).padStart(2, "0")}. ${g.name}`,
-      hex: g.color,
-      lightTop: THEMES.light[`${g.material}-top`],
-      lightLeft: THEMES.light[`${g.material}-left`],
-      lightRight: THEMES.light[`${g.material}-right`],
-      darkTop: THEMES.dark[`${g.material}-top`],
-      darkLeft: THEMES.dark[`${g.material}-left`],
-      darkRight: THEMES.dark[`${g.material}-right`],
-    })),
-  },
+  groupPalette("aws", "AWS Group Palette", AWS_GROUPS),
+  groupPalette("azure", "Azure Group Palette", AZURE_GROUPS),
 ];
 
 /** Render a live isometric 3D cube swatch showing top/left/right faces of a material. */
@@ -806,7 +820,7 @@ export function renderAssetSVG(item, opts = {}, sceneOpts = {}) {
   const merged = { ...(item.defaults ?? {}), ...opts };
   const built = item.renderItem(merged);
   return toSVG(built, {
-    padding: item.pack === "aws" ? 14 : 18,
+    padding: item.padding ?? 18,
     title: item.name,
     ...sceneOpts,
   });

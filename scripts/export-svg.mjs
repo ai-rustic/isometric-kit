@@ -1,10 +1,11 @@
 // Writes every catalog asset and every scene step as static .svg files,
 // in both themes: dist/svg/<theme>/<name>.svg
-// AWS assets: dist/svg/<theme>/aws/<group>/<id>.svg
+// Service packs: dist/svg/<theme>/<aws|azure>/<group>/<id>.svg
 import { mkdir, writeFile } from "node:fs/promises";
-import { CATALOG, assetSVG, secureMessage, stepSVG, AWS_CATALOG, awsAssetSVG } from "../src/index.js";
+import { CATALOG, assetSVG, secureMessage, stepSVG, AWS_CATALOG, awsAssetSVG, AZURE_CATALOG, azureAssetSVG } from "../src/index.js";
 
 const out = process.argv[2] ?? "dist/svg";
+const packs = [["aws", AWS_CATALOG, awsAssetSVG], ["azure", AZURE_CATALOG, azureAssetSVG]];
 let count = 0;
 for (const theme of ["light", "dark"]) {
   const dir = `${out}/${theme}`;
@@ -13,10 +14,10 @@ for (const theme of ["light", "dark"]) {
     await writeFile(`${dir}/${name}.svg`, assetSVG(name, { theme, background: true }));
     count++;
   }
-  for (const [name, make] of Object.entries(AWS_CATALOG)) {
-    const awsDir = `${dir}/aws/${make.meta.group}`;
-    await mkdir(awsDir, { recursive: true });
-    await writeFile(`${awsDir}/${make.meta.id}.svg`, awsAssetSVG(name, { theme, background: true }));
+  for (const [pack, catalog, assetSVGOf] of packs) for (const [name, make] of Object.entries(catalog)) {
+    const packDir = `${dir}/${pack}/${make.meta.group}`;
+    await mkdir(packDir, { recursive: true });
+    await writeFile(`${packDir}/${make.meta.id}.svg`, assetSVGOf(name, { theme, background: true }));
     count++;
   }
   for (let s = 1; s <= secureMessage.steps.length; s++) {

@@ -12,9 +12,10 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { roundedBox, cylinder, onFace, sphere } from "../../core/shapes.js";
+import { roundedBox, onFace, sphere } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { slab, server, chip, building } from "./props.js";
+import { play, filmStrip } from "../shared/parts.js";
 
 const group = "media";
 const DEG = Math.PI / 180;
@@ -45,10 +46,6 @@ function rod(ctx, a, b, core = "metal-top", w = 1.4) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
 }
 
-/** A play triangle on a face, centred at (u, v), s its height. */
-const play = (ctx, u, v, s, color = `${MD}-top`) =>
-  `<path d="M${f2(u - s * 0.36)} ${f2(v - s / 2)}L${f2(u + s * 0.5)} ${f2(v)}L${f2(u - s * 0.36)} ${f2(v + s / 2)}Z" ${ctx.paint({ fill: color, stroke: "ink", sw: 0.7 })}/>`;
-
 /**
  * A screen standing on a small foot, its front toward the viewer's left
  * (the face at y + d). `draw(w, h)` paints the picture; default a play triangle.
@@ -60,22 +57,6 @@ function screen(ctx, { x, y, z, w = 26, d = 3, h = 18, lift = 5, frame = "charco
   out += roundedBox(ctx, { x, y, z: Z, w, d, h, r: 1, material: frame });
   const pic = draw ? draw(w - 4, h - 4) : `<rect width="${w - 4}" height="${h - 4}" rx="0.8" ${ctx.paint({ fill: "panel-left" })}/>` + play(ctx, (w - 4) / 2, (h - 4) / 2, Math.min(w, h) * 0.45);
   out += onFace(ctx, "left", x, y + d, Z + h, `<g transform="translate(2 2)">${pic}</g>`);
-  return out;
-}
-
-/** A film strip standing upright along x: frames between rows of holes. */
-function filmStrip(ctx, { x, y, z, w, h = 14, d = 1.6, frames = 3, tint = (k) => "blue-top" }) {
-  let out = roundedBox(ctx, { x, y, z, w, d, h, r: 0.6, material: "charcoal" });
-  let face = "";
-  const holes = Math.floor((w - 2) / 4);
-  for (let k = 0; k < holes; k++) {
-    for (const v of [1.2, h - 2.8]) face += `<rect x="${f2(1.6 + k * 4)}" y="${f2(v)}" width="2" height="1.6" rx="0.4" ${ctx.paint({ fill: "paperwhite-top" })}/>`;
-  }
-  const fw = (w - 2 * (frames + 1)) / frames;
-  for (let k = 0; k < frames; k++) {
-    face += `<rect x="${f2(2 + k * (fw + 2))}" y="3.6" width="${f2(fw)}" height="${f2(h - 7.2)}" rx="0.6" ${ctx.paint({ fill: tint(k), stroke: "ink", sw: 0.5 })}/>`;
-  }
-  out += onFace(ctx, "left", x, y + d, z + h, face);
   return out;
 }
 

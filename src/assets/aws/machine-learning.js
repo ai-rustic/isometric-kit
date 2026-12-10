@@ -16,6 +16,7 @@
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, container } from "./props.js";
+import { clipboard, person, microphone, waveBars } from "../shared/parts.js";
 
 const group = "machine-learning";
 const DEG = Math.PI / 180;
@@ -72,16 +73,6 @@ function redCross(ctx, u, v, s = 8) {
   return `<path d="M${f2(u - b)} ${f2(v - a)}h${f2(2 * b)}v${f2(a - b)}h${f2(a - b)}v${f2(2 * b)}h${f2(b - a)}v${f2(a - b)}h${f2(-2 * b)}v${f2(b - a)}h${f2(b - a)}v${f2(-2 * b)}h${f2(a - b)}Z" ${ctx.paint({ fill: "red-top", stroke: "ink", sw: 0.6 })}/>`;
 }
 
-/** A clipboard: a board, a sheet of paper and a clip. `draw(w, h)` fills the paper. */
-function clipboard(ctx, { x, y, z, w, h, draw }) {
-  let out = panel(ctx, {
-    x, y, z, w, h, t: 2, material: "yellow",
-    draw: (W, H) => `<rect x="2" y="5" width="${W - 4}" height="${H - 7}" rx="0.8" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.6 })}/>` + draw(W, H),
-  });
-  out += roundedBox(ctx, { x: x + w / 2 - 5, y: y - 0.5, z: z + h - 3, w: 10, d: 3, h: 5, r: 1, material: "metal" });
-  return out;
-}
-
 /**
  * A magnifying glass standing in the x–z plane: (ox, oz) is the centre of
  * the lens, the handle runs down to the right by L. `draw(r)` adds marks
@@ -96,27 +87,6 @@ function magnifier(ctx, { ox, y, oz, r, L, rim = "metal", handle = "charcoal-top
   f += `<path d="M${f2(r * 0.5)} ${f2(r * 0.75)}A${f2(r * 0.5)} ${f2(r * 0.5)} 0 0 1 ${f2(r * 0.85)} ${f2(r * 0.45)}" ${ctx.paint({ stroke: "#ffffff", sw: 1.3, opacity: 0.7 })}/>`;
   out += onFace(ctx, "left", ox - r, y + 2.5, oz + r, f);
   return out;
-}
-
-/** A person: a body and a head, 22·s tall. */
-function person(ctx, { cx, cy, z, s = 1, shirt = "purple" }) {
-  return cylinder(ctx, { cx, cy, z, r: 5 * s, h: 13 * s, material: shirt }) +
-    sphere(ctx, { cx, cy, cz: z + 13 * s + 4.5 * s, r: 4.5 * s, fill: "skin-top" });
-}
-
-/** A microphone on a round foot. Returns the drawing; height is 28. */
-function microphone(ctx, { cx, cy, z, head = "metal", foot = "charcoal" }) {
-  let out = cylinder(ctx, { cx, cy, z, r: 8, h: 2.5, material: foot });
-  out += cylinder(ctx, { cx, cy, z: z + 2.5, r: 1.4, h: 12, material: foot });
-  out += cylinder(ctx, { cx, cy, z: z + 14.5, r: 5, h: 8, material: head });
-  out += cylinder(ctx, { cx, cy, z: z + 17.5, r: 5.3, h: 1.6, material: foot });
-  out += sphere(ctx, { cx, cy, cz: z + 22.5, r: 5, fill: `${head}-top` });
-  return out;
-}
-
-/** Bars of a sound wave, side by side across the screen. */
-function waveBars(ctx, { x, y, z, heights, material = "teal" }) {
-  return heights.map((h, k) => roundedBox(ctx, { x: x + k * 3.5, y: y - k * 3.5, z, w: 2.4, d: 2.4, h, r: 0.8, material })).join("");
 }
 
 /** A four-point star standing in the x–z plane, centred on (ox, oz). */

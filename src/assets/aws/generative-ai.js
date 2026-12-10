@@ -12,10 +12,11 @@
  * Props draw around c = the centre of the footprint; keep them inside ±28.
  */
 
-import { polyPath, openPath } from "../../core/context.js";
+import { openPath } from "../../core/context.js";
 import { roundedBox, cylinder, sphere, onFace } from "../../core/shapes.js";
 import { service } from "./service.js";
 import { server, slab, building } from "./props.js";
+import { strata, star, burst, bubble, robot, flask, gear, dots, trafficLight } from "../shared/parts.js";
 
 const group = "generative-ai";
 const DEG = Math.PI / 180;
@@ -49,122 +50,11 @@ function rod(ctx, a, b, core = "metal-top", w = 1.4) {
   return line3(ctx, a, b, { sw: w + 1.4 }) + line3(ctx, a, b, { color: core, sw: w });
 }
 
-/**
- * Bedrock: layers of rock, each a little smaller than the one below.
- * Returns the drawing and the height of its top.
- */
-function strata(ctx, { cx, cy, z, w, d, layers = ["stone", "yellow", "orange"], h = 5, step = 4 }) {
-  let out = "";
-  layers.forEach((m, i) => {
-    const W = w - 2 * step * i, D = d - 2 * step * i;
-    out += roundedBox(ctx, { x: cx - W / 2, y: cy - D / 2, z: z + i * h, w: W, d: D, h, r: 2, material: m });
-    // A crack line on the front of each layer, so it reads as rock.
-    out += onFace(ctx, "left", cx - W / 2, cy + D / 2, z + (i + 1) * h,
-      `<path d="M${W * 0.18} ${h * 0.55}l3 -1.4 4 1.2 3 -0.8" ${ctx.paint({ stroke: "ink", sw: 0.7, opacity: 0.45 })}/>`);
-  });
-  return { out, top: z + layers.length * h };
-}
-
-/** A four-point star standing in the x–z plane, centred on (ox, oz). */
-function star(ctx, { ox, y, oz, r, t = 2.5, material = "yellow" }) {
-  const k = r * 0.3;
-  const P = [[0, r], [k, k], [r, 0], [k, -k], [0, -r], [-k, -k], [-r, 0], [-k, k]];
-  return slab(ctx, { y, t, material, pts: P.map(([u, v]) => [ox + u, oz + v]) });
-}
-
-/** A star with many rays (a sunburst) standing in the x–z plane. */
-function burst(ctx, { ox, y, oz, r, rays = 8, t = 3, material = "orange" }) {
-  const P = [];
-  for (let i = 0; i < rays * 2; i++) {
-    const a = (90 + (i * 180) / rays) * DEG, R = i % 2 ? r * 0.38 : r;
-    P.push([ox + R * Math.cos(a), oz + R * Math.sin(a)]);
-  }
-  return slab(ctx, { y, t, material, pts: P });
-}
-
-/**
- * A speech bubble standing in the x–z plane: (x, z) is the tip of its tail,
- * the body rises from z + 5 to z + h. Returns the corner for face content.
- */
-function bubble(ctx, { x, y, z, w, h, t = 2.5, material = "paperwhite", R = 4 }) {
-  const b = z + 5, T = z + h;
-  const pts = ring(x + w - R, b + R, R, -90, 0, 5)
-    .concat(ring(x + w - R, T - R, R, 0, 90, 5))
-    .concat(ring(x + R, T - R, R, 90, 180, 5))
-    .concat(ring(x + R, b + R, R, 180, 270, 5))
-    .concat([[x + 7, b], [x + 3, z], [x + 13, b]]);
-  return { out: slab(ctx, { y, t, material, pts, smooth: true }), face: [x, y + t, T] };
-}
-
-/**
- * A robot: the shape of an AI agent. (x, y, z) is the back corner of its
- * head's footprint; the face looks toward +y.
- */
-function robot(ctx, { x, y, z, s = 1, body = "metal", head = "blue", eyes = "teal-top", square = false, light = "orange-top" }) {
-  const hw = 14 * s, hd = 11 * s, hh = 11 * s, bw = 10 * s, bd = 8 * s, bh = 9 * s;
-  let out = roundedBox(ctx, { x: x + (hw - bw) / 2, y: y + (hd - bd) / 2, z, w: bw, d: bd, h: bh, r: 2 * s, material: body });
-  out += onFace(ctx, "left", x + (hw - bw) / 2, y + (hd + bd) / 2, z + bh,
-    `<rect x="${f2(bw * 0.3)}" y="${f2(bh * 0.25)}" width="${f2(bw * 0.4)}" height="${f2(bh * 0.3)}" rx="0.8" ${ctx.paint({ fill: "yellow-top", stroke: "ink", sw: 0.6 })}/>`);
-  const Z = z + bh;
-  out += roundedBox(ctx, { x, y, z: Z, w: hw, d: hd, h: hh, r: square ? 0.8 : 3 * s, material: head });
-  const eye = (u) => square
-    ? `<rect x="${f2(u - 1.8 * s)}" y="${f2(hh * 0.3)}" width="${f2(3.6 * s)}" height="${f2(3.2 * s)}" ${ctx.paint({ fill: eyes, stroke: "ink", sw: 0.7 })}/>`
-    : `<circle cx="${f2(u)}" cy="${f2(hh * 0.42)}" r="${f2(1.9 * s)}" ${ctx.paint({ fill: eyes, stroke: "ink", sw: 0.7 })}/>`;
-  out += onFace(ctx, "left", x, y + hd, Z + hh,
-    eye(hw * 0.3) + eye(hw * 0.7) +
-    `<path d="M${f2(hw * 0.36)} ${f2(hh * 0.74)}h${f2(hw * 0.28)}" ${ctx.paint({ stroke: "ink", sw: 1 })}/>`);
-  const top = [x + hw / 2, y + hd / 2, Z + hh];
-  out += line3(ctx, top, [top[0], top[1], top[2] + 5 * s], { sw: 1.2 });
-  out += sphere(ctx, { cx: top[0], cy: top[1], cz: top[2] + 5 * s + 1.4 * s, r: 1.6 * s, fill: light });
-  return out;
-}
-
 /** Height of a robot of scale s, antenna ball included. */
 const robotH = (s = 1) => s * (9 + 11 + 5 + 3);
 
-/** A cone frustum standing on the ground, (cx, cy) its axis. */
-function frustum(ctx, { cx, cy, z, r0, r1, h, material = "blue" }) {
-  const run = (r, a0, a1, Z) => ring(cx, cy, r, a0, a1, 18).map(([u, v]) => ctx.P(u, v, Z));
-  const wall = (a0, a1) => polyPath(run(r0, a0, a1, z).concat(run(r1, a0, a1, z + h).reverse()));
-  const back = ring(cx, cy, r0, 135, -45, 36).map(([u, v]) => ctx.P(u, v, z));
-  const a = ctx.P(cx + r1 * Math.cos(135 * DEG), cy + r1 * Math.sin(135 * DEG), z + h);
-  const b = ctx.P(cx + r1 * Math.cos(-45 * DEG), cy + r1 * Math.sin(-45 * DEG), z + h);
-  return (
-    `<path d="${wall(-45, 45)}" ${ctx.paint({ fill: `${material}-right`, stroke: `${material}-right`, sw: 0.6 })}/>` +
-    `<path d="${wall(45, 135)}" ${ctx.paint({ fill: `${material}-left`, stroke: `${material}-left`, sw: 0.6 })}/>` +
-    `<path d="${openPath([a, ...back, b])}" ${ctx.paint({ stroke: "ink" })}/>` +
-    onFace(ctx, "top", cx, cy, z + h, `<circle r="${r1}" ${ctx.paint({ fill: `${material}-top`, stroke: "ink" })}/>`)
-  );
-}
-
-/** A lab flask: a cone of liquid under glass, a neck and a lip. */
-function flask(ctx, { cx, cy, z, s = 1, liquid = "teal" }) {
-  let out = frustum(ctx, { cx, cy, z, r0: 12 * s, r1: 8 * s, h: 8 * s, material: liquid });
-  out += frustum(ctx, { cx, cy, z: z + 8 * s, r0: 8 * s, r1: 3.6 * s, h: 9 * s, material: "blue" });
-  out += cylinder(ctx, { cx, cy, z: z + 17 * s, r: 3.6 * s, h: 8 * s, material: "blue" });
-  out += cylinder(ctx, { cx, cy, z: z + 25 * s, r: 4.6 * s, h: 1.6 * s, material: "metal" });
-  // A shine on the glass.
-  const p = ctx.P(cx - 4 * s, cy + 6 * s, z + 12 * s), q = ctx.P(cx - 2 * s, cy + 3 * s, z + 20 * s);
-  out += `<path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}" ${ctx.paint({ stroke: "#ffffff", sw: 1.4, opacity: 0.6 })}/>`;
-  return out;
-}
-
 /** Height of a flask of scale s. */
 const flaskH = (s = 1) => 26.6 * s;
-
-/** A cog standing in the x–z plane, centred on (ox, oz). */
-function gear(ctx, { ox, y, oz, r, t = 3, teeth = 8, material = "metal" }) {
-  const P = [];
-  const n = teeth * 4;
-  for (let i = 0; i < n; i++) {
-    const a = (i * 360) / n * DEG, R = (i % 4 < 2) ? r : r * 0.78;
-    P.push([ox + R * Math.cos(a), oz + R * Math.sin(a)]);
-  }
-  let out = slab(ctx, { y, t, material, pts: P });
-  out += onFace(ctx, "left", ox - r, y + t, oz + r,
-    `<circle cx="${r}" cy="${r}" r="${f2(r * 0.3)}" ${ctx.paint({ fill: "charcoal-left", stroke: "ink", sw: 0.8 })}/>`);
-  return out;
-}
 
 /** An upright screen on a stand. `draw(w, h)` fills its face (local units). */
 function monitor(ctx, { x, y, z, w, h, foot = 8, frame = "charcoal", draw }) {
@@ -185,10 +75,6 @@ function sheet(ctx, { x, y, z, w = 12, h = 15, material = "paperwhite", mark = "
   out += onFace(ctx, "left", x, y + 1.2, z + h, f);
   return out;
 }
-
-/** Three dots: the assistant is typing. */
-const dots = (ctx, w, v, color = "ink") =>
-  [0.3, 0.5, 0.7].map((k) => `<circle cx="${f2(w * k)}" cy="${f2(v)}" r="1.6" ${ctx.paint({ fill: color })}/>`).join("");
 
 /* ---------- props ---------- */
 
@@ -400,15 +286,7 @@ function greenlightProp(ctx, c) {
   // A traffic light shows green before the agent may act.
   const z = c.z;
   let out = robot(ctx, { x: c.x - 26, y: c.y - 6, z, s: 1.1 });
-  const px = c.x + 14, py = c.y + 6;
-  out += cylinder(ctx, { cx: px, cy: py, z, r: 6, h: 2.5, material: "stone" });
-  out += cylinder(ctx, { cx: px, cy: py, z: z + 2.5, r: 1.6, h: 18, material: "charcoal" });
-  const bx = px - 6, by = py - 4, bz = z + 20, bw = 12, bd = 8, bh = 26;
-  out += roundedBox(ctx, { x: bx, y: by, z: bz, w: bw, d: bd, h: bh, r: 2, material: "charcoal" });
-  out += onFace(ctx, "left", bx, by + bd, bz + bh,
-    [["red-left", 0.35], ["yellow-left", 0.35], ["green-top", 1]].map(([m, o], i) =>
-      `<circle cx="${bw / 2}" cy="${5 + i * 8}" r="3" ${ctx.paint({ fill: m, stroke: "ink", sw: 0.6, opacity: o })}/>`).join("") +
-    `<circle cx="${bw / 2 - 1}" cy="20" r="1" ${ctx.paint({ fill: "#ffffff", opacity: 0.7 })}/>`);
+  out += trafficLight(ctx, { px: c.x + 14, py: c.y + 6, z });
   return out;
 }
 
