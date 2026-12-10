@@ -27,6 +27,8 @@ const state = {
   subgroup: "",
   groupQuery: "",
   query: "",
+  page: 1,
+  pageSize: 48,
   showCardGrid: false,
   materialTab: "core",
   sceneIndex: 0,
@@ -414,18 +416,103 @@ function getThumbSVG(item) {
   return THUMB_CACHE.get(item.id);
 }
 
-function renderCatalog() {
+const PAGE_SIZES = [24, 48, 96];
+
+/** Build numbered page list with ellipsis markers (e.g. [1, "…", 4, 5, 6, "…", 19]). */
+function buildPageTokens(current, total) {
+  if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+  const pages = new Set([1, total]);
+  if (current <= 3) {
+    pages.add(2);
+    pages.add(3);
+    pages.add(4);
+  } else if (current >= total - 2) {
+    pages.add(total - 3);
+    pages.add(total - 2);
+    pages.add(total - 1);
+  } else {
+    pages.add(current - 1);
+    pages.add(current);
+    pages.add(current + 1);
+  }
+  const sorted = [...pages].filter((n) => n >= 1 && n <= total).sort((a, b) => a - b);
+  const out = [];
+  for (let i = 0; i < sorted.length; i++) {
+    if (i > 0 && sorted[i] - sorted[i - 1] > 1) out.push("…");
+    out.push(sorted[i]);
+  }
+  return out;
+}
+
+function renderPagination(total, start, end, totalPages) {
+  const nav = $("#catalog-pagination");
+  if (total <= state.pageSize) {
+    nav.hidden = true;
+    return;
+  }
+
+  nav.hidden = false;
+  $("#pager-summary").innerHTML = `Showing <strong>${start + 1}–${end}</strong> of <strong>${total}</strong> assets`;
+
+  const tokens = buildPageTokens(state.page, totalPages);
+  const prevSvg = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>`;
+  const nextSvg = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>`;
+
+  const parts = [
+    `<button type="button" class="pager__btn" data-page="${state.page - 1}"${state.page <= 1 ? " disabled" : ""} aria-label="Previous page">${prevSvg}<span>Prev</span></button>`,
+  ];
+  for (const tok of tokens) {
+    if (tok === "…") {
+      parts.push(`<span class="pager__dots" aria-hidden="true">…</span>`);
+    } else {
+      const current = tok === state.page;
+      parts.push(
+        `<button type="button" class="pager__btn" data-page="${tok}"${current ? ' aria-current="page"' : ""}>${tok}</button>`,
+      );
+    }
+  }
+  parts.push(
+    `<button type="button" class="pager__btn" data-page="${state.page + 1}"${state.page >= totalPages ? " disabled" : ""} aria-label="Next page"><span>Next</span>${nextSvg}</button>`,
+  );
+  $("#pager-pages").innerHTML = parts.join("");
+
+  for (const btn of document.querySelectorAll("#pager-size-seg [data-page-size]")) {
+    btn.setAttribute("aria-pressed", String(Number(btn.dataset.pageSize) === state.pageSize));
+  }
+}
+
+function scrollCatalogIntoView() {
+  const catalog = $("#catalog");
+  if (!catalog) return;
+  const top = catalog.getBoundingClientRect().top;
+  if (top < 56) {
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    catalog.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  }
+}
+
+function renderCatalog({ scroll = false } = {}) {
   renderPackTabs();
   renderSubgroups();
 
   const pack = getActivePack();
   state.filtered = computeFiltered();
+  const total = state.filtered.length;
+  const totalPages = Math.max(1, Math.ceil(total / state.pageSize));
+  state.page = Math.max(1, Math.min(state.page, totalPages));
+
+  const start = (state.page - 1) * state.pageSize;
+  const end = Math.min(total, start + state.pageSize);
+  const visible = state.filtered.slice(start, end);
 
   $("#catalog-heading").textContent = pack ? `${pack.label} Assets` : "All Assets";
   $("#active-pack-desc").textContent = pack
     ? pack.description
     : `${ALL_ITEMS.length} live SVG assets across ${PACKS.length} packs. Click any tile to inspect, customize props, or copy code.`;
-  $("#results-count").textContent = `${state.filtered.length} of ${ALL_ITEMS.length}`;
+  $("#results-count").textContent =
+    total > state.pageSize
+      ? `${start + 1}–${end} of ${total}`
+      : `${total} of ${ALL_ITEMS.length}`;
 
   const hasQuery = state.query.length > 0;
   $("#search-clear").hidden = !hasQuery;
@@ -434,8 +521,9 @@ function renderCatalog() {
   const grid = $("#specimen-grid");
   const empty = $("#empty-state");
 
-  if (!state.filtered.length) {
+  if (!total) {
     grid.innerHTML = "";
+    $("#catalog-pagination").hidden = true;
     empty.hidden = false;
     if (!$("#empty-state-art").innerHTML) {
       const env = ALL_ITEMS.find((i) => i.id === "envelope-scrambled") ?? ALL_ITEMS[0];
@@ -447,7 +535,7 @@ function renderCatalog() {
 
   empty.hidden = true;
   const frag = document.createDocumentFragment();
-  for (const item of state.filtered) {
+  for (const item of visible) {
     const card = document.createElement("article");
     card.className = `tile${item.isIcon ? " tile--icon" : ""}`;
     card.dataset.assetId = item.id;
@@ -469,7 +557,9 @@ function renderCatalog() {
   }
   grid.innerHTML = "";
   grid.appendChild(frag);
+  renderPagination(total, start, end, totalPages);
   syncHash();
+  if (scroll) scrollCatalogIntoView();
 }
 
 /* ---------- Material Swatch Lab ---------- */
@@ -684,6 +774,8 @@ function syncHash() {
   if (state.pack !== "all") params.set("pack", state.pack);
   if (state.subgroup) params.set("group", state.subgroup);
   if (state.query.trim()) params.set("q", state.query.trim());
+  if (state.page > 1) params.set("page", String(state.page));
+  if (state.pageSize !== 48) params.set("size", String(state.pageSize));
   if (state.inspector.item) params.set("asset", state.inspector.item.id);
   const queryStr = params.toString();
   if (!queryStr) {
@@ -707,6 +799,10 @@ function restoreFromHash() {
     state.query = q;
     $("#search-input").value = q;
   }
+  const sz = Number(params.get("size"));
+  if (PAGE_SIZES.includes(sz)) state.pageSize = sz;
+  const pg = Number(params.get("page"));
+  if (Number.isInteger(pg) && pg >= 1) state.page = pg;
   return params.get("asset");
 }
 
@@ -723,6 +819,7 @@ function wireEvents() {
     state.pack = btn.dataset.pack;
     state.subgroup = "";
     state.groupQuery = "";
+    state.page = 1;
     $("#group-search-input").value = "";
     closeGroupPopover();
     renderCatalog();
@@ -758,6 +855,7 @@ function wireEvents() {
       if (first) {
         e.preventDefault();
         state.subgroup = first.dataset.subgroup;
+        state.page = 1;
         closeGroupPopover();
         renderCatalog();
       }
@@ -768,12 +866,14 @@ function wireEvents() {
     const btn = e.target.closest("[data-subgroup]");
     if (!btn || btn.disabled) return;
     state.subgroup = btn.dataset.subgroup;
+    state.page = 1;
     closeGroupPopover();
     renderCatalog();
   });
 
   $("#group-filter-clear").addEventListener("click", () => {
     state.subgroup = "";
+    state.page = 1;
     closeGroupPopover();
     renderCatalog();
   });
@@ -781,11 +881,13 @@ function wireEvents() {
   const searchInput = $("#search-input");
   searchInput.addEventListener("input", () => {
     state.query = searchInput.value;
+    state.page = 1;
     renderCatalog();
   });
 
   $("#search-clear").addEventListener("click", () => {
     state.query = "";
+    state.page = 1;
     searchInput.value = "";
     searchInput.focus();
     renderCatalog();
@@ -795,8 +897,29 @@ function wireEvents() {
     state.pack = "all";
     state.subgroup = "";
     state.query = "";
+    state.page = 1;
     searchInput.value = "";
     renderCatalog();
+  });
+
+  $("#pager-pages").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page]");
+    if (!btn || btn.disabled || btn.getAttribute("aria-current") === "page") return;
+    const next = Number(btn.dataset.page);
+    if (!Number.isInteger(next) || next < 1) return;
+    state.page = next;
+    renderCatalog({ scroll: true });
+  });
+
+  $("#pager-size-seg").addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-page-size]");
+    if (!btn) return;
+    const nextSize = Number(btn.dataset.pageSize);
+    if (!PAGE_SIZES.includes(nextSize) || nextSize === state.pageSize) return;
+    const firstVisibleIndex = (state.page - 1) * state.pageSize;
+    state.pageSize = nextSize;
+    state.page = Math.floor(firstVisibleIndex / state.pageSize) + 1;
+    renderCatalog({ scroll: true });
   });
 
   $("#card-grid-toggle").addEventListener("click", (e) => {

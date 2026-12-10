@@ -234,7 +234,9 @@ try {
       const kit = await import("/src/index.js");
       return { all: kit[services].length, databases: kit[servicesOf]("databases").length };
     }, [services, servicesOf]);
-    check((await tiles()) === want.all, `showcase: the ${label} tab shows every ${label} asset (${await tiles()} of ${want.all})`);
+    const pageCount = Math.min(48, want.all);
+    const resultsText = (await page.locator("#results-count").textContent())?.trim() ?? "";
+    check((await tiles()) === pageCount && resultsText.includes(`of ${want.all}`), `showcase: the ${label} tab paginates every ${label} asset (${await tiles()} shown, ${resultsText})`);
     await page.locator("#search-input").fill(query);
     await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1).catch(() => {});
     check((await page.locator("#specimen-grid .tile__name").allTextContents()).join() === found, `showcase: searching '${query}' in the ${label} tab finds ${found} only`);

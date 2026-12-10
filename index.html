@@ -218,6 +218,19 @@
 
         <div class="grid" id="specimen-grid"></div>
 
+        <nav class="pager" id="catalog-pagination" aria-label="Asset catalog pagination" hidden>
+          <p class="pager__summary" id="pager-summary"></p>
+          <div class="pager__pages" id="pager-pages"></div>
+          <div class="pager__size">
+            <span class="pager__size-label">Per page</span>
+            <div class="seg" role="group" aria-label="Assets per page" id="pager-size-seg">
+              <button type="button" data-page-size="24">24</button>
+              <button type="button" data-page-size="48" aria-pressed="true">48</button>
+              <button type="button" data-page-size="96">96</button>
+            </div>
+          </div>
+        </nav>
+
         <div class="empty" id="empty-state" hidden>
           <div class="empty__art" id="empty-state-art" aria-hidden="true"></div>
           <h3>No matching assets</h3>

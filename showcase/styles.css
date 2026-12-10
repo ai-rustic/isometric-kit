@@ -1493,6 +1493,114 @@ body.show-card-grid .tile__art {
   color: var(--fg-muted);
 }
 
+/* Catalog Pagination */
+
+.pager {
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pager__summary {
+  margin: 0;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg-muted);
+}
+
+.pager__summary strong {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.pager__pages {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+
+.pager__btn {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: 8px;
+  box-shadow: var(--shadow-xs);
+  cursor: pointer;
+  transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease, opacity 0.14s ease;
+}
+
+.pager__btn:hover:not(:disabled) {
+  background: var(--bg-subtle);
+}
+
+.pager__btn[aria-current="page"] {
+  background: var(--fg);
+  color: var(--bg);
+  border-color: var(--fg);
+  box-shadow: none;
+  cursor: default;
+}
+
+.pager__btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+  box-shadow: none;
+}
+
+.pager__dots {
+  width: 26px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--fg-muted);
+  user-select: none;
+}
+
+.pager__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pager__size-label {
+  font-size: 12.5px;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+
+@media (max-width: 720px) {
+  .pager {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pager__pages {
+    justify-content: center;
+  }
+
+  .pager__summary,
+  .pager__size {
+    justify-content: center;
+    text-align: center;
+  }
+}
+
 /* ---------- Bands: Material Lab & Step Scenes ---------- */
 
 .band {
