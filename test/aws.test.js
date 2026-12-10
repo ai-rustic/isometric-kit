@@ -210,7 +210,13 @@ const HYBRID_EDGE = [
   ["AWS IoT Greengrass"], ["Amazon ECS Anywhere"], ["Amazon EKS Anywhere"], ["AWS Storage Gateway"],
 ];
 
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE };
+// The Healthcare & Life Sciences list from the catalog (COMP-931), in order.
+const HEALTHCARE = [
+  ["AWS HealthLake"], ["AWS HealthImaging"], ["AWS HealthOmics"], ["Amazon Connect Health"],
+  ["Amazon Comprehend Medical"], ["Amazon Transcribe Medical"], ["AWS HealthScribe"],
+];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -264,6 +270,11 @@ test("Hybrid & Edge refers to the four services drawn in earlier groups and draw
     assert.ok(awsGroup(key).no < awsGroup(make.meta.group).no, make.meta.name);
     assert.equal(toSVG(make({ id: "r" }), { idPrefix: "t" }), toSVG(target({ id: "r" }), { idPrefix: "t" }));
   }
+});
+
+test("Healthcare refers to the two medical services drawn in Machine Learning and draws the other five (COMP-931)", () => {
+  assert.deepEqual(awsServicesOf("healthcare").map((m) => m.meta.refersTo),
+    [null, null, null, null, "machine-learning/comprehend-medical", "machine-learning/transcribe-medical", null]);
 });
 
 test("every service has its own drawing, ⚪ items included", () => {
@@ -325,8 +336,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 388);
-  assert.deepEqual(awsServicesOf("healthcare"), []);
+  assert.equal(AWS_SERVICES.length, 395);
+  assert.deepEqual(awsServicesOf("game-dev"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
