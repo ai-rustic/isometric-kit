@@ -26,10 +26,6 @@ const {
   secureMessage,
   toSVG,
   roundedBox,
-  cylinder,
-  onFace,
-  groundShadow,
-  esc,
   serverRack,
   bank,
   character,
@@ -38,7 +34,28 @@ const {
   padlock,
   pill,
   arrow,
+  zone,
+  badge,
   icon,
+  server,
+  container,
+  cloud,
+  gateway,
+  firewall,
+  dns,
+  cdn,
+  database,
+  storage,
+  cache,
+  queue,
+  monitor,
+  laptop,
+  browser,
+  mobile,
+  terminal,
+  key,
+  shield,
+  file,
 } = kit;
 
 /** Reverse lookup: factory function -> exact named export in src/index.js. */
@@ -54,8 +71,10 @@ export function formatOpts(obj) {
   return `{ ${entries.map(([k, v]) => `${k}: ${JSON.stringify(v)}`).join(", ")} }`;
 }
 
-const CORE_MATERIAL_OPTIONS = Object.keys(MATERIALS).map((k) => ({ value: k, label: k }));
+const GENERAL_MATERIAL_OPTIONS = Object.keys(MATERIALS).map((k) => ({ value: k, label: k }));
 const PILL_TONE_OPTIONS = ["label", "teal", "yellow", "green", "purple", "red", "blue"].map((k) => ({ value: k, label: k }));
+const ZONE_TONE_OPTIONS = ["teal", "green", "blue", "yellow", "purple", "red", "orange", "stone"].map((k) => ({ value: k, label: k }));
+const LED_OPTIONS = ["green-top", "teal-top", "yellow-top", "red-top", "blue-top"].map((k) => ({ value: k, label: k }));
 const ICON_OPTIONS = Object.keys(ICONS).map((k) => ({ value: k, label: k }));
 
 /** Concise English descriptions for AWS services (fallback to factory.meta.desc for newly added items). */
@@ -135,52 +154,95 @@ const AWS_DESC_EN = {
   "oracle-database-at-aws": "Dedicated Oracle hardware in AWS",
 };
 
-/** Core pack assets with interactive inspector controls. */
-const CORE_ITEMS = [
+/** General (vendor-neutral) pack assets with interactive inspector controls. */
+const GENERAL_ITEMS = [
+  // Compute & Infra
   {
     id: "server-rack",
-    pack: "core",
-    subgroup: "infra",
-    subgroupLabel: "Infrastructure",
+    pack: "general",
+    subgroup: "compute",
+    subgroupLabel: "Compute & Infra",
     name: "Server Rack",
     desc: "Multi-bay server cabinet with status LEDs",
     exportName: "serverRack",
     accent: "var(--iso-metal-top)",
-    keywords: ["server", "rack", "cabinet", "infra", "may chu"],
+    keywords: ["server", "rack", "cabinet", "infra", "compute", "may chu"],
     defaults: { units: 5, material: "metal", light: "green-top" },
     controls: [
       { key: "units", label: "Drive bays (units)", type: "range", min: 2, max: 7, step: 1 },
-      { key: "material", label: "Cabinet material", type: "select", options: CORE_MATERIAL_OPTIONS },
-      {
-        key: "light",
-        label: "Status LED",
-        type: "select",
-        options: [
-          { value: "green-top", label: "green-top" },
-          { value: "teal-top", label: "teal-top" },
-          { value: "yellow-top", label: "yellow-top" },
-          { value: "red-top", label: "red-top" },
-          { value: "blue-top", label: "blue-top" },
-        ],
-      },
+      { key: "material", label: "Cabinet material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "light", label: "Status LED", type: "select", options: LED_OPTIONS },
     ],
     renderItem: (opts) => serverRack(opts),
     snippet: (opts) => `import { toSVG, serverRack } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(serverRack(${formatOpts(opts)}));`,
   },
   {
+    id: "server",
+    pack: "general",
+    subgroup: "compute",
+    subgroupLabel: "Compute & Infra",
+    name: "Compute Node",
+    desc: "Compact server blade for VMs or microservices",
+    exportName: "server",
+    accent: "var(--iso-teal-top)",
+    keywords: ["server", "node", "vm", "compute", "microservice", "backend", "api", "host"],
+    defaults: { material: "metal", accent: "teal", light: "green-top" },
+    controls: [
+      { key: "material", label: "Chassis material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Top accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "light", label: "Status LED", type: "select", options: LED_OPTIONS },
+    ],
+    renderItem: (opts) => server(opts),
+    snippet: (opts) => `import { toSVG, server } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(server(${formatOpts(opts)}));`,
+  },
+  {
+    id: "container",
+    pack: "general",
+    subgroup: "compute",
+    subgroupLabel: "Compute & Infra",
+    name: "Container Pod",
+    desc: "Corrugated container block for Docker or K8s workloads",
+    exportName: "container",
+    accent: "var(--iso-blue-top)",
+    keywords: ["container", "docker", "pod", "kubernetes", "k8s", "workload", "compute"],
+    defaults: { material: "blue" },
+    controls: [
+      { key: "material", label: "Container material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => container(opts),
+    snippet: (opts) => `import { toSVG, container } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(container(${formatOpts(opts)}));`,
+  },
+  {
+    id: "cloud",
+    pack: "general",
+    subgroup: "compute",
+    subgroupLabel: "Compute & Infra",
+    name: "Cloud / Internet",
+    desc: "Vendor-neutral cloud for Internet or external SaaS",
+    exportName: "cloud",
+    accent: "var(--iso-paperwhite-top)",
+    keywords: ["cloud", "internet", "saas", "external", "wan", "network"],
+    defaults: { material: "paperwhite" },
+    controls: [
+      { key: "material", label: "Cloud material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => cloud(opts),
+    snippet: (opts) => `import { toSVG, cloud } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(cloud(${formatOpts(opts)}));`,
+  },
+  {
     id: "bank",
-    pack: "core",
-    subgroup: "infra",
-    subgroupLabel: "Infrastructure",
+    pack: "general",
+    subgroup: "compute",
+    subgroupLabel: "Compute & Infra",
     name: "Bank Building",
     desc: "Classical pillared building with gable roof",
     exportName: "bank",
     accent: "var(--iso-stone-top)",
-    keywords: ["bank", "building", "institution", "architecture", "ngan hang"],
+    keywords: ["bank", "building", "institution", "enterprise", "architecture", "ngan hang"],
     defaults: { sign: "BANK", material: "stone", emblem: "yellow-top" },
     controls: [
       { key: "sign", label: "Facade sign", type: "text", maxLength: 10 },
-      { key: "material", label: "Stone material", type: "select", options: CORE_MATERIAL_OPTIONS },
+      { key: "material", label: "Stone material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
       {
         key: "emblem",
         label: "Roof emblem",
@@ -197,9 +259,248 @@ const CORE_ITEMS = [
     renderItem: (opts) => bank(opts),
     snippet: (opts) => `import { toSVG, bank } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(bank(${formatOpts(opts)}));`,
   },
+  // Networking
+  {
+    id: "gateway",
+    pack: "general",
+    subgroup: "networking",
+    subgroupLabel: "Networking",
+    name: "Gateway / Load Balancer",
+    desc: "Traffic router and load balancer with split arrows",
+    exportName: "gateway",
+    accent: "var(--iso-teal-top)",
+    keywords: ["gateway", "load balancer", "lb", "proxy", "nginx", "ingress", "router", "networking"],
+    defaults: { material: "stone", accent: "teal" },
+    controls: [
+      { key: "material", label: "Body material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Top accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => gateway(opts),
+    snippet: (opts) => `import { toSVG, gateway } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(gateway(${formatOpts(opts)}));`,
+  },
+  {
+    id: "firewall",
+    pack: "general",
+    subgroup: "networking",
+    subgroupLabel: "Networking",
+    name: "Firewall / WAF",
+    desc: "Brick security barrier with shield emblem",
+    exportName: "firewall",
+    accent: "var(--iso-red-top)",
+    keywords: ["firewall", "waf", "barrier", "security", "network", "filter", "tuong lua"],
+    defaults: { material: "red" },
+    controls: [
+      { key: "material", label: "Brick material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => firewall(opts),
+    snippet: (opts) => `import { toSVG, firewall } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(firewall(${formatOpts(opts)}));`,
+  },
+  {
+    id: "dns",
+    pack: "general",
+    subgroup: "networking",
+    subgroupLabel: "Networking",
+    name: "DNS / Signpost",
+    desc: "Directional signpost for DNS or service discovery",
+    exportName: "dns",
+    accent: "var(--iso-purple-top)",
+    keywords: ["dns", "domain", "routing", "discovery", "signpost", "networking"],
+    defaults: { material: "purple", accent: "teal" },
+    controls: [
+      { key: "material", label: "Upper sign material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Lower sign material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => dns(opts),
+    snippet: (opts) => `import { toSVG, dns } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(dns(${formatOpts(opts)}));`,
+  },
+  {
+    id: "cdn",
+    pack: "general",
+    subgroup: "networking",
+    subgroupLabel: "Networking",
+    name: "CDN / Global Edge",
+    desc: "Pedestal globe with connected edge PoP nodes",
+    exportName: "cdn",
+    accent: "var(--iso-teal-top)",
+    keywords: ["cdn", "edge", "globe", "global", "pop", "network", "distribution"],
+    defaults: { material: "teal", base: "stone" },
+    controls: [
+      { key: "material", label: "Globe material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "base", label: "Pedestal material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => cdn(opts),
+    snippet: (opts) => `import { toSVG, cdn } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(cdn(${formatOpts(opts)}));`,
+  },
+  // Data & Observability
+  {
+    id: "database",
+    pack: "general",
+    subgroup: "data",
+    subgroupLabel: "Data & Ops",
+    name: "Database",
+    desc: "Stacked-platter SQL or NoSQL database cylinder",
+    exportName: "database",
+    accent: "var(--iso-blue-top)",
+    keywords: ["database", "db", "sql", "postgres", "mysql", "nosql", "data", "co so du lieu"],
+    defaults: { tiers: 3, material: "blue", light: "green-top" },
+    controls: [
+      { key: "tiers", label: "Platter tiers", type: "range", min: 2, max: 4, step: 1 },
+      { key: "material", label: "Platter material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "light", label: "Active LED", type: "select", options: LED_OPTIONS },
+    ],
+    renderItem: (opts) => database(opts),
+    snippet: (opts) => `import { toSVG, database } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(database(${formatOpts(opts)}));`,
+  },
+  {
+    id: "storage",
+    pack: "general",
+    subgroup: "data",
+    subgroupLabel: "Data & Ops",
+    name: "Object Storage",
+    desc: "Slotted storage vault with tiled object grid top",
+    exportName: "storage",
+    accent: "var(--iso-yellow-top)",
+    keywords: ["storage", "bucket", "blob", "files", "vault", "disk", "luu tru"],
+    defaults: { material: "stone", accent: "yellow" },
+    controls: [
+      { key: "material", label: "Cabinet material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Lid & drawers", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => storage(opts),
+    snippet: (opts) => `import { toSVG, storage } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(storage(${formatOpts(opts)}));`,
+  },
+  {
+    id: "cache",
+    pack: "general",
+    subgroup: "data",
+    subgroupLabel: "Data & Ops",
+    name: "In-Memory Cache",
+    desc: "Fast RAM store module with lightning bolt badge",
+    exportName: "cache",
+    accent: "var(--iso-orange-top)",
+    keywords: ["cache", "redis", "valkey", "memcached", "memory", "ram", "fast"],
+    defaults: { material: "orange", accent: "yellow-top" },
+    controls: [
+      { key: "material", label: "Module material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Bolt color", type: "select", options: LED_OPTIONS },
+    ],
+    renderItem: (opts) => cache(opts),
+    snippet: (opts) => `import { toSVG, cache } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(cache(${formatOpts(opts)}));`,
+  },
+  {
+    id: "queue",
+    pack: "general",
+    subgroup: "data",
+    subgroupLabel: "Data & Ops",
+    name: "Message Queue",
+    desc: "Channeled broker carrying ordered event blocks",
+    exportName: "queue",
+    accent: "var(--iso-purple-top)",
+    keywords: ["queue", "broker", "kafka", "rabbitmq", "pubsub", "events", "async", "hang doi"],
+    defaults: { count: 3, material: "stone", accent: "purple" },
+    controls: [
+      { key: "count", label: "Queued items", type: "range", min: 1, max: 4, step: 1 },
+      { key: "material", label: "Channel material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Message material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => queue(opts),
+    snippet: (opts) => `import { toSVG, queue } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(queue(${formatOpts(opts)}));`,
+  },
+  {
+    id: "monitor",
+    pack: "general",
+    subgroup: "data",
+    subgroupLabel: "Data & Ops",
+    name: "Monitoring Dashboard",
+    desc: "Observability screen with bars, sparkline, and logs",
+    exportName: "monitor",
+    accent: "var(--iso-green-top)",
+    keywords: ["monitor", "observability", "metrics", "logs", "telemetry", "grafana", "dashboard", "giam sat"],
+    defaults: { material: "charcoal", accent: "green-top" },
+    controls: [
+      { key: "material", label: "Bezel material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Chart accent", type: "select", options: LED_OPTIONS },
+    ],
+    renderItem: (opts) => monitor(opts),
+    snippet: (opts) => `import { toSVG, monitor } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(monitor(${formatOpts(opts)}));`,
+  },
+  // Clients
+  {
+    id: "laptop",
+    pack: "general",
+    subgroup: "clients",
+    subgroupLabel: "Clients",
+    name: "Laptop",
+    desc: "Open developer workstation or desktop client",
+    exportName: "laptop",
+    accent: "var(--iso-blue-top)",
+    keywords: ["laptop", "desktop", "workstation", "developer", "client", "device", "may tinh"],
+    defaults: { material: "metal", accent: "blue" },
+    controls: [
+      { key: "material", label: "Shell material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Screen accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => laptop(opts),
+    snippet: (opts) => `import { toSVG, laptop } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(laptop(${formatOpts(opts)}));`,
+  },
+  {
+    id: "browser",
+    pack: "general",
+    subgroup: "clients",
+    subgroupLabel: "Clients",
+    name: "Web Browser",
+    desc: "Standing browser window for web apps and SPAs",
+    exportName: "browser",
+    accent: "var(--iso-teal-top)",
+    keywords: ["browser", "web", "frontend", "spa", "ui", "website", "trinh duyet"],
+    defaults: { material: "paperwhite", accent: "teal" },
+    controls: [
+      { key: "material", label: "Window material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Titlebar accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => browser(opts),
+    snippet: (opts) => `import { toSVG, browser } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(browser(${formatOpts(opts)}));`,
+  },
+  {
+    id: "mobile",
+    pack: "general",
+    subgroup: "clients",
+    subgroupLabel: "Clients",
+    name: "Mobile App",
+    desc: "Upright smartphone representing iOS/Android clients",
+    exportName: "mobile",
+    accent: "var(--iso-blue-top)",
+    keywords: ["mobile", "phone", "smartphone", "ios", "android", "app", "client", "dien thoai"],
+    defaults: { material: "charcoal", accent: "blue" },
+    controls: [
+      { key: "material", label: "Chassis material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Hero tile accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => mobile(opts),
+    snippet: (opts) => `import { toSVG, mobile } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(mobile(${formatOpts(opts)}));`,
+  },
+  {
+    id: "terminal",
+    pack: "general",
+    subgroup: "clients",
+    subgroupLabel: "Clients",
+    name: "CLI Terminal",
+    desc: "Console window with prompt for DevOps and CI/CD",
+    exportName: "terminal",
+    accent: "var(--iso-green-top)",
+    keywords: ["terminal", "cli", "console", "shell", "devops", "cicd", "script"],
+    defaults: { material: "charcoal", accent: "green-top" },
+    controls: [
+      { key: "material", label: "Chassis material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Prompt color", type: "select", options: LED_OPTIONS },
+    ],
+    renderItem: (opts) => terminal(opts),
+    snippet: (opts) => `import { toSVG, terminal } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(terminal(${formatOpts(opts)}));`,
+  },
+  // Characters
   {
     id: "character-user",
-    pack: "core",
+    pack: "general",
     subgroup: "characters",
     subgroupLabel: "Characters",
     name: "User Figurine",
@@ -237,7 +538,7 @@ const CORE_ITEMS = [
   },
   {
     id: "character-listener",
-    pack: "core",
+    pack: "general",
     subgroup: "characters",
     subgroupLabel: "Characters",
     name: "Listener Figurine",
@@ -275,7 +576,7 @@ const CORE_ITEMS = [
   },
   {
     id: "character-attacker",
-    pack: "core",
+    pack: "general",
     subgroup: "characters",
     subgroupLabel: "Characters",
     name: "Attacker Figurine",
@@ -313,7 +614,7 @@ const CORE_ITEMS = [
   },
   {
     id: "character-clerk",
-    pack: "core",
+    pack: "general",
     subgroup: "characters",
     subgroupLabel: "Characters",
     name: "Clerk Figurine",
@@ -349,11 +650,12 @@ const CORE_ITEMS = [
     renderItem: (opts) => character(opts),
     snippet: (opts) => `import { toSVG, character } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(character(${formatOpts(opts)}));`,
   },
+  // Messages & Security
   {
     id: "envelope",
-    pack: "core",
-    subgroup: "messages",
-    subgroupLabel: "Messaging",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
     name: "Envelope",
     desc: "Standing letter with optional wax seal & text",
     exportName: "envelope",
@@ -371,9 +673,9 @@ const CORE_ITEMS = [
   },
   {
     id: "envelope-scrambled",
-    pack: "core",
-    subgroup: "messages",
-    subgroupLabel: "Messaging",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
     name: "Scrambled Envelope",
     desc: "Ciphertext letter showing unreadable noise",
     exportName: "envelope",
@@ -390,9 +692,9 @@ const CORE_ITEMS = [
   },
   {
     id: "packet",
-    pack: "core",
-    subgroup: "messages",
-    subgroupLabel: "Messaging",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
     name: "Data Packet",
     desc: "Taped isometric parcel for network payloads",
     exportName: "packet",
@@ -402,16 +704,16 @@ const CORE_ITEMS = [
     defaults: { s: 18, material: "yellow" },
     controls: [
       { key: "s", label: "Cube size (s)", type: "range", min: 12, max: 30, step: 2 },
-      { key: "material", label: "Material", type: "select", options: CORE_MATERIAL_OPTIONS },
+      { key: "material", label: "Material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
     ],
     renderItem: (opts) => packet(opts),
     snippet: (opts) => `import { toSVG, packet } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(packet(${formatOpts(opts)}));`,
   },
   {
     id: "padlock-locked",
-    pack: "core",
-    subgroup: "messages",
-    subgroupLabel: "Messaging",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
     name: "Padlock (Locked)",
     desc: "Closed padlock representing encrypted state",
     exportName: "padlock",
@@ -421,16 +723,16 @@ const CORE_ITEMS = [
     defaults: { locked: true, material: "yellow" },
     controls: [
       { key: "locked", label: "Locked state", type: "toggle" },
-      { key: "material", label: "Body material", type: "select", options: CORE_MATERIAL_OPTIONS },
+      { key: "material", label: "Body material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
     ],
     renderItem: (opts) => padlock(opts),
     snippet: (opts) => `import { toSVG, padlock } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(padlock(${formatOpts(opts)}));`,
   },
   {
     id: "padlock-open",
-    pack: "core",
-    subgroup: "messages",
-    subgroupLabel: "Messaging",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
     name: "Padlock (Open)",
     desc: "Unlocked shackle for decrypted or open state",
     exportName: "padlock",
@@ -440,16 +742,90 @@ const CORE_ITEMS = [
     defaults: { locked: false, material: "yellow" },
     controls: [
       { key: "locked", label: "Locked state", type: "toggle" },
-      { key: "material", label: "Body material", type: "select", options: CORE_MATERIAL_OPTIONS },
+      { key: "material", label: "Body material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
     ],
     renderItem: (opts) => padlock(opts),
     snippet: (opts) => `import { toSVG, padlock } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(padlock(${formatOpts(opts)}));`,
   },
   {
-    id: "label-pill",
-    pack: "core",
+    id: "key",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
+    name: "Crypto Key",
+    desc: "Isometric key for API keys, JWTs, or TLS secrets",
+    exportName: "key",
+    accent: "var(--iso-yellow-top)",
+    opticalScale: 1.4,
+    keywords: ["key", "secret", "token", "jwt", "auth", "crypto", "kms", "chia khoa"],
+    defaults: { material: "yellow" },
+    controls: [
+      { key: "material", label: "Key material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => key(opts),
+    snippet: (opts) => `import { toSVG, key } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(key(${formatOpts(opts)}));`,
+  },
+  {
+    id: "shield",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
+    name: "Security Shield",
+    desc: "Protective crest with checkmark for Auth or Zero Trust",
+    exportName: "shield",
+    accent: "var(--iso-green-top)",
+    keywords: ["shield", "security", "auth", "guard", "zero trust", "protect", "khien"],
+    defaults: { material: "green", accent: "paperwhite" },
+    controls: [
+      { key: "material", label: "Shield material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Emblem material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => shield(opts),
+    snippet: (opts) => `import { toSVG, shield } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(shield(${formatOpts(opts)}));`,
+  },
+  {
+    id: "file",
+    pack: "general",
+    subgroup: "security",
+    subgroupLabel: "Messages & Security",
+    name: "Document / File",
+    desc: "Stacked sheet for configs, JSON payloads, or docs",
+    exportName: "file",
+    accent: "var(--iso-blue-top)",
+    keywords: ["file", "document", "config", "json", "yaml", "artifact", "rag", "tai lieu"],
+    defaults: { material: "paperwhite", accent: "blue" },
+    controls: [
+      { key: "material", label: "Paper material", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+      { key: "accent", label: "Header accent", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => file(opts),
+    snippet: (opts) => `import { toSVG, file } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(file(${formatOpts(opts)}));`,
+  },
+  // Zones & Annotations
+  {
+    id: "zone",
+    pack: "general",
     subgroup: "annotations",
-    subgroupLabel: "Annotations",
+    subgroupLabel: "Zones & Annotations",
+    name: "Floor Zone Mat",
+    desc: "Dashed isometric ground boundary for tiers, VPCs, or clusters",
+    exportName: "zone",
+    accent: "var(--iso-teal-top)",
+    keywords: ["zone", "tier", "vpc", "subnet", "cluster", "boundary", "group", "mat", "vung"],
+    defaults: { w: 96, d: 76, label: "WEB TIER", tone: "teal", dashed: true },
+    controls: [
+      { key: "label", label: "Corner label", type: "text", maxLength: 20 },
+      { key: "tone", label: "Fill tone", type: "select", options: ZONE_TONE_OPTIONS },
+      { key: "dashed", label: "Dashed border", type: "toggle" },
+    ],
+    renderItem: (opts) => zone(opts),
+    snippet: (opts) => `import { toSVG, zone } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(zone(${formatOpts(opts)}));`,
+  },
+  {
+    id: "label-pill",
+    pack: "general",
+    subgroup: "annotations",
+    subgroupLabel: "Zones & Annotations",
     name: "Label Pill",
     desc: "Screen-space annotation badge with line icon",
     exportName: "pill",
@@ -471,9 +847,9 @@ const CORE_ITEMS = [
   },
   {
     id: "label-pill-tones",
-    pack: "core",
+    pack: "general",
     subgroup: "annotations",
-    subgroupLabel: "Annotations",
+    subgroupLabel: "Zones & Annotations",
     name: "Pill Tone Set",
     desc: "Teal, yellow, purple, and red pill variants",
     exportName: "pill",
@@ -485,10 +861,33 @@ const CORE_ITEMS = [
     snippet: () => `import { toSVG, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  pill({ at: [0, 0, 0], offset: [0, -42], text: "user", icon: "user", tone: "teal" }),\n  pill({ at: [0, 0, 0], offset: [0, -14], text: "locked", icon: "lock", tone: "yellow" }),\n  pill({ at: [0, 0, 0], offset: [0, 14], text: "x9#Qa%", icon: "noise", tone: "purple" }),\n  pill({ at: [0, 0, 0], offset: [0, 42], text: "attacker", icon: "hood", tone: "red" }),\n]);`,
   },
   {
-    id: "dashed-arrow",
-    pack: "core",
+    id: "step-badge",
+    pack: "general",
     subgroup: "annotations",
-    subgroupLabel: "Annotations",
+    subgroupLabel: "Zones & Annotations",
+    name: "Step Badge",
+    desc: "Circular numbered callout badge for flow sequences",
+    exportName: "badge",
+    accent: "var(--iso-yellow-top)",
+    opticalScale: 1.35,
+    keywords: ["badge", "step", "number", "callout", "sequence", "annotation"],
+    defaults: { text: "1", tone: "yellow" },
+    controls: [
+      { key: "text", label: "Badge text", type: "text", maxLength: 3 },
+      { key: "tone", label: "Fill tone", type: "select", options: PILL_TONE_OPTIONS },
+    ],
+    renderItem: (opts) => badge({ at: [0, 0, 0], ...opts }),
+    snippet: (opts) => {
+      const inner = formatOpts(opts);
+      const rest = inner ? `, ${inner.slice(2, -2)}` : "";
+      return `import { toSVG, badge } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(badge({ at: [0, 0, 0]${rest} }));`;
+    },
+  },
+  {
+    id: "dashed-arrow",
+    pack: "general",
+    subgroup: "annotations",
+    subgroupLabel: "Zones & Annotations",
     name: "Dashed Flow Arrow",
     desc: "Arched 3D connector with optional CSS motion",
     exportName: "arrow",
@@ -594,6 +993,14 @@ const ICON_EN = {
   warn: { label: "Warning", desc: "Alert triangle for risk states" },
   packet: { label: "Packet", desc: "Tiny isometric cube glyph" },
   signal: { label: "Signal", desc: "Ascending signal bars glyph" },
+  db: { label: "Database", desc: "Stacked cylinder database glyph" },
+  cloud: { label: "Cloud", desc: "Cloud outline for remote services" },
+  code: { label: "Code", desc: "Angle brackets glyph for source code" },
+  globe: { label: "Globe", desc: "Network or global Internet glyph" },
+  shield: { label: "Shield", desc: "Security shield glyph for protection" },
+  queue: { label: "Queue", desc: "Buffered message queue glyph" },
+  mobile: { label: "Mobile", desc: "Smartphone glyph for mobile clients" },
+  laptop: { label: "Laptop", desc: "Laptop glyph for desktop clients" },
 };
 
 const ICON_ITEMS = Object.keys(ICONS).map((name) => {
@@ -646,18 +1053,21 @@ function servicePackEntry({ id, label, items, groups, servicesOf, accent, palett
  */
 export const PACKS = [
   {
-    id: "core",
-    label: "Core",
-    shortLabel: "Core",
-    description: "Foundational solids, figurines, messaging primitives, and screen-space annotations.",
+    id: "general",
+    label: "General",
+    shortLabel: "General",
+    description: "Vendor-neutral system architecture blocks: servers, networking, databases, clients, characters, security props, zones, and annotations.",
     accent: "var(--iso-teal-top)",
     subgroups: [
-      { key: "infra", label: "Infrastructure", count: CORE_ITEMS.filter((i) => i.subgroup === "infra").length },
-      { key: "characters", label: "Characters", count: CORE_ITEMS.filter((i) => i.subgroup === "characters").length },
-      { key: "messages", label: "Messaging", count: CORE_ITEMS.filter((i) => i.subgroup === "messages").length },
-      { key: "annotations", label: "Annotations", count: CORE_ITEMS.filter((i) => i.subgroup === "annotations").length },
+      { key: "compute", label: "Compute & Infra", count: GENERAL_ITEMS.filter((i) => i.subgroup === "compute").length },
+      { key: "networking", label: "Networking", count: GENERAL_ITEMS.filter((i) => i.subgroup === "networking").length },
+      { key: "data", label: "Data & Ops", count: GENERAL_ITEMS.filter((i) => i.subgroup === "data").length },
+      { key: "clients", label: "Clients", count: GENERAL_ITEMS.filter((i) => i.subgroup === "clients").length },
+      { key: "characters", label: "Characters", count: GENERAL_ITEMS.filter((i) => i.subgroup === "characters").length },
+      { key: "security", label: "Messages & Security", count: GENERAL_ITEMS.filter((i) => i.subgroup === "security").length },
+      { key: "annotations", label: "Zones & Annotations", count: GENERAL_ITEMS.filter((i) => i.subgroup === "annotations").length },
     ],
-    items: CORE_ITEMS,
+    items: GENERAL_ITEMS,
   },
   servicePackEntry({ id: "aws", label: "AWS", items: AWS_ITEMS, groups: AWS_GROUPS, servicesOf: awsServicesOf, accent: "var(--iso-aws-compute-top)" }),
   servicePackEntry({ id: "azure", label: "Azure", items: AZURE_ITEMS, groups: AZURE_GROUPS, servicesOf: azureServicesOf, accent: "var(--iso-aws-storage-top)",
@@ -865,162 +1275,9 @@ export const HERO_FLOW_STEPS = [
   },
 ];
 
-/** Isometric floor zone mat drawn on the ground layer under each architectural tier. */
-function tierZoneMat({ x, y, w, d, label, tone = "teal", id, flowSteps }) {
-  return {
-    layer: "ground",
-    kind: "tier-zone",
-    id,
-    attrs: `data-flow-role="tier" data-flow-steps="${flowSteps}"`,
-    bounds(ctx) {
-      const pts = [
-        ctx.P(x, y, 0),
-        ctx.P(x + w, y, 0),
-        ctx.P(x + w, y + d, 0),
-        ctx.P(x, y + d, 0),
-      ];
-      const xs = pts.map((p) => p[0]);
-      const ys = pts.map((p) => p[1]);
-      return [Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) + 4, Math.max(...ys) + 4];
-    },
-    render(ctx) {
-      return onFace(
-        ctx,
-        "top",
-        x,
-        y,
-        0,
-        `<rect class="iso-tier-fill" x="0" y="0" width="${w}" height="${d}" rx="10" ${ctx.paint({ fill: `${tone}-top`, opacity: 0.14 })}/>` +
-          `<rect class="iso-tier-border" x="0" y="0" width="${w}" height="${d}" rx="10" ${ctx.paint({ stroke: "ink", sw: 1.25, dash: "5 4", opacity: 0.34 })}/>` +
-          `<text class="iso-tier-label" x="8" y="${d - 7}" font-size="7.8" font-weight="700" letter-spacing="0.08em" ${ctx.paint({ fill: "ink", opacity: 0.64 })}>${esc(label)}</text>`,
-      );
-    },
-  };
-}
-
-/** Vendor-neutral isometric Web Gateway / Load Balancer built from core primitives. */
-function gatewaySolid({ x, y, id, flowSteps }) {
-  const w = 46, d = 46, h = 28;
-  return {
-    kind: "gateway",
-    id,
-    attrs: `data-flow-role="node" data-flow-steps="${flowSteps}"`,
-    box: { x, y, z: 0, w, d, h },
-    shadow: (ctx) => groundShadow(ctx, { x, y, w, d, r: 5 }),
-    render(ctx) {
-      let out = roundedBox(ctx, { x, y, z: 0, w, d, h: 6, r: 5, material: "panel" });
-      out += roundedBox(ctx, { x, y, z: 5, w, d, h: 18, r: 5, material: "stone" });
-      out += roundedBox(ctx, { x: x + 2, y: y + 2, z: 22, w: w - 4, d: d - 4, h: 6, r: 4, material: "teal" });
-
-      // Top face: clean load-balancer split-routing arrows pointing toward App tier (+x).
-      const topMark =
-        `<path d="M9 21h9l7-8h7M18 21l7 8h7" ${ctx.paint({ stroke: "ink", sw: 1.8 })}/>` +
-        `<path d="M29.5 10.5 33 13l-3.5 2.5M29.5 26.5 33 29l-3.5 2.5" ${ctx.paint({ stroke: "ink", sw: 1.7 })}/>` +
-        `<circle cx="9" cy="21" r="2.2" ${ctx.paint({ fill: "label", stroke: "ink", sw: 1.3 })}/>`;
-      out += onFace(ctx, "top", x + 2, y + 2, 28, topMark);
-
-      // Front (left) face: recessed port bar + status LEDs.
-      const leds = ["teal-top", "green-top", "green-top", "yellow-top"];
-      let front = `<rect x="6" y="10" width="${w - 12}" height="9" rx="2" ${ctx.paint({ fill: "panel-left", stroke: "ink", sw: 1 })}/>`;
-      leds.forEach((led, i) => {
-        front += `<circle cx="${12 + i * 7.2}" cy="14.5" r="1.8" ${ctx.paint({ fill: led, stroke: "ink", sw: 0.65 })}/>`;
-      });
-      out += onFace(ctx, "left", x, y + d, 23, front);
-
-      // Right face: subtle cooling slots.
-      let side = "";
-      for (let i = 0; i < 4; i++) {
-        side += `<path d="M${10 + i * 7} 9v9" ${ctx.paint({ stroke: "ink", sw: 1, opacity: 0.42 })}/>`;
-      }
-      out += onFace(ctx, "right", x + w, y + d, 23, side);
-      return out;
-    },
-  };
-}
-
-/** Vendor-neutral isometric stacked-platter Primary Database built from core cylinders. */
-function databaseSolid({ x, y, id, flowSteps }) {
-  const r = 21;
-  const cx = x + r, cy = y + r;
-  const h = 44;
-  return {
-    kind: "database",
-    id,
-    attrs: `data-flow-role="node" data-flow-steps="${flowSteps}"`,
-    box: { x, y, z: 0, w: r * 2, d: r * 2, h },
-    shadow: (ctx) => groundShadow(ctx, { x, y, w: r * 2, d: r * 2, round: true }),
-    render(ctx) {
-      let out = "";
-      // Three stacked blue discs separated by dark recessed collars.
-      out += cylinder(ctx, { cx, cy, z: 0, r, h: 12, material: "blue" });
-      out += cylinder(ctx, { cx, cy, z: 12, r: r - 2.5, h: 3, material: "panel", sw: 1.2 });
-      out += cylinder(ctx, { cx, cy, z: 15, r, h: 12, material: "blue" });
-      out += cylinder(ctx, { cx, cy, z: 27, r: r - 2.5, h: 3, material: "panel", sw: 1.2 });
-      out += cylinder(ctx, { cx, cy, z: 30, r, h: 12, material: "blue" });
-
-      // Top platter ring detail.
-      const cap =
-        `<circle cx="0" cy="0" r="${r - 6}" ${ctx.paint({ stroke: "ink", sw: 1.1, opacity: 0.35 })}/>` +
-        `<circle cx="0" cy="0" r="3.4" ${ctx.paint({ fill: "label", stroke: "ink", sw: 1.2 })}/>`;
-      out += onFace(ctx, "top", cx, cy, 42, cap);
-
-      // Tiny active status dots on the viewer-facing cylinder wall.
-      for (const zLed of [6, 21, 36]) {
-        const [lx, ly] = ctx.P(cx - 5, cy + r * 0.86, zLed);
-        out += `<circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="1.9" ${ctx.paint({ fill: zLed === 36 ? "green-top" : "yellow-top", stroke: "ink", sw: 0.7 })}/>`;
-      }
-      return out;
-    },
-  };
-}
-
-/** Vendor-neutral isometric Object Storage & Cache Vault built from core roundedBox. */
-function storageSolid({ x, y, id, flowSteps }) {
-  const w = 42, d = 42, h = 36;
-  return {
-    kind: "storage",
-    id,
-    attrs: `data-flow-role="node" data-flow-steps="${flowSteps}"`,
-    box: { x, y, z: 0, w, d, h },
-    shadow: (ctx) => groundShadow(ctx, { x, y, w, d, r: 4 }),
-    render(ctx) {
-      let out = roundedBox(ctx, { x, y, z: 0, w, d, h: 5, r: 4, material: "panel" });
-      out += roundedBox(ctx, { x, y, z: 4, w, d, h: 27, r: 4, material: "stone" });
-      out += roundedBox(ctx, { x: x + 2, y: y + 2, z: 30, w: w - 4, d: d - 4, h: 6, r: 3.5, material: "yellow" });
-
-      // Front (left) face: 3 slotted storage drawers with pull bars.
-      let front = "";
-      for (let i = 0; i < 3; i++) {
-        const dy = 4 + i * 7.5;
-        front += `<rect x="5" y="${dy}" width="${w - 10}" height="5.6" rx="1.4" ${ctx.paint({ fill: "yellow-left", stroke: "ink", sw: 0.9 })}/>`;
-        front += `<path d="M13 ${dy + 2.8}h12" ${ctx.paint({ stroke: "ink", sw: 1.1, opacity: 0.65 })}/>`;
-        front += `<circle cx="${w - 8.5}" cy="${dy + 2.8}" r="1.2" ${ctx.paint({ fill: i === 0 ? "green-top" : "teal-top", stroke: "ink", sw: 0.55 })}/>`;
-      }
-      out += onFace(ctx, "left", x, y + d, 30, front);
-
-      // Right face: subtle ribbed storage vents.
-      let side = "";
-      for (let i = 0; i < 3; i++) {
-        side += `<path d="M9 ${9 + i * 6.5}h${d - 18}" ${ctx.paint({ stroke: "ink", sw: 1, opacity: 0.4 })}/>`;
-      }
-      out += onFace(ctx, "right", x + w, y + d, 30, side);
-
-      // Top face: 2×2 tiled object-block grid.
-      let top = "";
-      for (const bx of [7, 21]) {
-        for (const by of [7, 21]) {
-          top += `<rect x="${bx}" y="${by}" width="10" height="10" rx="2" ${ctx.paint({ fill: "label", stroke: "ink", sw: 1.1, opacity: 0.88 })}/>`;
-        }
-      }
-      out += onFace(ctx, "top", x + 2, y + 2, 36, top);
-      return out;
-    },
-  };
-}
-
 /**
  * Hero Showcase Diorama — Vendor-neutral 3-Tier Website Architecture.
- * Built strictly from core isometric-kit primitives and live `--iso-*` tokens,
+ * Built directly from General isometric-kit assets and live `--iso-*` tokens,
  * with synchronized flow-step highlighting across both Light and Dark layers.
  */
 export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}) {
@@ -1035,7 +1292,7 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     attrs: 'data-flow-role="node" data-flow-steps="all 1 4"',
   });
 
-  const webTier = tierZoneMat({
+  const webTier = zone({
     x: -74,
     y: 58,
     w: 72,
@@ -1043,10 +1300,10 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     label: "WEB TIER",
     tone: "teal",
     id: "hero-tier-web",
-    flowSteps: "all 1 2 4",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 1 2 4"',
   });
 
-  const appTier = tierZoneMat({
+  const appTier = zone({
     x: 44,
     y: -16,
     w: 72,
@@ -1054,10 +1311,10 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     label: "APP TIER",
     tone: "green",
     id: "hero-tier-app",
-    flowSteps: "all 2 3 4",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 2 3 4"',
   });
 
-  const dataTier = tierZoneMat({
+  const dataTier = zone({
     x: 136,
     y: -56,
     w: 72,
@@ -1065,14 +1322,14 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     label: "DATA TIER",
     tone: "blue",
     id: "hero-tier-data",
-    flowSteps: "all 3 4",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 3 4"',
   });
 
-  const gateway = gatewaySolid({
+  const gatewayNode = gateway({
     x: -60,
     y: 72,
     id: "hero-gateway",
-    flowSteps: "all 1 2 4",
+    attrs: 'data-flow-role="node" data-flow-steps="all 1 2 4"',
   });
 
   const app1 = serverRack({
@@ -1101,18 +1358,18 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     attrs: 'data-flow-role="node" data-flow-steps="all 2 3"',
   });
 
-  const primaryDb = databaseSolid({
+  const primaryDb = database({
     x: 152,
     y: -42,
     id: "hero-db",
-    flowSteps: "all 3 4",
+    attrs: 'data-flow-role="node" data-flow-steps="all 3 4"',
   });
 
-  const storage = storageSolid({
+  const storageNode = storage({
     x: 152,
     y: 20,
     id: "hero-storage",
-    flowSteps: "all 3",
+    attrs: 'data-flow-role="node" data-flow-steps="all 3"',
   });
 
   // Forward request arcs (visible in Overview + their active step).
@@ -1313,11 +1570,11 @@ export function buildHeroDioramaSVG({ idPrefix = "hero-iso", theme = null } = {}
     appTier,
     dataTier,
     client,
-    gateway,
+    gatewayNode,
     app1,
     app2,
     primaryDb,
-    storage,
+    storageNode,
     edgeClientToWeb,
     edgeWebToApp1,
     edgeWebToApp2,

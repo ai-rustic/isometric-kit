@@ -79,10 +79,11 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 
 | Import path | Contents |
 |---|---|
-| `@ai-rustic/isometric-kit` | Full library (core + base assets + AWS + Azure + Google Cloud + scenes) |
+| `@ai-rustic/isometric-kit` | Full library (core + General assets + AWS + Azure + Google Cloud + scenes) |
 | `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder |
-| `@ai-rustic/isometric-kit/assets/base` | Base assets only (no cloud provider packs loaded) |
-| `@ai-rustic/isometric-kit/assets` | All assets (base + AWS + Azure + Google Cloud) |
+| `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
+| `@ai-rustic/isometric-kit/assets/base` | Alias of `@ai-rustic/isometric-kit/general` |
+| `@ai-rustic/isometric-kit/assets` | All assets (General + AWS + Azure + Google Cloud) |
 | `@ai-rustic/isometric-kit/aws` | All 30 AWS service groups |
 | `@ai-rustic/isometric-kit/aws/groups` | `AWS_GROUPS` list and `awsGroup` lookup |
 | `@ai-rustic/isometric-kit/aws/<group>` | Single AWS service group (e.g., `compute`, `networking`, `developer-tools`, …) |
@@ -123,7 +124,7 @@ npm run check:browser  # run headless Chrome verification; screenshots saved to 
 | Directory | Contents |
 |---|---|
 | `src/core` | 30° projection, palette and themes, rounded boxes, cylinders, polyhedra, spheres, ground shadows, face transforms, depth sorting, scene builder |
-| `src/assets` | Base assets (`base.js`): server rack, bank, characters (4 presets), envelopes, packets, padlocks, pill labels, dashed arrows, icons |
+| `src/assets` | General assets (`general.js` / `base.js`): servers, containers, cloud, bank, gateway, firewall, DNS, CDN, database, storage, cache, queue, monitor, laptop, browser, mobile, terminal, characters (4 presets), envelopes, packets, padlocks, key, shield, file, floor zones, pill labels, step badges, dashed arrows, and 22 line icons |
 | `src/assets/aws` | AWS service assets: custom procedural illustrations by function, 30-group palette, one file per group |
 | `src/assets/azure` | Azure service assets: reuses AWS drawings for equivalent roles, one file per group |
 | `src/assets/gcp` | Google Cloud service assets: reuses AWS or Azure drawings for equivalent roles, one file per group |

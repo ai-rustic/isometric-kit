@@ -50,6 +50,10 @@
       "types": "./dist/types/assets/base.d.ts",
       "default": "./src/assets/base.js"
     },
+    "./general": {
+      "types": "./dist/types/assets/general.d.ts",
+      "default": "./src/assets/general.js"
+    },
     "./aws": {
       "types": "./dist/types/assets/aws/index.d.ts",
       "default": "./src/assets/aws/index.js"

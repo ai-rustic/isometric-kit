@@ -34,11 +34,12 @@ test("every subpath export declares TypeScript types before default", () => {
   }
 });
 
-test("core, assets/base, assets, aws, aws/groups and scenes subpaths resolve", async () => {
-  const [root, core, assets, base, aws, groups, scenes] = await Promise.all([
+test("core, general, assets/base, assets, aws, aws/groups and scenes subpaths resolve", async () => {
+  const [root, core, assets, general, base, aws, groups, scenes] = await Promise.all([
     import("@ai-rustic/isometric-kit"),
     import("@ai-rustic/isometric-kit/core"),
     import("@ai-rustic/isometric-kit/assets"),
+    import("@ai-rustic/isometric-kit/general"),
     import("@ai-rustic/isometric-kit/assets/base"),
     import("@ai-rustic/isometric-kit/aws"),
     import("@ai-rustic/isometric-kit/aws/groups"),
@@ -49,8 +50,13 @@ test("core, assets/base, assets, aws, aws/groups and scenes subpaths resolve", a
   assert.equal(typeof core.toSVG, "function");
   assert.equal(typeof assets.serverRack, "function");
   assert.equal(typeof assets.awsEc2, "function");
+  assert.equal(typeof general.serverRack, "function");
+  assert.equal(typeof general.database, "function");
+  assert.equal(typeof general.zone, "function");
+  assert.equal(typeof general.gateway, "function");
   assert.equal(typeof base.serverRack, "function");
   assert.equal(typeof base.assetSVG, "function");
+  assert.equal("AWS_CATALOG" in general, false, "general stays free of AWS exports");
   assert.equal("AWS_CATALOG" in base, false, "assets/base stays free of AWS exports");
   assert.equal("AZURE_CATALOG" in base, false, "assets/base stays free of Azure exports");
   assert.equal("AZURE_CATALOG" in aws, false, "the AWS pack stays free of Azure exports");

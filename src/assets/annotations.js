@@ -4,6 +4,7 @@
  */
 
 import { esc, openPath, polyPath } from "../core/context.js";
+import { onFace } from "../core/shapes.js";
 import { icon } from "./icons.js";
 
 const FONT_SIZE = 11.5;
@@ -125,6 +126,102 @@ export function arrow(o) {
       return (
         `<path class="iso-dash${o.flow ? " iso-flow" : ""}" d="${openPath(pts.slice(0, -2))}" ${ctx.paint({ stroke: tone, sw: 1.6, dash: "5 5" })}/>` +
         `<path d="${polyPath(head)}" ${ctx.paint({ fill: tone, stroke: tone, sw: 1 })}/>`
+      );
+    },
+  };
+}
+
+/**
+ * An isometric floor zone / boundary mat drawn on the ground layer to group
+ * tiers, VPCs, subnets, clusters, or trust boundaries.
+ * @param {object} [o]
+ * @param {number} [o.x] @param {number} [o.y] back corner on the ground plane
+ * @param {number} [o.w] @param {number} [o.d] footprint size
+ * @param {string} [o.label] corner label written flat on the mat
+ * @param {string} [o.tone] fill colour family: teal | green | blue | yellow | purple | red | orange | stone
+ * @param {boolean} [o.dashed] dashed border (default true)
+ * @param {number} [o.r] corner radius (default 10)
+ * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ */
+export function zone(o = {}) {
+  const x = o.x ?? 0, y = o.y ?? 0;
+  const w = o.w ?? 96, d = o.d ?? 84;
+  const r = o.r ?? 10;
+  const tone = o.tone ?? "teal";
+  const dashed = o.dashed !== false;
+  const label = o.label ?? "";
+  return {
+    layer: "ground",
+    kind: "zone",
+    steps: o.steps,
+    id: o.id,
+    attrs: o.attrs,
+    bounds(ctx) {
+      const pts = [
+        ctx.P(x, y, 0),
+        ctx.P(x + w, y, 0),
+        ctx.P(x + w, y + d, 0),
+        ctx.P(x, y + d, 0),
+      ];
+      const xs = pts.map((p) => p[0]);
+      const ys = pts.map((p) => p[1]);
+      return [Math.min(...xs) - 4, Math.min(...ys) - 4, Math.max(...xs) + 4, Math.max(...ys) + 4];
+    },
+    render(ctx) {
+      const border = dashed ? { stroke: "ink", sw: 1.25, dash: "5 4", opacity: 0.36 } : { stroke: "ink", sw: 1.25, opacity: 0.36 };
+      return onFace(
+        ctx,
+        "top",
+        x,
+        y,
+        0,
+        `<rect class="iso-zone-fill" x="0" y="0" width="${w}" height="${d}" rx="${r}" ${ctx.paint({ fill: `${tone}-top`, opacity: 0.14 })}/>` +
+          `<rect class="iso-zone-border" x="0" y="0" width="${w}" height="${d}" rx="${r}" ${ctx.paint(border)}/>` +
+          (label
+            ? `<text class="iso-zone-label" x="8" y="${d - 7}" font-size="7.8" font-weight="700" letter-spacing="0.08em" ${ctx.paint({ fill: "ink", opacity: 0.68 })}>${esc(label)}</text>`
+            : ""),
+      );
+    },
+  };
+}
+
+/**
+ * A compact circular step / callout badge (e.g. "1", "2", "A") drawn upright on the overlay layer.
+ * @param {object} o
+ * @param {number[]} o.at world anchor [x, y, z]
+ * @param {string|number} [o.text] short label inside the badge (1–3 chars)
+ * @param {string} [o.tone] fill token: yellow | teal | green | purple | red | blue | label
+ * @param {number[]} [o.offset] screen offset [dx, dy] from the anchor
+ * @param {number} [o.r] badge radius in px (default 11)
+ * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ */
+export function badge(o) {
+  const text = String(o.text ?? "1");
+  const r = o.r ?? 11;
+  const off = o.offset ?? [0, 0];
+  const centre = (ctx) => {
+    const p = ctx.P(o.at[0], o.at[1], o.at[2] ?? 0);
+    return [p[0] + off[0], p[1] + off[1]];
+  };
+  const fill = !o.tone || o.tone === "label" ? "label" : `${o.tone}-top`;
+  return {
+    layer: "overlay",
+    kind: "badge",
+    steps: o.steps,
+    id: o.id,
+    attrs: o.attrs,
+    bounds(ctx) {
+      const [cx, cy] = centre(ctx);
+      return [cx - r - 2, cy - r - 2, cx + r + 2, cy + r + 4.5];
+    },
+    render(ctx) {
+      const [cx, cy] = centre(ctx);
+      return (
+        `<circle cx="${cx}" cy="${cy + 2.5}" r="${r}" ${ctx.paint({ fill: "ink", opacity: 0.9 })}/>` +
+        `<circle cx="${cx}" cy="${cy}" r="${r}" ${ctx.paint({ fill, stroke: "ink", sw: 1.6 })}/>` +
+        `<text x="${cx}" y="${cy + 4}" font-size="11.5" font-weight="700" text-anchor="middle" ${ctx.paint({ fill: "ink" })}>${esc(text)}</text>`
       );
     },
   };
