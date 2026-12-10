@@ -1591,8 +1591,9 @@ body.show-card-grid .tile__art {
 .scene-grid {
   display: grid;
   grid-template-columns: minmax(0, 1.4fr) minmax(300px, 0.9fr);
-  gap: 24px;
-  align-items: start;
+  column-gap: 24px;
+  row-gap: 10px;
+  align-items: stretch;
 }
 
 .hero__inner > *,
@@ -1601,34 +1602,46 @@ body.show-card-grid .tile__art {
   max-width: 100%;
 }
 
-.scene-stage .iso-stage {
-  margin: 0;
-  width: 100%;
-  box-sizing: border-box;
-  font-family: var(--font-sans);
-  border-width: 1px;
-  border-color: var(--line-strong);
-  box-shadow: var(--shadow-xs);
+.scene-grid > .curtain-stage {
+  grid-column: 1;
+  grid-row: 1;
 }
 
-.scene-stage .iso-stage__bar {
-  flex-wrap: wrap;
-}
-
-.scene-stage .iso-btn--next,
-.scene-stage .iso-stage__dot[aria-current="step"] {
-  color: #1d1b18;
+.scene-grid > .scene-controls {
+  grid-column: 1;
+  grid-row: 2;
 }
 
 .scene-panel {
+  grid-column: 2;
+  grid-row: 1;
+  height: 0;
+  min-height: 100%;
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius-lg);
-  padding: 22px;
+  padding: 18px 20px;
   box-shadow: var(--shadow-xs);
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 10px;
+  overflow: hidden;
+}
+
+.scene-panel .codebox {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.scene-panel .codebox pre {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 10px 12px;
+  font-size: 11.5px;
+  line-height: 1.48;
 }
 
 .scene-panel h3 {
@@ -1646,7 +1659,11 @@ body.show-card-grid .tile__art {
 
 .scene-panel__note {
   font-size: 12.5px !important;
-  color: var(--fg-subtle) !important;
+  color: var(--fg-muted) !important;
+}
+
+.scene-panel__note code {
+  white-space: nowrap;
 }
 
 .codebox {
@@ -1667,7 +1684,7 @@ body.show-card-grid .tile__art {
 
 .codebox__head code {
   font-size: 11.5px;
-  color: var(--fg-subtle);
+  color: var(--fg-muted);
 }
 
 .codebox pre {
@@ -2042,6 +2059,19 @@ body.show-card-grid .tile__art {
 
   .scene-grid {
     grid-template-columns: 1fr;
+    row-gap: 14px;
+  }
+
+  .scene-grid > .curtain-stage,
+  .scene-grid > .scene-controls,
+  .scene-grid > .scene-panel {
+    grid-column: 1;
+    grid-row: auto;
+  }
+
+  .scene-panel {
+    height: auto;
+    min-height: 0;
   }
 }
 

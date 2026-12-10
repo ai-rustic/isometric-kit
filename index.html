@@ -258,19 +258,66 @@
         </div>
 
         <div class="scene-grid">
-          <div class="scene-stage" id="scene-mount"></div>
+          <div class="curtain-stage" id="scene-curtain-stage" data-active-step="all" style="--split: 50%;">
+            <div class="curtain-stage__layer curtain-stage__layer--light" data-iso-theme="light" id="scene-diorama-light"></div>
+            <div class="curtain-stage__layer curtain-stage__layer--dark" data-iso-theme="dark" id="scene-diorama-dark" aria-hidden="true"></div>
+
+            <span class="curtain-tag curtain-tag--light">Light</span>
+            <span class="curtain-tag curtain-tag--dark">Dark</span>
+
+            <div class="curtain-line" aria-hidden="true"></div>
+            <div class="curtain-handle" id="scene-curtain-handle" aria-hidden="true">
+              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3"/>
+              </svg>
+            </div>
+            <input
+              type="range"
+              class="curtain-range"
+              id="scene-curtain-range"
+              min="0"
+              max="100"
+              step="1"
+              value="50"
+              aria-label="Compare light and dark scene SVG themes"
+              aria-valuetext="50% Light, 50% Dark"
+              title="Drag to compare Light / Dark"
+            >
+          </div>
+
+          <div class="curtain-controls scene-controls">
+            <div class="curtain-bar">
+              <div class="flow-strip">
+                <div class="seg seg--flow" id="scene-flow-tabs" role="tablist" aria-label="Event-driven request flow steps"></div>
+                <button type="button" class="flow-play-btn" id="scene-flow-play" aria-pressed="false" aria-label="Play request flow" title="Auto-step through request flow">
+                  <svg class="flow-play-btn__play" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true"><path d="M4.5 3.2 12.8 8l-8.3 4.8V3.2Z"/></svg>
+                  <svg class="flow-play-btn__pause" viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true" hidden><rect x="4" y="3.2" width="2.8" height="9.6" rx="0.8"/><rect x="9.2" y="3.2" width="2.8" height="9.6" rx="0.8"/></svg>
+                </button>
+              </div>
+              <div class="seg" role="group" aria-label="Scene comparison split presets" id="scene-split-presets">
+                <button type="button" data-split-preset="92">Light</button>
+                <button type="button" data-split-preset="50" aria-pressed="true">Split</button>
+                <button type="button" data-split-preset="8">Dark</button>
+              </div>
+            </div>
+            <div class="curtain-caption">
+              <p class="curtain-caption__text" id="scene-flow-caption" aria-live="polite"></p>
+              <span class="curtain-bar__meta">Live <code>--iso-*</code> tokens</span>
+            </div>
+          </div>
+
           <aside class="scene-panel">
-            <h3 id="scene-aside-title">Secure Message Flow</h3>
+            <h3 id="scene-aside-title">Event-Driven API Flow</h3>
             <p id="scene-aside-sub"></p>
             <div class="codebox">
               <div class="codebox__head">
-                <code>ESM · mountStepScene</code>
+                <code>ESM · @ai-rustic/isometric-kit/general</code>
                 <button type="button" class="chip-btn" id="scene-copy-code">Copy JS</button>
               </div>
               <pre><code id="scene-code-block"></code></pre>
             </div>
             <p class="scene-panel__note">
-              Depth sorting and frame bounds are calculated automatically. Switch the page theme above to preview dark-mode tokens live.
+              Drag the divider or step through the flow above to inspect synchronized <code>--iso-*</code> light and dark tokens live.
             </p>
           </aside>
         </div>

@@ -1125,14 +1125,17 @@ function buildSecureMessageEn() {
     sceneOptions: secureMessage.sceneOptions,
     steps: [
       {
+        shortLabel: "1 · Compose",
         title: "User composes a request",
         text: "The user asks the bank for their account balance. In plaintext, anyone intercepting the message can read it.",
       },
       {
+        shortLabel: "2 · Encrypt",
         title: "Encrypted in transit",
         text: "The envelope is locked before crossing the server. The eavesdropper captures a copy but sees only ciphertext noise.",
       },
       {
+        shortLabel: "3 · Unlock",
         title: "Bank unlocks the payload",
         text: "Only the bank holds the key to open and read the letter, while the listener is still left with scrambled noise.",
       },
@@ -1165,15 +1168,375 @@ function buildSecureMessageEn() {
   };
 }
 
+/**
+ * Flow steps for the Interactive Step Scenes section (Event-Driven Architecture).
+ * Synced across both Light and Dark SVG layers via `data-active-step`.
+ */
+export const SCENE_FLOW_STEPS = [
+  {
+    id: "all",
+    shortLabel: "Overview",
+    caption: "Event-driven API pipeline — Web App → WAF & Gateway → Order API & Cache → Queue & Orders DB",
+  },
+  {
+    id: "1",
+    shortLabel: "1 · Edge",
+    caption: "Web App opens an HTTPS request inspected by WAF and routed through API Gateway",
+  },
+  {
+    id: "2",
+    shortLabel: "2 · Service",
+    caption: "API Gateway forwards the request to Order API, which reads hot state from In-Memory Cache",
+  },
+  {
+    id: "3",
+    shortLabel: "3 · Events",
+    caption: "Order API publishes an async event to Message Queue and persists the record to Orders DB",
+  },
+  {
+    id: "4",
+    shortLabel: "4 · Response",
+    caption: "Confirmed 200 OK response streams back through API Gateway to the Web App",
+  },
+];
+
+/**
+ * Interactive Step Scene Diorama — Event-Driven Order Architecture.
+ * Composed entirely from General pack assets (`browser`, `firewall`, `gateway`,
+ * `container`, `cache`, `queue`, `database`, `zone`, `arrow`, `pill`, `padlock`, `packet`).
+ */
+export function buildEventSceneSVG({ idPrefix = "scene-iso", theme = null } = {}) {
+  const webApp = browser({
+    x: -148,
+    y: 142,
+    material: "paperwhite",
+    accent: "teal",
+    id: "scene-webapp",
+    attrs: 'data-flow-role="node" data-flow-steps="all 1 4"',
+  });
+
+  const edgeZone = zone({
+    x: -78,
+    y: 42,
+    w: 76,
+    d: 108,
+    label: "EDGE TIER",
+    tone: "purple",
+    id: "scene-zone-edge",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 1 2 4"',
+  });
+
+  const serviceZone = zone({
+    x: 52,
+    y: -26,
+    w: 78,
+    d: 148,
+    label: "SERVICES",
+    tone: "teal",
+    id: "scene-zone-services",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 2 3 4"',
+  });
+
+  const dataZone = zone({
+    x: 148,
+    y: -62,
+    w: 78,
+    d: 148,
+    label: "DATA & QUEUE",
+    tone: "orange",
+    id: "scene-zone-data",
+    attrs: 'data-flow-role="tier" data-flow-steps="all 3"',
+  });
+
+  const wafNode = firewall({
+    x: -64,
+    y: 112,
+    material: "red",
+    id: "scene-waf",
+    attrs: 'data-flow-role="node" data-flow-steps="all 1"',
+  });
+
+  const apiGateway = gateway({
+    x: -63,
+    y: 52,
+    material: "stone",
+    accent: "purple",
+    id: "scene-gateway",
+    attrs: 'data-flow-role="node" data-flow-steps="all 1 2 4"',
+  });
+
+  const orderApi = container({
+    x: 67,
+    y: -8,
+    material: "blue",
+    id: "scene-order-api",
+    attrs: 'data-flow-role="node" data-flow-steps="all 2 3 4"',
+  });
+
+  const cacheNode = cache({
+    x: 69,
+    y: 54,
+    material: "orange",
+    accent: "yellow-top",
+    id: "scene-cache",
+    attrs: 'data-flow-role="node" data-flow-steps="all 2"',
+  });
+
+  const queueNode = queue({
+    x: 161,
+    y: -44,
+    count: 3,
+    material: "stone",
+    accent: "purple",
+    id: "scene-queue",
+    attrs: 'data-flow-role="node" data-flow-steps="all 3"',
+  });
+
+  const ordersDb = database({
+    x: 166,
+    y: 18,
+    tiers: 3,
+    material: "blue",
+    light: "green-top",
+    id: "scene-db",
+    attrs: 'data-flow-role="node" data-flow-steps="all 3"',
+  });
+
+  // Forward request & event arrows
+  const edgeWebToWaf = arrow({
+    from: [-104, 142, 24],
+    to: [-60, 122, 22],
+    lift: 14,
+    gap: 10,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-web-waf",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 1"',
+  });
+
+  const edgeWafToGw = arrow({
+    from: [-40, 112, 26],
+    to: [-40, 96, 26],
+    lift: 10,
+    gap: 4,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-waf-gw",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 1"',
+  });
+
+  const edgeGwToApi = arrow({
+    from: [-17, 68, 26],
+    to: [68, 8, 22],
+    lift: 16,
+    gap: 12,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-gw-api",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 2"',
+  });
+
+  const edgeApiToCache = arrow({
+    from: [91, 20, 20],
+    to: [91, 56, 20],
+    lift: 10,
+    gap: 8,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-api-cache",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 2"',
+  });
+
+  const edgeApiToQueue = arrow({
+    from: [115, 2, 22],
+    to: [164, -30, 18],
+    lift: 15,
+    gap: 10,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-api-queue",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 3"',
+  });
+
+  const edgeQueueToDb = arrow({
+    from: [186, -18, 16],
+    to: [186, 20, 34],
+    lift: 12,
+    gap: 8,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-queue-db",
+    attrs: 'data-flow-role="edge" data-flow-steps="all 3"',
+  });
+
+  // Return response arrows (Step 4 only)
+  const edgeReturnApiToGw = arrow({
+    from: [68, 12, 24],
+    to: [-17, 72, 28],
+    lift: 22,
+    gap: 12,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-return-api-gw",
+    attrs: 'data-flow-role="edge-only" data-flow-kind="return" data-flow-steps="4"',
+  });
+
+  const edgeReturnGwToWeb = arrow({
+    from: [-60, 82, 28],
+    to: [-112, 140, 32],
+    lift: 22,
+    gap: 12,
+    flow: true,
+    layer: "overlay",
+    id: "scene-edge-return-gw-web",
+    attrs: 'data-flow-role="edge-only" data-flow-kind="return" data-flow-steps="4"',
+  });
+
+  // Floating step-only accents
+  const edgeLock = {
+    ...padlock({ x: -94, y: 128, z: 34, scale: 0.62, locked: true, id: "scene-tls-lock" }),
+    layer: "overlay",
+    bob: true,
+    attrs: 'data-flow-role="accent-only" data-flow-steps="1"',
+  };
+
+  const svcPacket = {
+    ...packet({ x: 22, y: 36, z: 36, s: 13, material: "teal", shadow: false, id: "scene-svc-pkt" }),
+    layer: "overlay",
+    bob: true,
+    attrs: 'data-flow-role="accent-only" data-flow-steps="2"',
+  };
+
+  const evtPacket = {
+    ...packet({ x: 132, y: -20, z: 34, s: 13, material: "yellow", shadow: false, id: "scene-evt-pkt" }),
+    layer: "overlay",
+    bob: true,
+    attrs: 'data-flow-role="accent-only" data-flow-steps="3"',
+  };
+
+  const pills = [
+    pill({
+      at: [-126, 150, 0],
+      offset: [0, 26],
+      text: "Web App",
+      icon: "laptop",
+      id: "scene-pill-web",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 1 4"',
+    }),
+    pill({
+      at: [-40, 128, 0],
+      offset: [14, 28],
+      text: "WAF",
+      icon: "shield",
+      id: "scene-pill-waf",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 1"',
+    }),
+    pill({
+      at: [-40, 52, 28],
+      offset: [-6, -24],
+      text: "API Gateway",
+      icon: "signal",
+      id: "scene-pill-gw",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 1 2 4"',
+    }),
+    pill({
+      at: [91, -8, 26],
+      offset: [0, -24],
+      text: "Order API",
+      icon: "code",
+      id: "scene-pill-api",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 2 3 4"',
+    }),
+    pill({
+      at: [91, 82, 0],
+      offset: [22, 28],
+      text: "Cache",
+      icon: "signal",
+      id: "scene-pill-cache",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 2"',
+    }),
+    pill({
+      at: [187, -44, 20],
+      offset: [0, -24],
+      text: "Event Queue",
+      icon: "queue",
+      id: "scene-pill-queue",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 3"',
+    }),
+    pill({
+      at: [187, 60, 0],
+      offset: [14, 32],
+      text: "Orders DB",
+      icon: "db",
+      id: "scene-pill-db",
+      attrs: 'data-flow-role="pill" data-flow-steps="all 3"',
+    }),
+    pill({
+      at: [-126, 146, 36],
+      offset: [0, -20],
+      text: "HTTPS",
+      icon: "lock",
+      tone: "teal",
+      id: "scene-pill-https",
+      attrs: 'data-flow-role="accent-only" data-flow-steps="1"',
+    }),
+    pill({
+      at: [-126, 146, 36],
+      offset: [0, -20],
+      text: "200 OK",
+      icon: "check",
+      tone: "green",
+      id: "scene-pill-ok",
+      attrs: 'data-flow-role="accent-only" data-flow-steps="4"',
+    }),
+  ];
+
+  return toSVG(
+    [
+      edgeZone,
+      serviceZone,
+      dataZone,
+      webApp,
+      wafNode,
+      apiGateway,
+      orderApi,
+      cacheNode,
+      queueNode,
+      ordersDb,
+      edgeWebToWaf,
+      edgeWafToGw,
+      edgeGwToApi,
+      edgeApiToCache,
+      edgeApiToQueue,
+      edgeQueueToDb,
+      edgeReturnApiToGw,
+      edgeReturnGwToWeb,
+      edgeLock,
+      svcPacket,
+      evtPacket,
+      ...pills,
+    ],
+    {
+      padding: [30, 22, 26, 22],
+      grid: true,
+      gridStep: 26,
+      background: true,
+      idPrefix,
+      theme,
+      title: "Event-Driven API Architecture — Web App, WAF, API Gateway, Order API, Cache, Event Queue & Orders DB",
+    },
+  );
+}
+
 /** Registered interactive step scenes (append new scenes here as the kit grows). */
 export const SCENES = [
   {
-    id: "secure-message",
-    name: "Secure Message Flow",
-    subtitle: "3-step explainer — User to Bank via Server with an eavesdropper on the wire.",
-    exportName: "secureMessage",
+    id: "event-driven",
+    name: "Event-Driven API Flow",
+    subtitle: "Multi-tier flow with General pack assets, floor zones, and live Light/Dark tokens.",
+    exportName: "toSVG",
     def: buildSecureMessageEn(),
-    snippet: `import {\n  mountStepScene,\n  secureMessage,\n} from "@ai-rustic/isometric-kit";\n\nconst player = mountStepScene(\n  document.querySelector("#demo"),\n  secureMessage,\n);\n\n// player.next() | player.prev()`,
+    snippet: `import { toSVG } from "@ai-rustic/isometric-kit/core";\nimport { browser, gateway, container, database, zone }\n  from "@ai-rustic/isometric-kit/general";\n\nconst svg = toSVG([\n  zone({ x: 52, y: -26, w: 78, d: 148 }),\n  browser({ x: -148, y: 142 }),\n  gateway({ x: -63, y: 52, accent: "purple" }),\n  container({ x: 67, y: -8 }),\n  database({ x: 166, y: 18 }),\n], { grid: true, background: true });`,
   },
 ];
 

@@ -3,7 +3,7 @@
  * Zero runtime dependencies; imports live assets from ../src/index.js via registry.js.
  */
 
-import { ensureStyles, mountStepScene, esc } from "../src/index.js";
+import { ensureStyles, esc } from "../src/index.js";
 import {
   PACKS,
   ALL_ITEMS,
@@ -13,6 +13,8 @@ import {
   renderAssetSVG,
   buildHeroDioramaSVG,
   HERO_FLOW_STEPS,
+  buildEventSceneSVG,
+  SCENE_FLOW_STEPS,
 } from "./registry.js";
 
 ensureStyles();
@@ -100,21 +102,9 @@ function applyTheme(theme) {
   renderMaterials();
 }
 
-/* ---------- Hero Split-Curtain 3-Tier Architecture Diorama ---------- */
+/* ---------- Reusable Split-Curtain & Flow-Step Stage Controller ---------- */
 
-function initHero() {
-  $("#hero-total-count").textContent = String(ALL_ITEMS.length);
-  $("#search-input").placeholder = `Search ${ALL_ITEMS.length} assets...`;
-
-  $("#hero-diorama-light").innerHTML = buildHeroDioramaSVG({ idPrefix: "hero-light" });
-  $("#hero-diorama-dark").innerHTML = buildHeroDioramaSVG({ idPrefix: "hero-dark" });
-
-  const stage = $("#curtain-stage");
-  const range = $("#curtain-range");
-  const presetBtns = [...document.querySelectorAll("[data-split-preset]")];
-  const flowTabsHost = $("#hero-flow-tabs");
-  const flowCaption = $("#hero-flow-caption");
-  const playBtn = $("#hero-flow-play");
+function wireSplitCurtainStage({ stage, range, presetBtns, flowTabsHost, flowCaption, playBtn, steps }) {
   const playIcon = playBtn.querySelector(".flow-play-btn__play");
   const pauseIcon = playBtn.querySelector(".flow-play-btn__pause");
 
@@ -140,14 +130,15 @@ function initHero() {
     btn.addEventListener("click", () => setSplit(Number(btn.dataset.splitPreset)));
   });
 
-  // Render 3-tier request flow step tabs
-  flowTabsHost.innerHTML = HERO_FLOW_STEPS.map(
-    (s, idx) =>
-      `<button type="button" role="tab" data-flow-step="${esc(s.id)}" aria-selected="${idx === 0}" tabindex="${idx === 0 ? "0" : "-1"}">${esc(s.shortLabel)}</button>`,
-  ).join("");
+  flowTabsHost.innerHTML = steps
+    .map(
+      (s, idx) =>
+        `<button type="button" role="tab" data-flow-step="${esc(s.id)}" aria-selected="${idx === 0}" tabindex="${idx === 0 ? "0" : "-1"}">${esc(s.shortLabel)}</button>`,
+    )
+    .join("");
 
   const flowBtns = [...flowTabsHost.querySelectorAll("[data-flow-step]")];
-  let activeStepId = HERO_FLOW_STEPS[0].id;
+  let activeStepId = steps[0].id;
   let playTimer = null;
 
   const stopAutoPlay = () => {
@@ -161,7 +152,7 @@ function initHero() {
   };
 
   const setFlowStep = (stepId, { focusTab = false } = {}) => {
-    const step = HERO_FLOW_STEPS.find((s) => s.id === stepId) ?? HERO_FLOW_STEPS[0];
+    const step = steps.find((s) => s.id === stepId) ?? steps[0];
     activeStepId = step.id;
     stage.dataset.activeStep = step.id;
     flowCaption.textContent = step.caption;
@@ -202,30 +193,50 @@ function initHero() {
     }
   });
 
-  const cycleSteps = HERO_FLOW_STEPS.filter((s) => s.id !== "all").map((s) => s.id);
+  const cycleSteps = steps.filter((s) => s.id !== "all").map((s) => s.id);
   playBtn.addEventListener("click", () => {
     if (playTimer) {
       stopAutoPlay();
       return;
     }
-    const nextIdx = () => {
+    const nextId = () => {
       const cur = cycleSteps.indexOf(activeStepId);
       return cycleSteps[(cur + 1) % cycleSteps.length];
     };
-    setFlowStep(nextIdx());
+    setFlowStep(nextId());
     playBtn.setAttribute("aria-pressed", "true");
     playBtn.setAttribute("aria-label", "Pause request flow");
     playIcon.hidden = true;
     pauseIcon.hidden = false;
-    playTimer = setInterval(() => setFlowStep(nextIdx()), 2400);
+    playTimer = setInterval(() => setFlowStep(nextId()), 2400);
   });
 
   setSplit(50);
   setFlowStep("all");
+}
+
+/* ---------- Hero Split-Curtain 3-Tier Architecture Diorama ---------- */
+
+function initHero() {
+  $("#hero-total-count").textContent = String(ALL_ITEMS.length);
+  $("#search-input").placeholder = `Search ${ALL_ITEMS.length} assets...`;
+
+  $("#hero-diorama-light").innerHTML = buildHeroDioramaSVG({ idPrefix: "hero-light" });
+  $("#hero-diorama-dark").innerHTML = buildHeroDioramaSVG({ idPrefix: "hero-dark" });
+
+  wireSplitCurtainStage({
+    stage: $("#curtain-stage"),
+    range: $("#curtain-range"),
+    presetBtns: [...document.querySelectorAll(".hero [data-split-preset]")],
+    flowTabsHost: $("#hero-flow-tabs"),
+    flowCaption: $("#hero-flow-caption"),
+    playBtn: $("#hero-flow-play"),
+    steps: HERO_FLOW_STEPS,
+  });
 
   $("#hero-copy-install").addEventListener("click", () => {
     copyText(
-      `import { toSVG, character, serverRack, cylinder, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([\n  character({ preset: "user", x: -80, y: 120 }),\n  serverRack({ x: 40, y: 20, units: 4 }),\n  arrow({ from: [-68, 110, 28], to: [40, 36, 36], lift: 14, flow: true }),\n], { grid: true });`,
+      `import { toSVG, character, serverRack, database, gateway, storage, zone, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([\n  zone({ x: 40, y: -16, w: 72, d: 120, label: "APP TIER", tone: "green" }),\n  character({ preset: "user", x: -80, y: 120 }),\n  serverRack({ x: 56, y: 20, units: 4 }),\n  arrow({ from: [-68, 110, 28], to: [56, 36, 36], lift: 14, flow: true }),\n], { grid: true });`,
       "Copied quick import snippet",
     );
   });
@@ -495,36 +506,27 @@ function renderMaterials() {
     .join("");
 }
 
-/* ---------- Step Scenes ---------- */
+/* ---------- Step Scenes (Split-Curtain Event-Driven Architecture) ---------- */
 
-let activeScenePlayer = null;
 function initScenes() {
-  const mount = $("#scene-mount");
   const scene = SCENES[state.sceneIndex] ?? SCENES[0];
-  if (activeScenePlayer) activeScenePlayer.destroy();
-  mount.innerHTML = "";
-  activeScenePlayer = mountStepScene(mount, scene.def, { idPrefix: `showcase-${scene.id}` });
+  $("#scene-diorama-light").innerHTML = buildEventSceneSVG({ idPrefix: "scene-light" });
+  $("#scene-diorama-dark").innerHTML = buildEventSceneSVG({ idPrefix: "scene-dark" });
 
-  // Localize mounted stepper chrome to English without touching src/scenes/stepper.js
-  const stageEl = mount.querySelector(".iso-stage");
-  if (stageEl) {
-    const prevBtn = stageEl.querySelector(".iso-btn--prev");
-    const nextBtn = stageEl.querySelector(".iso-btn--next");
-    const countEl = stageEl.querySelector(".iso-stage__count");
-    if (prevBtn) prevBtn.textContent = "← Back";
-    if (nextBtn) nextBtn.textContent = "Next →";
-    const syncCount = () => {
-      if (countEl) countEl.textContent = `Step ${activeScenePlayer.step} / ${scene.def.steps.length}`;
-    };
-    syncCount();
-    stageEl.addEventListener("click", () => queueMicrotask(syncCount));
-    stageEl.addEventListener("keydown", () => queueMicrotask(syncCount));
-  }
+  wireSplitCurtainStage({
+    stage: $("#scene-curtain-stage"),
+    range: $("#scene-curtain-range"),
+    presetBtns: [...document.querySelectorAll("#scene-split-presets [data-split-preset]")],
+    flowTabsHost: $("#scene-flow-tabs"),
+    flowCaption: $("#scene-flow-caption"),
+    playBtn: $("#scene-flow-play"),
+    steps: SCENE_FLOW_STEPS,
+  });
 
   $("#scene-aside-title").textContent = scene.name;
   $("#scene-aside-sub").textContent = scene.subtitle;
   $("#scene-code-block").textContent = scene.snippet;
-  $("#scene-copy-code").onclick = () => copyText(scene.snippet, "Copied mountStepScene snippet");
+  $("#scene-copy-code").onclick = () => copyText(scene.snippet, "Copied Event-Driven scene snippet");
 }
 
 /* ---------- Slide-Over Asset Inspector ---------- */
