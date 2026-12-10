@@ -24,6 +24,43 @@ import { groundShadow } from "../../core/shapes.js";
 export const SPAN = 56;
 
 /**
+ * @typedef {object} ServiceItemOptions
+ * @property {number} [x] world position of the back corner
+ * @property {number} [y] world position of the back corner
+ * @property {string} [id] item id
+ * @property {string} [attrs] extra attributes on the item group
+ * @property {number[]} [steps] step numbers where the item is visible
+ * @property {Record<number, number[]>} [track] world displacement per step
+ * @property {boolean} [bob] apply gentle floating animation
+ */
+
+/**
+ * @typedef {object} ServiceSceneItem
+ * @property {string} kind
+ * @property {string | undefined} id
+ * @property {string} attrs
+ * @property {{ x: number, y: number, z: number, w: number, d: number, h: number }} box
+ * @property {(ctx: any) => string} shadow
+ * @property {(ctx: any) => string} render
+ */
+
+/**
+ * @typedef {Readonly<{ level: "reuse" | "adapted" | "new", from: string | null, name: string | null }>} ServiceSource
+ */
+
+/**
+ * @typedef {Readonly<{ id: string, group: string, name: string, desc: string, refersTo: string | null, descEn?: string, source?: ServiceSource }>} ServiceMeta
+ */
+
+/**
+ * @typedef {Readonly<{ provider: string, prop: (ctx: any, c: { x: number, y: number, z: number }) => string, propH?: number }>} ServiceArt
+ */
+
+/**
+ * @typedef {{ (o?: ServiceItemOptions): ServiceSceneItem, meta: ServiceMeta, art: ServiceArt }} ServiceFactory
+ */
+
+/**
  * @param {object} p
  * @param {string} p.provider short key, e.g. "azure"; used in SVG attributes and item kinds
  * @param {string} p.label provider name for error messages
@@ -73,7 +110,15 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
     name: from ? from.meta.name : null,
   });
 
+  /**
+   * @param {object} def
+   * @param {object} art
+   * @param {"reuse"|"adapted"|"new"} level
+   * @param {ServiceFactory} [from]
+   * @returns {ServiceFactory}
+   */
   function build(def, art, level, from) {
+    /** @param {ServiceItemOptions} [o] */
     const make = (o = {}) => item({ ...o, group: def.group, prop: art.prop, propH: art.propH, serviceId: def.id });
     make.meta = Object.freeze({
       id: def.id, group: def.group, name: def.name, desc: def.desc, refersTo: null,
@@ -90,24 +135,36 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
    * @param {string} def.name full catalog name
    * @param {string} def.desc what it does
    * @param {string} [def.descEn] the same in English (packs with `sources`)
-   * @param {Function} def.prop prop drawer `(ctx, c) => svg`
-   * @param {number} def.propH prop height
-   * @param {Function} [def.from] the service this drawing was adapted from
+   * @param {(ctx: any, c: { x: number, y: number, z: number }) => string} def.prop prop drawer `(ctx, c) => svg`
+   * @param {number} [def.propH] prop height
+   * @param {ServiceFactory} [def.from] the service this drawing was adapted from
+   * @returns {ServiceFactory}
    */
   function service(def) {
     need(def, ["id", "group", "name", "desc", "prop"]);
     return build(def, def, def.from ? "adapted" : "new", def.from);
   }
 
+  /**
+   * @param {ServiceFactory} target
+   * @param {{ group: string, id?: string, name?: string, desc?: string }} def
+   * @returns {ServiceFactory}
+   */
   function reference(target, def) {
     const t = target.meta;
     groupOf(def.group);
+    /** @param {ServiceItemOptions} [o] */
     const make = (o = {}) => target(o);
     make.meta = Object.freeze({ ...t, id: def.id ?? t.id, group: def.group, name: def.name ?? t.name, desc: def.desc ?? t.desc, refersTo: `${t.group}/${t.id}` });
     make.art = target.art;
     return make;
   }
 
+  /**
+   * @param {ServiceFactory} target
+   * @param {{ id: string, group: string, name: string, desc: string, descEn?: string }} def
+   * @returns {ServiceFactory}
+   */
   function reuse(target, def) {
     need(def, ["id", "group", "name", "desc"]);
     return build(def, target.art, "reuse", target);
@@ -119,7 +176,7 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
 /**
  * The registry of a pack: its services in catalog order, a name → factory
  * map for the preview page and the SVG export, and a standalone SVG per name.
- * @param {{provider:string, label:string, groups:ReadonlyArray<{key:string}>, groupOf:Function, lists:Record<string, ReadonlyArray<Function>>}} p
+ * @param {{provider:string, label:string, groups:ReadonlyArray<{key:string}>, groupOf:Function, lists:Record<string, ReadonlyArray<ServiceFactory>>}} p
  */
 export function servicePack({ provider, label, groups, groupOf, lists }) {
   const services = Object.freeze(groups.flatMap((g) => lists[g.key] ?? []));

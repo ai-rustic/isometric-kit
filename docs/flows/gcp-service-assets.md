@@ -1,75 +1,75 @@
-# Dựng asset dịch vụ Google Cloud
+# Google Cloud service assets
 
-> Đang chạy · Cập nhật 10/12/2026 · COMP-964
+> Active · Updated 2026-12-10 · COMP-964
 
-## Mục đích
-Luồng này cho mỗi dịch vụ Google Cloud một hình isometric, cùng phong cách với bộ AWS và Azure. Dịch vụ có cùng chức năng thì dùng lại hình đã có. Ví dụ: Compute Engine dùng lại hình máy chủ của Amazon EC2. Bộ có 225 dịch vụ trong 19 nhóm.
+## Purpose
+This flow gives every Google Cloud service an isometric illustration matching the visual style of the AWS and Azure packs. Services with an equivalent role reuse an existing drawing—for example, Compute Engine reuses Amazon EC2's server drawing. The pack covers 225 services across 19 groups.
 
-## Sơ đồ
+## Diagram
 ```mermaid
 flowchart TD
-  A[Lấy danh mục từ trang chính thức của Google] --> B[Bỏ dịch vụ đã ngừng hoặc đã công bố ngày ngừng]
-  B --> C{Bộ AWS hoặc Azure đã có hình cùng chức năng?}
-  C -- Có, chưa dịch vụ Google Cloud nào dùng --> D[Dùng lại hình, đổi thông tin sang Google Cloud]
-  C -- Gần giống hoặc đã được dùng --> E[Ghép lại từ khối dùng chung, đổi chi tiết chính]
-  C -- Không --> F[Vẽ vật mới gợi ý chức năng]
-  D --> G[Ghi hình gốc vào thông tin dịch vụ]
+  A["Collect catalog from official Google Cloud pages"] --> B["Exclude retired services or services with announced deprecation dates"]
+  B --> C{"AWS or Azure drawing with the same role?"}
+  C -- Yes, unused by Google Cloud --> D["Reuse drawing and bind Google Cloud metadata"]
+  C -- Similar or already used --> E["Adapt from shared primitives with distinct key details"]
+  C -- No --> F["Draw a new prop depicting the function"]
+  D --> G["Record original drawing in service metadata"]
   E --> G
   F --> G
-  G --> H[Trang trưng bày, trang xem thử, file SVG]
-  H --> I[Test và kiểm tra trình duyệt ở theme sáng và tối]
+  G --> H["Showcase, preview sheet, and static SVG export"]
+  H --> I["Run unit tests and browser checks in light and dark themes"]
 ```
 
-## Các bước
-1. **Lấy danh mục** — Nguồn là trang sản phẩm Google Cloud và danh sách sản phẩm trong tài liệu Google Cloud. Tên dịch vụ theo tên chính thức mới nhất.
-2. **Bỏ dịch vụ đã ngừng** — Đọc trang tài liệu, trang sản phẩm và ghi chú phát hành của dịch vụ. Dịch vụ đã có ngày ngừng thì không vẽ.
-3. **Chọn mức** — Xem hình thật trước khi chọn. Hình phải đúng chức năng và không có dấu hiệu riêng của hãng khác.
-4. **Dùng lại hình** — Dịch vụ Google Cloud tham chiếu hình gốc, không chép mã. Tên, chức năng, nhóm và thuộc tính trên SVG là của Google Cloud. Một hình gốc chỉ dùng cho một dịch vụ Google Cloud.
-5. **Chỉnh hoặc vẽ mới** — Hình ghép từ các khối dùng chung của thư viện. Vật nằm trong ô 56 × 56, không có đế, nhãn tên hoặc logo.
-6. **Ghi hình gốc** — Thông tin của mỗi dịch vụ ghi mức (dùng lại, chỉnh, vẽ mới) và tên hình gốc. Hình gốc là hình của bộ đã vẽ ra nó, AWS hoặc Azure.
-7. **Xem và xuất** — Bộ Google Cloud có thẻ riêng trên trang trưng bày, có tìm kiếm và lọc theo nhóm. Lệnh xuất SVG tạo một thư mục riêng cho Google Cloud.
-8. **Kiểm tra** — Test xác nhận đủ dịch vụ, không có hai hình giống hệt trong bộ, và hình AWS và Azure cũ không đổi.
+## Steps
+1. **Collect catalog** — Sourced from the official Google Cloud products page and Google Cloud documentation product list, using the latest official service names.
+2. **Exclude retired services** — Checked product pages, documentation, and release notes; services with an announced shutdown/retirement date are excluded.
+3. **Choose reuse level** — Inspect the actual rendered artwork before selecting. Reused drawings must accurately reflect the function and carry no vendor-specific visual cues.
+4. **Reuse drawings** — Google Cloud services reference the source drawing via `reuse()` without copying geometry code. Name, description, group, and SVG `data-gcp-*` attributes belong to Google Cloud. Each source drawing is reused by at most one Google Cloud service.
+5. **Adapt or draw new** — Composed from the library's shared primitives within the standard 56 × 56 footprint, with no pedestal, embedded label, or vendor logo.
+6. **Record provenance** — Each service's `meta.source` records its level (`reuse`, `adapted`, or `new`) and the originating AWS or Azure drawing.
+7. **Preview and export** — The Google Cloud pack has its own tab in the showcase with search and group filtering, and `npm run export:svg` writes Google Cloud SVGs into a dedicated subdirectory.
+8. **Verification** — Automated tests confirm full catalog coverage, zero duplicate drawings within the pack, and unchanged AWS and Azure drawing fingerprints.
 
-## Nhóm và số dịch vụ
-| Nhóm | Dịch vụ | Dùng lại | Chỉnh | Vẽ mới |
-|---|---|---|---|---|
-| 1. AI and Machine Learning – AI và học máy | 23 | 15 | 6 | 2 |
-| 2. Compute – Điện toán đám mây | 16 | 11 | 5 | 0 |
-| 3. Containers – Container và Kubernetes | 5 | 2 | 3 | 0 |
-| 4. Data Analytics – Phân tích dữ liệu | 18 | 13 | 4 | 1 |
-| 5. Databases – Cơ sở dữ liệu | 9 | 7 | 2 | 0 |
-| 6. Developer Tools – Công cụ phát triển | 16 | 15 | 1 | 0 |
-| 7. Distributed Cloud, Hybrid and Multicloud – Cloud phân tán, hybrid và multicloud | 9 | 7 | 2 | 0 |
-| 8. Industry Specific – Giải pháp theo ngành | 8 | 4 | 3 | 1 |
-| 9. Integration Services – Tích hợp ứng dụng | 7 | 6 | 1 | 0 |
-| 10. Management Tools – Quản trị hạ tầng | 13 | 10 | 3 | 0 |
-| 11. Maps and Geospatial – Bản đồ và không gian địa lý | 2 | 2 | 0 | 0 |
-| 12. Media Services – Truyền thông và video | 3 | 3 | 0 | 0 |
-| 13. Migration – Di chuyển lên cloud | 10 | 8 | 2 | 0 |
-| 14. Networking – Mạng | 24 | 18 | 5 | 1 |
-| 15. Operations – Giám sát và vận hành | 8 | 7 | 1 | 0 |
-| 16. Productivity and Collaboration – Năng suất và cộng tác | 4 | 2 | 2 | 0 |
-| 17. Security and Identity – Bảo mật và danh tính | 36 | 31 | 5 | 0 |
-| 18. Serverless – Ứng dụng serverless | 4 | 4 | 0 | 0 |
-| 19. Storage – Lưu trữ dữ liệu | 10 | 8 | 2 | 0 |
-| **Tổng** | **225** | **173** | **47** | **5** |
+## Groups and service counts
+| Group | Services | Reused | Adapted | New |
+|---|---:|---:|---:|---:|
+| 1. AI and Machine Learning | 23 | 15 | 6 | 2 |
+| 2. Compute | 16 | 11 | 5 | 0 |
+| 3. Containers | 5 | 2 | 3 | 0 |
+| 4. Data Analytics | 18 | 13 | 4 | 1 |
+| 5. Databases | 9 | 7 | 2 | 0 |
+| 6. Developer Tools | 16 | 15 | 1 | 0 |
+| 7. Distributed Cloud, Hybrid and Multicloud | 9 | 7 | 2 | 0 |
+| 8. Industry Specific | 8 | 4 | 3 | 1 |
+| 9. Integration Services | 7 | 6 | 1 | 0 |
+| 10. Management Tools | 13 | 10 | 3 | 0 |
+| 11. Maps and Geospatial | 2 | 2 | 0 | 0 |
+| 12. Media Services | 3 | 3 | 0 | 0 |
+| 13. Migration | 10 | 8 | 2 | 0 |
+| 14. Networking | 24 | 18 | 5 | 1 |
+| 15. Operations | 8 | 7 | 1 | 0 |
+| 16. Productivity and Collaboration | 4 | 2 | 2 | 0 |
+| 17. Security and Identity | 36 | 31 | 5 | 0 |
+| 18. Serverless | 4 | 4 | 0 | 0 |
+| 19. Storage | 10 | 8 | 2 | 0 |
+| **Total** | **225** | **173** | **47** | **5** |
 
-Mỗi nhóm dùng màu của nhóm AWS tương đương. Bộ này không thêm màu mới.
+Each group shares the color material of its corresponding AWS group; this pack adds no new group colors.
 
-## Thêm dịch vụ mới
-1. Tra lại danh mục chính thức và thông báo ngừng dịch vụ.
-2. Chọn mức theo bước 3. Ghi dịch vụ vào file của nhóm và vào danh mục trong test.
-3. Chạy `npm test` và `npm run check:browser`.
+## Adding a new service
+1. Re-check the official catalog and current deprecation/retirement notices.
+2. Select the reuse level per Step 3, then add the service to its group file and the catalog test list.
+3. Run `npm test` and `npm run check:browser`.
 
-## Giới hạn
-- Danh mục đúng tại ngày tra cứu 10/12/2026. Google có thể đổi tên hoặc ngừng dịch vụ sau đó.
-- Chế độ, phiên bản và tính năng con không có hình riêng. Ví dụ: ba chế độ của Firestore là một dịch vụ.
-- Nhóm Web3 của Google không có trong bộ, vì hai dịch vụ của nhóm ngừng ngày 15/12/2026.
-- Nhóm Business Intelligence nằm trong nhóm Data Analytics. Nhóm Distributed Cloud và nhóm Hybrid and Multicloud là một nhóm.
-- Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
-- Sửa một hình AWS hoặc Azure đang được dùng lại thì hình Google Cloud cũng đổi theo.
+## Limitations
+- Catalog accuracy reflects the lookup date of 2026-12-10; Google may rename or retire services afterward.
+- Operating modes, tiers, and sub-features do not get separate drawings (for example, all three Firestore modes share one service entry).
+- Google's Web3 category is omitted because its two services were scheduled for shutdown on 2026-12-15.
+- Business Intelligence is included under Data Analytics; Distributed Cloud and Hybrid & Multicloud are combined into a single group.
+- Drawings do not contain service names; add labels explicitly when composing a scene.
+- Modifying a reused AWS or Azure drawing automatically updates the Google Cloud service that references it.
 
-## Lịch sử thay đổi
-| Ngày | Issue | Thay đổi |
+## Changelog
+| Date | Issue | Change |
 |---|---|---|
-| 10/12 | COMP-964 | Tạo luồng: 225 dịch vụ Google Cloud, 173 hình dùng lại, 47 hình chỉnh, 5 hình vẽ mới |
+| 12/10 | COMP-964 | Initial flow: 225 Google Cloud services (173 reused, 47 adapted, 5 new) |

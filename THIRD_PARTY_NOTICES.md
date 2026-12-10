@@ -1,12 +1,12 @@
 # Third-party notices
 
-isometric-kit học cách làm từ các dự án mã nguồn mở dưới đây. Thông báo giấy phép gốc được giữ nguyên.
+`isometric-kit` draws inspiration and techniques from the open-source projects below. Original license notices are preserved verbatim.
 
 ## hairline — Lucas Marques (MIT)
 
 https://github.com/lucasmarkes/hairline
 
-Dùng: cách dựng khối bo góc (lấy mẫu đường viền bo góc kèm pháp tuyến, chỉ dựng phần tường quay về người xem, đường bao rơi từ hai điểm tiếp tuyến) và quy trình tự kiểm tra bằng trình duyệt (chụp nhiều trạng thái, kiểm lỗi console, kiểm bị cắt khung).
+Used for: rounded solid construction (sampling rounded contours with outward normals, extruding only viewer-facing walls, dropping silhouette outlines from tangent points) and the automated browser verification workflow (multi-state screenshots, console error checks, and framing/clipping checks).
 
 ```
 MIT License
@@ -36,7 +36,7 @@ SOFTWARE.
 
 https://github.com/MrBongoC/ai-iso-skill
 
-Dùng: đặt hình phẳng (chữ, nhãn, chi tiết) lên mặt khối isometric bằng một ma trận SVG.
+Used for: mapping flat 2D artwork (text, labels, details) onto isometric solid faces with a single SVG matrix transform.
 
 ```
 MIT License
@@ -66,7 +66,7 @@ SOFTWARE.
 
 https://github.com/wheresryan22/anatomy
 
-Dùng làm tham khảo về mức chi tiết và cách tự kiểm tra thứ tự vẽ. Không chép mã.
+Used as a reference for level of detail and automated depth-order testing. No code was copied.
 
 ```
 MIT License
@@ -94,4 +94,4 @@ SOFTWARE.
 
 ## JetBrains Mono (SIL Open Font License 1.1)
 
-Font trong `preview/fonts/` dùng cho trang xem thử. Giấy phép: `preview/fonts/OFL.txt`.
+Bundled in `preview/fonts/` for the local preview and showcase pages. License: `preview/fonts/OFL.txt`.

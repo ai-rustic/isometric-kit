@@ -1,83 +1,111 @@
-# Dựng asset dịch vụ AWS
+# AWS service assets
 
-> Đang chạy · Cập nhật 10/12/2026 · COMP-963
+> Active · Updated 2026-12-10 · COMP-963
 
-## Mục đích
-Luồng này vẽ mỗi dịch vụ AWS thành một hình isometric tự vẽ, đứng trên nền như các asset có sẵn. Ví dụ: Lambda là tia chớp trên khối nhỏ, EKS là bánh lái tàu. Nhóm đã có: Compute (23 mục), Containers (10 mục), Storage (18 mục), Databases (18 mục), Networking (28 mục), AI tạo sinh (23 mục), Học máy (18 mục), Phân tích dữ liệu lớn (26 mục), Tích hợp ứng dụng (13 mục), Bảo mật và danh tính (29 mục), Mã hóa và tuân thủ (11 mục), Quản trị hạ tầng (30 mục), Giám sát hệ thống (20 mục), Công cụ phát triển (27 mục), Quản lý chi phí cloud (14 mục), Di chuyển và hiện đại hóa (18 mục), Phát triển Web và Mobile (8 mục), IoT (11 mục), Truyền thông và video (12 mục), Ứng dụng doanh nghiệp (9 mục), Trải nghiệm khách hàng (7 mục), Máy tính và ứng dụng từ xa (7 mục), Hybrid, multicloud và edge (8 mục, trong đó 4 mục tham chiếu), Y tế và khoa học sự sống (7 mục, trong đó 2 mục tham chiếu), Phát triển trò chơi (4 mục), Blockchain (4 mục), Điện toán lượng tử (3 mục), Vệ tinh và không gian (1 mục), Quảng cáo và marketing (5 mục, đều tham chiếu), Hỗ trợ và dịch vụ chuyên nghiệp (13 mục). Đủ cả 30 nhóm trong danh mục, tổng 425 mục.
+## Purpose
+This flow draws every AWS service as a standalone procedural isometric illustration resting on the ground, matching the visual language of the base assets. For example, AWS Lambda is a lightning bolt over a compact block, and Amazon EKS is a ship's helm. Included groups: Compute (23 items), Containers (10 items), Storage (18 items), Databases (18 items), Networking (28 items), Generative AI (23 items), Machine Learning (18 items), Analytics (26 items), Application Integration (13 items), Security & Identity (29 items), Cryptography & Compliance (11 items), Management & Governance (30 items), Monitoring & Observability (20 items), Developer Tools (27 items), Cloud Financial Management (14 items), Migration & Modernization (18 items), Frontend Web & Mobile (8 items), Internet of Things (11 items), Media Services (12 items), Business Applications (9 items), Customer Experience (7 items), End User Computing (7 items), Hybrid, Multicloud & Edge (8 items, including 4 references), Healthcare & Life Sciences (7 items, including 2 references), Game Development (4 items), Blockchain (4 items), Quantum Computing (3 items), Satellite & Space (1 item), Advertising & Marketing (5 items, all references), and Customer Enablement (13 items). All 30 catalog groups are covered, totaling 425 items.
 
-## Sơ đồ
+## Diagram
 ```mermaid
 flowchart TD
-  A[Chọn dịch vụ trong danh mục nhóm] --> B{Đã vẽ ở nhóm số nhỏ hơn?}
-  B -- Có --> E[Tham chiếu asset đã có]
-  B -- Không --> C[Vẽ một vật riêng gợi ý chức năng]
-  C --> H[Ghi vào danh sách nhóm theo thứ tự danh mục]
+  A["Select service from group catalog"] --> B{"Already drawn in an earlier group?"}
+  B -- Yes --> E["Reference existing asset"]
+  B -- No --> C["Draw a dedicated prop depicting its function"]
+  C --> H["Append to group list in catalog order"]
   E --> H
-  H --> I[Trang xem thử: thẻ có hình, tên, chức năng, viền màu nhóm, lọc theo nhóm]
-  I --> J[Test và kiểm tra Chrome headless ở theme sáng và tối]
+  H --> I["Preview sheet: card with artwork, name, description, group color accent, and group filter"]
+  I --> J["Run unit tests and headless Chrome verification in light and dark themes"]
 ```
 
-## Các bước
-1. **Chọn dịch vụ** — Mỗi nhóm có một file mã riêng. Dịch vụ giữ đúng tên và thứ tự trong danh mục. Ký hiệu ⚪ 🟡 🟠 chỉ là thông tin, không đổi cách vẽ.
-2. **Vẽ vật riêng** — Mỗi mục có một vật riêng gợi ý chức năng, kể cả mục ⚪. Ví dụ: Spot Instances là chồng xu và thẻ giá, Nitro Enclaves là két sắt. Vật nằm trong ô 56 × 56 trên nền.
-3. **Dịch vụ trùng nhóm** — Dịch vụ đã vẽ ở nhóm số nhỏ hơn thì nhóm sau chỉ tham chiếu. Thông tin đi kèm ghi nhóm gốc. Ví dụ: ECS Anywhere ở nhóm Hybrid dùng lại hình của nhóm Containers. Nếu tên dịch vụ ở hai nhóm khác nhau, mỗi nhóm giữ tên trong danh mục của mình.
-4. **Danh sách nhóm** — Nhóm mới được ghi vào danh mục chung. Trang xem thử và lệnh xuất SVG tự đọc danh mục này.
-5. **Xem thử** — Trang xem thử có mục "Dịch vụ AWS". Mỗi thẻ có hình, tên dịch vụ và chức năng bên dưới, viền trên màu nhóm. Vùng hình cao bằng nhau, hình đứng trên cạnh dưới, nên tên dịch vụ ở mọi thẻ thẳng hàng. Mọi dòng chữ trong thẻ canh giữa, kể cả dòng xuống hàng. Có bảng 30 màu nhóm và nút lọc theo nhóm.
-6. **Kiểm tra** — Kiểm tra tự động xác nhận: không cắt khung, không có chữ hoặc nhãn trong hình, mọi dòng chữ trong thẻ canh giữa, mỗi dịch vụ có hình khác nhau, không lỗi console. Với mỗi nhóm đã có asset, bộ lọc chỉ hiện thẻ của nhóm đó trên màn hình. Kiểm tra chụp ảnh sáng và tối riêng cho từng nhóm.
+## Steps
+1. **Select services** — Each group lives in its own module file. Services preserve their exact official catalog names and ordering. Catalog markers (⚪ 🟡 🟠) are informational only and do not alter how assets are drawn.
+2. **Draw dedicated props** — Every service gets its own functional illustration, including ⚪ items (for example, Spot Instances is a stack of coins with a price tag; Nitro Enclaves is a vault). Each prop fits inside a 56 × 56 ground footprint.
+3. **Cross-group services** — If a service was already drawn in a lower-numbered group, later groups use `reference()` instead of redrawing it, recording the originating group in metadata (e.g., ECS Anywhere in Hybrid & Edge references Containers). If the service name differs between groups, each group retains its own catalog name.
+4. **Group registry** — New groups are registered in the shared AWS registry. The preview page and SVG export script read this registry automatically.
+5. **Preview** — The preview page includes an "AWS Services" section. Each card shows the illustration, service name, description, and a top accent border in the group color. Artwork frames share a uniform height with objects anchored to the bottom edge so titles align across cards. All text lines—including wrapped lines—are center-aligned. A 30-group color swatch bar and group filter buttons are included.
+6. **Verification** — Automated checks verify: no clipping, no embedded text labels inside service drawings, centered text in preview cards, distinct drawings for every service, and zero console errors. Group filters display only cards from the active group, and browser checks capture dedicated light and dark screenshots for each group.
 
-## Hướng dẫn cho nhóm mới
-1. Sao chép cấu trúc file Compute: phần vẽ vật, phần khai báo dịch vụ, danh sách nhóm theo thứ tự.
-2. Mỗi mục một vật riêng. Không thêm nhãn tên, huy hiệu, thẻ trạng thái hoặc đế vào hình.
-3. Các khối dựng sẵn nằm ở chỗ dùng chung cho mọi nhà cung cấp. Dùng các khối này: máy chủ nhỏ, tấm phẳng có độ dày, thùng hàng, container, chip, khối nét đứt, nhà mái dốc.
-4. Thêm nhóm vào danh mục chung và vào danh sách tên dịch vụ trong test.
-5. Chạy `npm test` và `npm run check:browser`. Đính kèm ảnh sáng và tối của nhóm lên issue. Kiểm tra trình duyệt tự tạo hai ảnh này cho từng nhóm.
-6. Dùng lại hình quen thuộc trong nhóm để người xem nhận ra họ dịch vụ. Ví dụ ở Containers: thùng container là ECS, bánh lái tàu là Kubernetes, nhà mái dốc là hạ tầng riêng. Ở Storage: kệ chứa object là S3, bìa hồ sơ là hệ thống file, ổ cứng là EBS. Ở Databases: khối đĩa chồng là database (xanh cho RDS, tím có vòm sáng cho Aurora), chìa khóa là DynamoDB, thanh RAM là dữ liệu giữ trong bộ nhớ, đồ thị bi và thanh nối là Neptune, đồng hồ là Timestream. Ở Networking: sân có tường rào là VPC, quả địa cầu là mạng toàn cầu, biển chỉ đường là DNS, khối tròn chia đường tới nhiều đích là cân bằng tải, ổ khóa trên đường nối là VPN, cổng vòm mở hai cánh có gói tin đi qua là API Gateway. Ở AI tạo sinh: các lớp đá là Bedrock, robot là AI agent, bình thí nghiệm là SageMaker, ngôi sao bốn cánh là mô hình Nova, bong bóng lời thoại là trợ lý AI. Ở Học máy: kính lúp là đọc hoặc tìm văn bản, micro là nghe giọng nói, loa là đọc thành tiếng, chữ thập đỏ là bản y tế, mạng bi nối bằng sợi là deep learning, hình người là con người tham gia kiểm duyệt. Ở Phân tích dữ liệu lớn: tia lửa trên cụm máy chủ là EMR, nhà kho mái vòm là Redshift, kính lúp trước biểu đồ là OpenSearch, dải khối dữ liệu trôi trên mặt đất là Kinesis, bảng nhiều hàng ô tin nhắn là Kafka (MSK), lọ keo là Glue, hồ nước là data lake, phòng có tường bao là Clean Rooms. Bản serverless của một dịch vụ bay trên vòng nét đứt. Ở Tích hợp ứng dụng: hộp nhỏ có phong bì là tin nhắn, hàng tin nhắn trong rãnh có thành là hàng đợi (SQS), một phong bì tỏa nét đứt tới nhiều nơi nhận là SNS, cây cầu vòm hồng chở khối sự kiện là EventBridge. Các mục họ EventBridge dùng màu hồng của cầu. Bậc thang là workflow (Step Functions). Ở Bảo mật: thẻ danh tính có ảnh chân dung là IAM và họ IAM, khiên màu nhóm là bảo vệ (GuardDuty, Security Hub, Shield), tường gạch là firewall, ổ khóa là thông tin bí mật, khối nhỏ màu đỏ là mối đe dọa hoặc truy cập xấu. Ở Mã hóa và tuân thủ: chìa khóa màu nhóm là khóa mã hóa, tờ chứng chỉ có huy chương là chứng chỉ TLS, ổ khóa là dữ liệu được mã hóa, bìa hồ sơ và bảng kẹp có danh sách tích là kiểm toán và tuân thủ. Ở Quản trị hạ tầng: bánh răng màu nhóm là quản lý (họ Systems Manager), dấu chân là nhật ký hoạt động (CloudTrail), cột kiểu cổ điển là kiến trúc tốt (Well-Architected), màn hình nhiều ô là bảng điều khiển (Console). Ở Giám sát hệ thống: bảng có đường biểu đồ màu nhóm là giám sát (họ CloudWatch), chồng trang có dòng chữ là log, cột cao thấp là số đo, đèn đỏ tỏa tia là cảnh báo, kính lúp là xem kỹ ứng dụng, ngôi sao bốn cánh là AI. Ở Công cụ phát triển: đồ thị nhánh có chấm tròn là kho mã Git, cửa sổ có dòng mã nhiều màu là mã nguồn, dấu "</>" là mã dùng như khối dựng, màn hình tối có dấu nhắc ">" là cửa sổ dòng lệnh, hộp đồ nghề màu nhóm là bộ công cụ gắn vào trình soạn mã, đám mây nhiều quả cầu là đám mây AWS. Ở Quản lý chi phí cloud: đồng xu vàng có dấu "$" là tiền, chồng xu là khoản chi, tờ hóa đơn có mép răng cưa là hóa đơn, bảng biểu đồ màu nhóm là phân tích chi phí, mũi tên xanh chỉ xuống là khoản tiết kiệm. Ở Di chuyển và hiện đại hóa: cung mũi tên màu nhóm bay từ vật bên trái sang vật bên phải là di chuyển, nhà mái dốc là nơi cũ, máy chủ hoặc khối đĩa màu nhóm là nơi mới trên AWS, ngôi sao bốn cánh là họ AWS Transform, bảng có thanh đầu màu nhóm là họ Migration Hub, các mục .NET dùng màu tím mận. Ở Phát triển Web và Mobile: điện thoại đứng là ứng dụng mobile, cửa sổ trình duyệt có thanh đầu màu nhóm là ứng dụng web, họ Amplify ghép hai vật này hoặc dựng trên cửa sổ trình duyệt, ghim màu nhóm trên tấm bản đồ là dữ liệu vị trí. Ở IoT: hộp nhỏ có ăng-ten đầu bi và sóng màu nhóm là thiết bị IoT, khối tròn màu nhóm nối bằng nét đứt tới các thiết bị là trung tâm IoT, nhà máy mái răng cưa là công nghiệp. Ở Truyền thông và video: màn hình tối có tam giác phát màu nhóm là video, dải phim có lỗ ở hai mép là file video, đèn đỏ là phát trực tiếp, máy quay trên chân ba càng là mã hóa trực tiếp, nhà mái dốc là hạ tầng riêng, ngôi sao bốn cánh là AI. Ở Ứng dụng doanh nghiệp: bong bóng lời thoại là tin nhắn, phong bì là email, điện thoại là ứng dụng mobile, đồng xu vàng có dấu "$" là tiền, thùng hàng là hàng hóa trong chuỗi cung ứng, hình người là nhân viên hoặc ứng viên, ngôi sao bốn cánh là AI. Ở Trải nghiệm khách hàng: người đeo tai nghe là nhân viên tổng đài, lá thư có dấu "@" là email, bong bóng lời thoại màu nhóm là tin nhắn gửi khách hàng, thẻ SIM là SMS, chuông là thông báo đẩy, trái tim là mạng xã hội, ống nghe điện thoại là giọng nói. Ở Máy tính và ứng dụng từ xa: màn hình có hình nền màu nhóm và thanh tác vụ là desktop ảo, đám mây trắng là đám mây AWS, thùng máy đứng là cả một máy tính từ xa, ô nhỏ có biểu tượng là ứng dụng, card đồ họa có quạt là hiệu năng cao. Ở Hybrid, multicloud và edge: máy chủ màu nhóm là hạ tầng AWS đặt ngoài Region, đám mây trắng trên máy chủ là AWS, nhà mái đỏ là nơi của khách hàng, cột có tấm ăng-ten là mạng viễn thông. Ở Y tế và khoa học sự sống: chữ thập đỏ là y tế, đường nhịp tim là dữ liệu bệnh nhân, chuỗi xoắn kép là gene, người áo trắng đeo ống nghe là bác sĩ, robot là AI agent, ngôi sao bốn cánh là AI. Ở Phát triển trò chơi: tay cầm chơi game là người chơi, máy chủ màu nhóm là game server, thế giới khối vuông là trò chơi đang chạy, đám mây trắng là AWS, quân cờ xanh và đỏ là người chơi của hai đội. Ở Blockchain: khối vuông hồng có tờ bản ghi là một khối dữ liệu, mắt xích kim loại nối các khối thành chuỗi, các khối nối bằng thanh là mạng blockchain. Ở Điện toán lượng tử: các đĩa vàng treo nhỏ dần xuống dưới, có chip tím ở đầu, là máy lượng tử; máy chủ xám là máy tính cổ điển; hình nét đứt trong luồng sáng là bản mô phỏng. Ở Vệ tinh và không gian: chảo ăng-ten lớn viền màu nhóm là trạm mặt đất, hộp vàng có hai tấm pin mặt trời xanh là vệ tinh, tủ máy chủ là nơi điều khiển và nhận dữ liệu. Ở Hỗ trợ và dịch vụ chuyên nghiệp: phao cứu sinh đỏ trắng là AWS Support, mũ tốt nghiệp là học tập, bong bóng có dấu "?" và bong bóng có dấu tích là câu hỏi và câu trả lời (họ re:Post), hai mảnh ghép khớp nhau là đối tác, người đội mũ bảo hộ là kỹ sư làm việc tại chỗ của khách hàng, ngôi sao bốn cánh là AI.
-7. Hai vật ở hai đầu một đường nối thì đặt sang trái và sang phải màn hình. Không đặt theo đường chéo từ sau ra trước, vì hai vật sẽ chồng lên nhau.
-8. Đổi một hình có chủ đích thì chạy `node scripts/snapshot-drawings.mjs` và commit dấu vân tay mới. Một số hình AWS cũng được bộ Azure và bộ Google Cloud dùng lại.
+## Guidelines for adding a new group
+1. Copy the structure of the Compute module: prop drawers, service declarations, and the ordered group array.
+2. Give every item a distinct drawing. Never embed service name labels, badges, status tags, or pedestals inside the drawing.
+3. Shared primitives live in the cross-provider shared module (`src/assets/shared/parts.js`). Reuse primitives such as mini servers, extruded plates, crates, shipping containers, chips, dashed blocks, and pitched-roof buildings.
+4. Register the group in the AWS index and add its service names to the test suite.
+5. Run `npm test` and `npm run check:browser`. Attach the group's light and dark screenshots (auto-generated by the browser check) to the issue.
+6. Reuse recognizable visual motifs within each group so viewers can identify service families immediately:
+   - **Containers**: shipping container = ECS, ship's helm = Kubernetes, pitched-roof house = on-premises infrastructure.
+   - **Storage**: object storage shelf = S3, file folder = file systems, hard drive = EBS.
+   - **Databases**: stacked disk cylinder = database (blue for RDS, purple with glowing dome for Aurora), key = DynamoDB, RAM stick = in-memory data, node-and-edge graph = Neptune, clock = Timestream.
+   - **Networking**: fenced courtyard = VPC, globe = global network, signpost = DNS, round hub branching to multiple targets = load balancer, padlock on link = VPN, arched double-door gate with passing packets = API Gateway.
+   - **Generative AI**: layered bedrock strata = Bedrock, robot = AI agent, lab flask = SageMaker, four-point star = Nova models, speech bubble = AI assistant.
+   - **Machine Learning**: magnifying glass = text reading/search, microphone = speech recognition, speaker = text-to-speech, red cross = medical edition, connected node web = deep learning, human figure = human-in-the-loop review.
+   - **Analytics**: sparks over server cluster = EMR, domed warehouse = Redshift, magnifying glass in front of chart = OpenSearch, streaming data blocks along ground = Kinesis, multi-row message board = Kafka (MSK), glue bottle = Glue, water pond = data lake, walled room = Clean Rooms. Serverless variants float above a dashed ring.
+   - **Application Integration**: compact box with envelope = message, row of messages inside a walled channel = queue (SQS), envelope radiating dashed lines to multiple receivers = SNS, pink arched bridge carrying event blocks = EventBridge (EventBridge family shares the bridge pink), stepped stairs = workflow (Step Functions).
+   - **Security & Identity**: ID badge with portrait = IAM and IAM family, group-colored shield = protection (GuardDuty, Security Hub, Shield), brick wall = firewall, padlock = secrets, small red block = threat or malicious access.
+   - **Cryptography & Compliance**: group-colored key = encryption key, certificate with medal = TLS certificate, padlock = encrypted data, folder and clipboard checklist = auditing and compliance.
+   - **Management & Governance**: group-colored gear = management (Systems Manager family), footprints = activity trail (CloudTrail), classical column = Well-Architected, multi-pane screen = Console.
+   - **Monitoring & Observability**: group-colored line chart panel = monitoring (CloudWatch family), stacked text pages = logs, bar chart columns = metrics, glowing red beacon = alarms, magnifying glass = deep application inspection, four-point star = AI.
+   - **Developer Tools**: branching node graph = Git repository, window with syntax-colored code lines = source code, `</>` mark = code as a building block, dark terminal with `>` prompt = CLI, group-colored toolbox = IDE toolkit, multi-sphere cloud = AWS cloud.
+   - **Cloud Financial Management**: gold coin with `$` = money, coin stack = spend, serrated-edge receipt = billing invoice, group-colored chart board = cost analysis, downward green arrow = savings.
+   - **Migration & Modernization**: group-colored arched arrow flying from left object to right object = migration, pitched-roof house = legacy environment, group-colored server or disk = target on AWS, four-point star = AWS Transform family, panel with group-colored header bar = Migration Hub family, plum color = .NET offerings.
+   - **Frontend Web & Mobile**: upright phone = mobile app, browser window with group-colored title bar = web app, Amplify family combines both or builds on the browser window, group-colored pin on map plate = location data.
+   - **Internet of Things**: small box with ball-tip antenna and group-colored waves = IoT device, round group-colored hub linked via dashed lines to devices = IoT hub, sawtooth-roof factory = industrial IoT.
+   - **Media Services**: dark screen with group-colored play triangle = video, sprocketed filmstrip = video file, red tally light = live broadcast, tripod camera = live encoding, pitched-roof house = on-premises infrastructure, four-point star = AI.
+   - **Business Applications**: speech bubble = messaging, envelope = email, phone = mobile app, gold `$` coin = money, crate = supply chain goods, human figure = employee or candidate, four-point star = AI.
+   - **Customer Experience**: headset agent = contact center agent, `@` letter = email, group-colored speech bubble = customer message, SIM card = SMS, bell = push notification, heart = social media, phone handset = voice.
+   - **End User Computing**: monitor with group-colored wallpaper and taskbar = virtual desktop, white cloud = AWS cloud, tower PC = full remote workstation, small icon tile = application, dual-fan GPU card = high performance.
+   - **Hybrid, Multicloud & Edge**: group-colored server = AWS infrastructure outside a Region, white cloud atop server = AWS, red-roofed building = customer premises, antenna mast = telecom network.
+   - **Healthcare & Life Sciences**: red cross = healthcare, heartbeat waveform = patient data, double helix = genomics, doctor in white coat with stethoscope = clinician, robot = AI agent, four-point star = AI.
+   - **Game Development**: gamepad = player, group-colored server = game server, voxel block world = live game, white cloud = AWS, blue and red pawns = opposing teams.
+   - **Blockchain**: pink cube with ledger sheet = data block, metal chain links = blockchain, bar-connected blocks = blockchain network.
+   - **Quantum Computing**: descending golden cryostat disks topped with a purple chip = quantum computer, gray server = classical computer, dashed outline inside a light beam = simulator.
+   - **Satellite & Space**: large group-colored parabolic dish = ground station, gold box with two blue solar wings = satellite, server rack = mission control and downlink receiver.
+   - **Customer Enablement**: red-and-white lifebuoy = AWS Support, mortarboard cap = training, `?` bubble and checkmark bubble = Q&A (re:Post family), interlocking puzzle pieces = partners, hard-hat engineer = on-site customer engineer, four-point star = AI.
+7. When connecting two objects with a link, position them left-to-right across screen space rather than diagonally back-to-front so they do not occlude one another.
+8. Whenever you intentionally modify an existing drawing, run `node scripts/snapshot-drawings.mjs` and commit the updated fingerprints. Several AWS drawings are also reused by the Azure and Google Cloud packs.
 
-## Giới hạn
-- Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
-- Tấm phẳng có độ dày chỉ vẽ đúng khi tấm mỏng. Hình lõm dày có thể sai thứ tự che.
+## Limitations
+- Service drawings do not contain service names; add labels explicitly when composing a scene.
+- Extruded flat plates render cleanly only when thin; thick concave shapes can exhibit depth-order artifacts.
 
-## Lịch sử thay đổi
-| Ngày | Issue | Thay đổi |
+## Changelog
+| Date | Issue | Change |
 |---|---|---|
-| 10/12 | COMP-963 | Khối vẽ và cơ chế khai báo chuyển ra chỗ dùng chung cho nhiều nhà cung cấp. Test giữ dấu vân tay của mọi hình cũ. Hình không đổi |
-| 10/12 | COMP-961 | Theo góp ý của member: API Gateway dùng cổng vòm có hai trụ và hai cánh mở, thay cho khung hai cột một xà |
-| 10/12 | COMP-937 | Thêm 13 asset Hỗ trợ và dịch vụ chuyên nghiệp. Đủ 30 nhóm, 425 mục |
-| 10/12 | COMP-936 | Thêm nhóm Quảng cáo và marketing: 5 mục, đều tham chiếu nhóm trước |
-| 10/12 | COMP-935 | Thêm 1 asset Vệ tinh và không gian |
-| 10/12 | COMP-934 | Thêm 3 asset Điện toán lượng tử |
-| 10/12 | COMP-933 | Thêm 4 asset Blockchain |
-| 10/12 | COMP-932 | Thêm 4 asset Phát triển trò chơi |
-| 10/12 | COMP-931 | Thêm nhóm Y tế và khoa học sự sống: 5 asset mới, 2 mục tham chiếu nhóm Học máy |
-| 10/12 | COMP-930 | Thêm nhóm Hybrid, multicloud và edge: 4 asset mới, 4 mục tham chiếu nhóm trước |
-| 10/12 | COMP-929 | Thêm 7 asset Máy tính và ứng dụng từ xa |
-| 10/12 | COMP-928 | Thêm 7 asset Trải nghiệm khách hàng |
-| 09/12 | COMP-927 | Thêm 9 asset Ứng dụng doanh nghiệp |
-| 09/12 | COMP-926 | Thêm 12 asset Truyền thông và video |
-| 09/12 | COMP-925 | Thêm 11 asset IoT |
-| 09/12 | COMP-924 | Thêm 8 asset Phát triển Web và Mobile |
-| 09/12 | COMP-923 | Thêm 18 asset Di chuyển và hiện đại hóa |
-| 09/12 | COMP-922 | Thêm 14 asset Quản lý chi phí cloud |
-| 09/12 | COMP-921 | Thêm 27 asset Công cụ phát triển |
-| 09/12 | COMP-920 | Thêm 20 asset Giám sát hệ thống |
-| 08/12 | COMP-919 | Thêm 30 asset Quản trị hạ tầng |
-| 08/12 | COMP-918 | Thêm 11 asset Mã hóa và tuân thủ |
-| 08/12 | COMP-917 | Theo góp ý của member: IAM, Cognito, Verified Permissions bỏ hình người. Vẽ lại IAM Roles Anywhere và Firewall Manager |
-| 08/12 | COMP-917 | Thêm 29 asset Bảo mật và danh tính |
-| 08/12 | COMP-916 | Thêm 13 asset Tích hợp ứng dụng |
-| 08/12 | COMP-915 | Thêm 26 asset Phân tích dữ liệu lớn |
-| 08/12 | COMP-914 | Theo góp ý của member: mã asset xuống hàng vẫn canh giữa thẻ |
-| 08/12 | COMP-914 | Thêm 18 asset Học máy |
-| 08/12 | COMP-913 | Thêm 23 asset AI tạo sinh |
-| 08/12 | COMP-912 | Theo góp ý của member: PrivateLink dùng ống dẫn đi thẳng từ máy chủ này sang máy chủ kia |
-| 08/12 | COMP-912 | Thêm 28 asset Networking |
-| 08/12 | COMP-911 | Thêm 18 asset Databases |
-| 08/12 | COMP-910 | Theo quyết định của member: S3 và các mục họ S3 dùng kệ chứa object thay cho cái xô. Recycle Bin dùng thùng vuông |
-| 08/12 | COMP-910 | Thêm 18 asset Storage. Nhà mái dốc thành khối dựng sẵn dùng chung |
-| 08/12 | COMP-909 | Tên dịch vụ ở mọi thẻ thẳng hàng |
-| 08/12 | COMP-909 | Thêm 10 asset Containers. Sửa lỗi bộ lọc nhóm không ẩn thẻ trên màn hình. Kiểm tra bộ lọc và chụp ảnh cho từng nhóm |
-| 08/12 | COMP-908 | Theo quyết định của member: bỏ nhãn tên, đế, huy hiệu ⚪ và thẻ trạng thái. Mỗi mục ⚪ có vật riêng |
-| 08/12 | COMP-908 | Bỏ đế mặc định. Đế thành tùy chọn |
-| 08/12 | COMP-908 | Tạo luồng: khung chung, bảng 30 màu nhóm, 23 asset Compute, mục AWS trên trang xem thử |
+| 12/10 | COMP-963 | Extracted shared primitives and service-kit helpers for multi-provider reuse; added regression fingerprint tests confirming zero visual drift |
+| 12/10 | COMP-961 | Updated API Gateway per member feedback to an arched double-pillar gate with opening doors instead of a two-post beam frame |
+| 12/10 | COMP-937 | Added 13 Customer Enablement assets, completing all 30 groups (425 items total) |
+| 12/10 | COMP-936 | Added Advertising & Marketing group: 5 items, all referencing earlier groups |
+| 12/10 | COMP-935 | Added 1 Satellite & Space asset |
+| 12/10 | COMP-934 | Added 3 Quantum Computing assets |
+| 12/10 | COMP-933 | Added 4 Blockchain assets |
+| 12/10 | COMP-932 | Added 4 Game Development assets |
+| 12/10 | COMP-931 | Added Healthcare & Life Sciences group: 5 new assets and 2 references to Machine Learning |
+| 12/10 | COMP-930 | Added Hybrid, Multicloud & Edge group: 4 new assets and 4 references to earlier groups |
+| 12/10 | COMP-929 | Added 7 End User Computing assets |
+| 12/10 | COMP-928 | Added 7 Customer Experience assets |
+| 12/09 | COMP-927 | Added 9 Business Applications assets |
+| 12/09 | COMP-926 | Added 12 Media Services assets |
+| 12/09 | COMP-925 | Added 11 Internet of Things assets |
+| 12/09 | COMP-924 | Added 8 Frontend Web & Mobile assets |
+| 12/09 | COMP-923 | Added 18 Migration & Modernization assets |
+| 12/09 | COMP-922 | Added 14 Cloud Financial Management assets |
+| 12/09 | COMP-921 | Added 27 Developer Tools assets |
+| 12/09 | COMP-920 | Added 20 Monitoring & Observability assets |
+| 12/08 | COMP-919 | Added 30 Management & Governance assets |
+| 12/08 | COMP-918 | Added 11 Cryptography & Compliance assets |
+| 12/08 | COMP-917 | Updated IAM, Cognito, and Verified Permissions per member feedback (removed human figures); redrew IAM Roles Anywhere and Firewall Manager |
+| 12/08 | COMP-917 | Added 29 Security & Identity assets |
+| 12/08 | COMP-916 | Added 13 Application Integration assets |
+| 12/08 | COMP-915 | Added 26 Analytics assets |
+| 12/08 | COMP-914 | Fixed wrapped asset slugs to stay center-aligned inside preview cards per member feedback |
+| 12/08 | COMP-914 | Added 18 Machine Learning assets |
+| 12/08 | COMP-913 | Added 23 Generative AI assets |
+| 12/08 | COMP-912 | Updated PrivateLink per member feedback to use a direct duct running from one server into the other |
+| 12/08 | COMP-912 | Added 28 Networking assets |
+| 12/08 | COMP-911 | Added 18 Databases assets |
+| 12/08 | COMP-910 | Updated S3 and S3-family assets per member decision to use an object storage shelf instead of a bucket; Recycle Bin uses a square bin |
+| 12/08 | COMP-910 | Added 18 Storage assets; promoted pitched-roof house to a shared primitive |
+| 12/08 | COMP-909 | Aligned service titles horizontally across all preview cards |
+| 12/08 | COMP-909 | Added 10 Containers assets; fixed group filter hiding cards; added per-group filter checks and screenshots |
+| 12/08 | COMP-908 | Removed embedded labels, pedestals, ⚪ badges, and status tags per member decision; gave every ⚪ item its own prop |
+| 12/08 | COMP-908 | Made pedestal base optional instead of default |
+| 12/08 | COMP-908 | Initial flow: shared frame, 30-group color palette, 23 Compute assets, and AWS section on the preview page |

@@ -1,96 +1,100 @@
 # @ai-rustic/isometric-kit
 
-Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn và bộ minh họa dịch vụ AWS (30 nhóm), Azure (19 nhóm) và Google Cloud (19 nhóm). Có theme sáng và tối.
+Procedural 30° isometric SVG asset library for visual explainers and architecture diagrams: rounded solids with crisp thin ink outlines, pastel materials, warm cream paper ground, pill labels, characters on circular pedestals, and cloud architecture illustrations for AWS (30 groups), Azure (19 groups), and Google Cloud (19 groups). Supports both light and dark themes.
 
-Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy (`0 dependencies`). Chạy được trong trình duyệt và trong Node (`>= 18`).
+Written in pure JavaScript (ES modules) with `0` runtime dependencies and bundled TypeScript declarations (`.d.ts`) for every subpath export. Runs in both browsers and Node.js (`>= 18`).
 
-## Cài đặt
+## Installation
 
 ```bash
 npm install @ai-rustic/isometric-kit
 ```
 
-## Cách dùng
+## Usage
 
 ```js
 import { toSVG, serverRack, bank, character, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";
 
-// Một asset: hàm trả về một "item"; toSVG biến item thành chuỗi SVG.
+// Single asset: each factory returns a scene item; toSVG renders it to an SVG string.
 const svg = toSVG(serverRack());
 
-// Ghép cảnh: thứ tự vẽ theo chiều sâu và khung hình được tính tự động.
+// Composing a scene: depth sorting and frame bounds are calculated automatically.
 const scene = toSVG([
   character({ preset: "user", x: 0, y: 120 }),
   serverRack({ x: 90, y: 40 }),
   bank({ x: 200, y: -20 }),
   arrow({ from: [0, 120, 30], to: [109, 74, 50], lift: 10 }),
-  pill({ at: [0, 120, 0], offset: [0, 26], text: "người dùng", icon: "user" }),
+  pill({ at: [0, 120, 0], offset: [0, 26], text: "user", icon: "user" }),
 ], { grid: true, background: true });
 
-// Màu dùng biến CSS --iso-*. Thêm một lần vào trang:
+// Live SVGs use --iso-* CSS custom properties. Inject the theme stylesheet once:
 document.head.insertAdjacentHTML("beforeend", `<style>${themeCSS()}</style>`);
-// Theme tối: đặt data-iso-theme="dark" trên phần tử cha.
+// Dark theme: set data-iso-theme="dark" on an ancestor element.
 ```
 
-File SVG tĩnh (không cần CSS): `toSVG(item, { theme: "light" | "dark" })`.
+Static SVG export (plain hex colors, no CSS required): `toSVG(item, { theme: "light" | "dark" })`.
 
-Asset dịch vụ AWS: mỗi dịch vụ là một hàm, trả về một vật như các asset khác. Hình không có nhãn; thêm `pill(...)` khi cần.
+AWS service assets: every service is a factory function returning a scene item just like the base assets. Drawings carry no labels; add `pill(...)` when needed.
 
 ```js
 import { toSVG, awsEc2, awsLambda, AWS_CATALOG, awsAssetSVG } from "@ai-rustic/isometric-kit";
+
 const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 120, y: 0 })]);
 awsLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", refersTo }
 ```
 
-Asset dịch vụ Azure có cùng cách dùng. Dịch vụ cùng chức năng với AWS dùng lại hình AWS; `meta.source` ghi hình gốc.
+Azure service assets follow the same API. Services with the same role as an AWS service reuse the AWS drawing; `meta.source` records the original drawing.
 
 ```js
 import { toSVG, azureFunctions, azureCosmosDb, AZURE_CATALOG, azureAssetSVG } from "@ai-rustic/isometric-kit";
+
 const svg = toSVG([azureFunctions({ x: 0, y: 0 }), azureCosmosDb({ x: 120, y: 0 })]);
 azureFunctions.meta; // { id, name: "Azure Functions", desc, descEn, group: "compute", refersTo, source: { level: "reuse", from: "aws/compute/lambda", name: "AWS Lambda" } }
 ```
 
-Asset dịch vụ Google Cloud cũng vậy. Dịch vụ cùng chức năng dùng lại hình AWS hoặc Azure.
+Google Cloud service assets work the same way. Services with the same role reuse an AWS or Azure drawing.
 
 ```js
 import { toSVG, gcpCloudRun, gcpModelGarden, GCP_CATALOG, gcpAssetSVG } from "@ai-rustic/isometric-kit";
+
 const svg = toSVG([gcpCloudRun({ x: 0, y: 0 }), gcpModelGarden({ x: 120, y: 0 })]);
 gcpCloudRun.meta.source; // { level: "reuse", from: "aws/compute/app-runner", name: "AWS App Runner" }
 ```
 
-Cách thêm nhóm hoặc dịch vụ: `docs/flows/aws-service-assets.md`, `docs/flows/azure-service-assets.md` và `docs/flows/gcp-service-assets.md`.
+To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](docs/flows/azure-service-assets.md), and [docs/flows/gcp-service-assets.md](docs/flows/gcp-service-assets.md).
 
-> **Nhãn hiệu.** Tên các dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết. Microsoft, Azure và tên các sản phẩm, dịch vụ của Microsoft là nhãn hiệu của nhóm công ty Microsoft. Google, Google Cloud và tên các sản phẩm, dịch vụ của Google là nhãn hiệu của Google LLC. Mọi tên sản phẩm, dịch vụ và nhãn hiệu bên thứ ba khác (như Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes...) thuộc quyền sở hữu của chủ sở hữu tương ứng. Bộ asset trong repo này là hình minh họa tự vẽ theo chức năng, không chứa file icon gốc hay logo của các hãng. Dự án này không liên kết với và không được xác nhận bởi Amazon, Microsoft, Google hay bất kỳ chủ sở hữu nhãn hiệu nào được nêu tên.
+> **Trademarks.** Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. All other third-party product names, services, and trademarks (such as Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes, etc.) are the property of their respective owners. The assets in this repository are original procedural illustrations depicting functionality and contain no official vendor icons or logos. This project is not affiliated with or endorsed by Amazon, Microsoft, Google, or any trademark owner mentioned.
 
-Cảnh nhiều bước có nút Trước/Sau:
+Multi-step interactive scene with Back/Next controls:
 
 ```js
 import { mountStepScene, secureMessage } from "@ai-rustic/isometric-kit";
+
 mountStepScene(document.querySelector("#demo"), secureMessage);
 ```
 
-## Subpath exports (import gọn)
+## Subpath exports (tree-shakeable imports)
 
-Thay vì import toàn bộ gói (gồm cả 425 dịch vụ AWS, 188 dịch vụ Azure và 225 dịch vụ Google Cloud), bạn có thể import đúng phần cần dùng:
+Instead of importing the full package (all 425 AWS services, 188 Azure services, and 225 Google Cloud services), import only what you need:
 
-| Import path | Nội dung |
+| Import path | Contents |
 |---|---|
-| `@ai-rustic/isometric-kit` | Toàn bộ thư viện (core + base assets + AWS + Azure + Google Cloud + scenes) |
-| `@ai-rustic/isometric-kit/core` | Chỉ lõi vẽ: phép chiếu, hình khối, bảng màu, ghép cảnh |
-| `@ai-rustic/isometric-kit/assets/base` | Chỉ bộ asset cơ bản (không nạp bộ dịch vụ nào) |
-| `@ai-rustic/isometric-kit/assets` | Toàn bộ asset (cơ bản + AWS + Azure + Google Cloud) |
-| `@ai-rustic/isometric-kit/aws` | Toàn bộ 30 nhóm dịch vụ AWS |
-| `@ai-rustic/isometric-kit/aws/groups` | Danh sách `AWS_GROUPS` và `awsGroup` |
-| `@ai-rustic/isometric-kit/aws/<group>` | Chỉ một nhóm dịch vụ AWS (vd: `compute`, `networking`, `developer-tools`, ...) |
-| `@ai-rustic/isometric-kit/azure` | Toàn bộ 19 nhóm dịch vụ Azure |
-| `@ai-rustic/isometric-kit/azure/groups` | Danh sách `AZURE_GROUPS` và `azureGroup` |
-| `@ai-rustic/isometric-kit/azure/<group>` | Chỉ một nhóm dịch vụ Azure (vd: `compute`, `identity`, `devops`, ...) |
-| `@ai-rustic/isometric-kit/gcp` | Toàn bộ 19 nhóm dịch vụ Google Cloud |
-| `@ai-rustic/isometric-kit/gcp/groups` | Danh sách `GCP_GROUPS` và `gcpGroup` |
-| `@ai-rustic/isometric-kit/gcp/<group>` | Chỉ một nhóm dịch vụ Google Cloud (vd: `compute`, `serverless`, `data-analytics`, ...) |
-| `@ai-rustic/isometric-kit/scenes` | Trình chạy cảnh nhiều bước (`mountStepScene`, `stepSVG`, `secureMessage`) |
+| `@ai-rustic/isometric-kit` | Full library (core + base assets + AWS + Azure + Google Cloud + scenes) |
+| `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder |
+| `@ai-rustic/isometric-kit/assets/base` | Base assets only (no cloud provider packs loaded) |
+| `@ai-rustic/isometric-kit/assets` | All assets (base + AWS + Azure + Google Cloud) |
+| `@ai-rustic/isometric-kit/aws` | All 30 AWS service groups |
+| `@ai-rustic/isometric-kit/aws/groups` | `AWS_GROUPS` list and `awsGroup` lookup |
+| `@ai-rustic/isometric-kit/aws/<group>` | Single AWS service group (e.g., `compute`, `networking`, `developer-tools`, …) |
+| `@ai-rustic/isometric-kit/azure` | All 19 Azure service groups |
+| `@ai-rustic/isometric-kit/azure/groups` | `AZURE_GROUPS` list and `azureGroup` lookup |
+| `@ai-rustic/isometric-kit/azure/<group>` | Single Azure service group (e.g., `compute`, `identity`, `devops`, …) |
+| `@ai-rustic/isometric-kit/gcp` | All 19 Google Cloud service groups |
+| `@ai-rustic/isometric-kit/gcp/groups` | `GCP_GROUPS` list and `gcpGroup` lookup |
+| `@ai-rustic/isometric-kit/gcp/<group>` | Single Google Cloud service group (e.g., `compute`, `serverless`, `data-analytics`, …) |
+| `@ai-rustic/isometric-kit/scenes` | Step scene player (`mountStepScene`, `stepSVG`, `secureMessage`) |
 
-Ví dụ chỉ nạp lõi và nhóm Compute:
+Example importing only the core engine and the AWS Compute group:
 
 ```js
 import { toSVG } from "@ai-rustic/isometric-kit/core";
@@ -99,45 +103,50 @@ import { awsEc2, awsLambda } from "@ai-rustic/isometric-kit/aws/compute";
 const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 120, y: 0 })], { theme: "light" });
 ```
 
-## Phát triển cục bộ
+## TypeScript
+
+Type declarations (`.d.ts`) are emitted from JSDoc annotations in `src/` into `dist/types/` via `npm run build:types` (and run automatically on `prepack` and `prepublishOnly`). Every entry point in `package.json#exports` includes matching `"types"` declarations.
+
+## Local development
 
 ```bash
-npm install            # chỉ cài công cụ kiểm tra trình duyệt (playwright-core)
-npm test               # test lõi vẽ, xuất SVG và subpath exports
-npm run preview        # mở showcase tại http://127.0.0.1:5178/ (và /preview/)
-npm run export:svg     # ghi file .svg tĩnh vào dist/svg/<theme>/
-npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp vào artifacts/
+npm install            # installs dev tools (playwright-core, typescript)
+npm run build:types    # emit TypeScript declarations into dist/types/
+npm test               # run core, SVG export, and subpath export tests
+npm run preview        # start showcase server at http://127.0.0.1:5178/ (and /preview/)
+npm run export:svg     # write static .svg files to dist/svg/<theme>/
+npm run check:browser  # run headless Chrome verification; screenshots saved to artifacts/
 ```
 
-## Cấu trúc
+## Project structure
 
-| Thư mục | Nội dung |
+| Directory | Contents |
 |---|---|
-| `src/core` | Phép chiếu 30°, bảng màu và theme, khối bo góc, trụ, khối đa diện, cầu, bóng đổ, đặt nội dung lên mặt khối, thứ tự vẽ, ghép cảnh |
-| `src/assets` | Asset cơ bản (`base.js`): rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
-| `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ theo chức năng, bảng 30 màu nhóm, mỗi nhóm một file |
-| `src/assets/azure` | Asset dịch vụ Azure: dùng lại hình AWS khi cùng chức năng, mỗi nhóm một file |
-| `src/assets/gcp` | Asset dịch vụ Google Cloud: dùng lại hình AWS hoặc Azure khi cùng chức năng, mỗi nhóm một file |
-| `src/assets/shared` | Khối vẽ và cơ chế khai báo dịch vụ dùng chung cho mọi nhà cung cấp |
-| `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
-| `preview` | Trang xem thử mọi asset trên nền sáng và tối |
-| `scripts` | Xuất SVG, máy chủ xem thử, tự kiểm tra trình duyệt |
-| `test` | Test của lõi vẽ và exports (chạy bằng `node --test`) |
-| `docs/flows` | Tài liệu luồng |
+| `src/core` | 30° projection, palette and themes, rounded boxes, cylinders, polyhedra, spheres, ground shadows, face transforms, depth sorting, scene builder |
+| `src/assets` | Base assets (`base.js`): server rack, bank, characters (4 presets), envelopes, packets, padlocks, pill labels, dashed arrows, icons |
+| `src/assets/aws` | AWS service assets: custom procedural illustrations by function, 30-group palette, one file per group |
+| `src/assets/azure` | Azure service assets: reuses AWS drawings for equivalent roles, one file per group |
+| `src/assets/gcp` | Google Cloud service assets: reuses AWS or Azure drawings for equivalent roles, one file per group |
+| `src/assets/shared` | Shared geometry primitives and service-pack declaration kit used across providers |
+| `src/scenes` | Multi-step scene player and the sample "secure message" scene |
+| `preview` | Preview sheet rendering every asset on light and dark backgrounds |
+| `scripts` | Type declaration build, SVG exporter, local preview server, headless browser checks |
+| `test` | Unit, regression, XML validity, and export tests (`node --test`) |
+| `docs/flows` | Workflow and architecture documentation |
 
-## Quy ước toạ độ
+## Coordinate convention
 
-- `+x` đi xuống bên phải, `+y` đi xuống bên trái, `+z` đi lên.
-- Người xem thấy mặt trên, mặt trái (`+y`) và mặt phải (`+x`).
-- Một đơn vị thế giới gần bằng một pixel màn hình.
+- `+x` points down-right, `+y` points down-left, `+z` points up.
+- The viewer sees the top face, left face (`+y`), and right face (`+x`).
+- One world unit is approximately one screen pixel.
 
-## Giới hạn
+## Limitations
 
-- File SVG tĩnh không nhúng font. Máy không có JetBrains Mono sẽ dùng font monospace khác.
-- Thứ tự vẽ dựa trên hộp bao của từng vật. Hai vật có hộp bao giao nhau được xếp theo tâm, có thể sai ở ca hiếm.
+- Static SVG exports do not embed font binaries. Systems without JetBrains Mono fall back to another monospace font.
+- Depth sorting operates on item bounding boxes. Two items with intersecting bounding boxes fall back to center ordering, which may misorder rare overlap cases.
 
-## Giấy phép
+## License
 
-Phát hành theo giấy phép **MIT** — xem [LICENSE](LICENSE).
+Released under the **MIT** license — see [LICENSE](LICENSE).
 
-Thông báo giấy phép bên thứ ba: xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (hairline, ai-iso-skill, anatomy — MIT; JetBrains Mono — SIL OFL 1.1).
+Third-party license notices: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`hairline`, `ai-iso-skill`, `anatomy` — MIT; JetBrains Mono — SIL OFL 1.1).

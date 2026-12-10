@@ -1,40 +1,40 @@
-# Dựng cảnh isometric
+# Isometric scene rendering
 
-> Đang chạy · Cập nhật 10/12/2026 · COMP-959
+> Active · Updated 2026-12-10 · COMP-959
 
-## Mục đích
-Luồng này biến một danh sách vật (máy chủ, ngân hàng, nhân vật, nhãn, mũi tên) thành một hình SVG hoàn chỉnh. Ví dụ: cảnh “người dùng gửi thư qua máy chủ tới ngân hàng” có 3 bước, người xem bấm Trước/Sau để xem.
+## Purpose
+This flow transforms a list of items (servers, banks, characters, labels, arrows) into a complete SVG illustration. For example, the "user sends a message through a server to a bank" scene has 3 steps that the viewer navigates with Back/Next buttons.
 
-## Sơ đồ
+## Diagram
 ```mermaid
 flowchart TD
-  A[Người dùng tạo các vật và đặt vị trí trong không gian] --> B[Đo khung: chiếu mọi góc của mọi vật lên màn hình]
-  B --> C[Căn khung: thêm lề, đặt gốc toạ độ]
-  C --> D[Xếp thứ tự vẽ: vật xa vẽ trước, vật gần vẽ sau]
-  D --> E[Vẽ theo lớp: bóng và đường trên nền, rồi khối, rồi nhãn]
-  E --> F[Tô màu: biến CSS theo theme hoặc mã màu cố định]
-  F --> G[Xuất chuỗi SVG]
-  G --> H{Cảnh nhiều bước?}
-  H -- Không --> I[Dùng ngay trong trang hoặc lưu file .svg]
-  H -- Có --> J[Trình chạy bước hiện vật của bước, di chuyển thư, đổi chú thích]
+  A["User creates items and places them in world space"] --> B["Measure bounds: project all corners of every item to screen space"]
+  B --> C["Fit frame: add padding and set origin offset"]
+  C --> D["Depth sort: draw distant items before closer items"]
+  D --> E["Draw layers: ground shadows and floor paths, then solids, then labels"]
+  E --> F["Apply colors: CSS custom properties for live themes or static hex values"]
+  F --> G["Emit SVG string"]
+  G --> H{"Multi-step scene?"}
+  H -- No --> I["Render directly in page or save as .svg file"]
+  H -- Yes --> J["Step player reveals step items, glides tracked items, updates caption"]
 ```
 
-## Các bước
-1. **Tạo các vật** — Mỗi asset là một hàm. Hàm nhận vị trí và tuỳ chọn, trả về một vật có hộp bao trong không gian.
-2. **Đo khung** — Hệ thống chiếu 8 góc hộp bao của mọi vật lên màn hình theo góc 30°. Vật có di chuyển qua các bước thì đo cả các vị trí đó.
-3. **Căn khung** — Hệ thống thêm lề quanh vùng đã đo và đặt gốc toạ độ. Nhờ vậy không vật nào bị cắt khung, và mọi bước của một cảnh có cùng kích thước.
-4. **Xếp thứ tự vẽ** — Hai vật chồng nhau trên màn hình thì vật nằm hẳn về phía người xem (theo trục x, y hoặc z) được vẽ sau. Vật không chồng nhau giữ thứ tự theo khoảng cách.
-5. **Vẽ theo lớp** — Lớp nền gồm lưới mờ, bóng đổ và mũi tên. Lớp giữa gồm các khối đã xếp. Lớp trên cùng gồm nhãn viên thuốc, để nhãn không bị che.
-6. **Tô màu** — Trong trang web, màu là biến CSS, nên đổi theme sáng/tối không cần vẽ lại. Khi xuất file tĩnh, màu là mã cố định của theme đã chọn.
-7. **Xuất SVG** — Kết quả là một chuỗi SVG có tiêu đề cho trình đọc màn hình. File tĩnh đúng chuẩn XML, nên mở được bằng thẻ ảnh và phần mềm vẽ.
-8. **Chạy nhiều bước** — Trình chạy bước thêm tiêu đề, chú thích và nút Trước/Sau. Mỗi lần đổi bước, vật của bước đó hiện dần, thư trượt tới vị trí mới. Máy đặt chế độ giảm chuyển động thì mọi chuyển động tắt.
+## Steps
+1. **Create items** — Each asset is a factory function taking position and options and returning an item with a 3D bounding box.
+2. **Measure bounds** — The engine projects all 8 corners of every item's bounding box onto screen space at 30°. Items with step `track` displacements are measured across all positions.
+3. **Fit frame** — Padding is added around the measured bounds and the origin offset is computed so nothing is clipped and every step of a scene shares the exact same dimensions.
+4. **Depth sort** — When two items overlap on screen, the item strictly closer to the viewer (along `x`, `y`, or `z`) is drawn later. Non-overlapping items follow distance order.
+5. **Draw layers** — The ground layer draws the faint grid, soft shadows, and floor arrows. The middle layer draws depth-sorted solids. The overlay layer draws pill labels so text is never occluded.
+6. **Apply colors** — In live web pages, colors reference `--iso-*` CSS variables so toggling light/dark requires no re-render. Static exports resolve tokens to fixed hex colors for the chosen theme.
+7. **Emit SVG** — Outputs a valid SVG string with an accessible `<title>`. Static exports conform to strict XML so they load cleanly in `<img>` tags and vector editors.
+8. **Step playback** — The step player renders the header, caption, and Back/Next controls. Changing steps fades items in/out and glides tracked items via CSS transitions. All motion turns off under `prefers-reduced-motion`.
 
-## Giới hạn
-- Thứ tự vẽ dựa trên hộp bao. Hai vật có hộp bao giao nhau được xếp theo tâm, có thể sai ở ca hiếm.
-- File SVG tĩnh không nhúng font. Máy không có JetBrains Mono sẽ dùng font monospace khác.
+## Limitations
+- Depth sorting relies on axis-aligned bounding boxes. Intersecting boxes fall back to center ordering, which may misorder rare overlap cases.
+- Static SVG exports do not embed fonts. Systems without JetBrains Mono fall back to another monospace font.
 
-## Lịch sử thay đổi
-| Ngày | Issue | Thay đổi |
+## Changelog
+| Date | Issue | Change |
 |---|---|---|
-| 10/12 | COMP-959 | Sửa lỗi 56 hình xuất ra file sai chuẩn XML. Test kiểm tra mọi file xuất ra ở cả hai theme |
-| 08/12 | COMP-898 | Tạo luồng: lõi vẽ, asset mẫu, cảnh 3 bước, trang xem thử |
+| 12/10 | COMP-959 | Fixed 56 assets producing invalid XML on static export; added tests checking XML validity for every export in both themes |
+| 12/08 | COMP-898 | Initial flow: drawing core, base assets, 3-step scene, and preview page |

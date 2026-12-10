@@ -109,7 +109,12 @@ export const awsAssetName = pack.assetName;
 /** Asset sheet entries for the preview page and the SVG export. */
 export const AWS_CATALOG = pack.catalog;
 
-/** Standalone SVG of an AWS catalog entry. */
+/**
+ * Standalone SVG of an AWS catalog entry.
+ * @param {string} name
+ * @param {import("../../core/scene.js").SceneOptions} [opts]
+ * @returns {string}
+ */
 export function awsAssetSVG(name, opts = {}) {
   const make = pack.entry(name);
   return toSVG(make(), { padding: 16, title: `${make.meta.name} — ${make.meta.desc}`, idPrefix: `iso-${name}`, ...opts });

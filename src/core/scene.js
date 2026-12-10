@@ -71,17 +71,22 @@ function gridLayer(ctx, W, H, step, idp) {
 }
 
 /**
+ * @typedef {object} SceneOptions
+ * @property {"light"|"dark"|null} [theme] static colours for a theme; null = CSS variables
+ * @property {number|number[]} [padding] frame margin in px (one value or [top,right,bottom,left])
+ * @property {boolean} [grid] draw the faint isometric floor grid
+ * @property {number} [gridStep] grid cell in world units
+ * @property {boolean} [background] fill the frame with the paper colour
+ * @property {string} [title] accessible name
+ * @property {string} [idPrefix] prefix for ids (keep unique per page)
+ * @property {number[]} [size] force [width, height]; content is centred
+ * @property {number|null} [step] 1-based step index when rendering a step scene
+ */
+
+/**
  * Builds a scene.
  * @param {object[]} items
- * @param {object} [opts]
- * @param {"light"|"dark"|null} [opts.theme] static colours for a theme; null = CSS variables
- * @param {number|number[]} [opts.padding] frame margin in px (one value or [top,right,bottom,left])
- * @param {boolean} [opts.grid] draw the faint isometric floor grid
- * @param {number} [opts.gridStep] grid cell in world units
- * @param {boolean} [opts.background] fill the frame with the paper colour
- * @param {string} [opts.title] accessible name
- * @param {string} [opts.idPrefix] prefix for ids (keep unique per page)
- * @param {number[]} [opts.size] force [width, height]; content is centred
+ * @param {SceneOptions} [opts]
  * @returns {{svg:string, width:number, height:number, ox:number, oy:number, order:object[], ctx:object}}
  */
 export function buildScene(items, opts = {}) {
@@ -144,7 +149,12 @@ export function buildScene(items, opts = {}) {
   return { svg, width: W, height: H, ox, oy, order: solids, ctx };
 }
 
-/** Shortcut: the SVG string of one item or a list of items. */
+/**
+ * Shortcut: the SVG string of one item or a list of items.
+ * @param {object|object[]} items
+ * @param {SceneOptions} [opts]
+ * @returns {string}
+ */
 export function toSVG(items, opts = {}) {
   return buildScene(Array.isArray(items) ? items : [items], opts).svg;
 }

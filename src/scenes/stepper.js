@@ -59,7 +59,8 @@ export function ensureStyles(doc = document) {
  * Static SVG of one step (no script needed).
  * @param {object} def step scene definition
  * @param {number} step 1-based
- * @param {object} [opts] buildScene options (theme, …)
+ * @param {import("../core/scene.js").SceneOptions} [opts] buildScene options (theme, …)
+ * @returns {string}
  */
 export function stepSVG(def, step, opts = {}) {
   return buildScene(def.items(), { ...def.sceneOptions, ...opts, step }).svg;

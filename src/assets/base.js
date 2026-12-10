@@ -44,7 +44,12 @@ export const CATALOG = {
   ],
 };
 
-/** Standalone SVG of a catalog entry. */
+/**
+ * Standalone SVG of a catalog entry.
+ * @param {string} name
+ * @param {import("../core/scene.js").SceneOptions} [opts]
+ * @returns {string}
+ */
 export function assetSVG(name, opts = {}) {
   const make = CATALOG[name];
   if (!make) throw new Error(`Unknown asset: ${name}`);

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
@@ -12,8 +12,25 @@ test("package.json has required public npm metadata", () => {
   assert.ok(pkg.homepage, "homepage");
   assert.ok(pkg.bugs?.url, "bugs.url");
   assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "keywords");
-  for (const required of ["src", "LICENSE", "THIRD_PARTY_NOTICES.md"]) {
+  for (const required of ["src", "dist/types", "LICENSE", "THIRD_PARTY_NOTICES.md"]) {
     assert.ok(pkg.files.includes(required), `files includes ${required}`);
+  }
+  assert.equal(pkg.types, "./dist/types/index.d.ts");
+  assert.equal(typeof pkg.scripts?.["build:types"], "string");
+});
+
+test("every subpath export declares TypeScript types before default", () => {
+  const rootUrl = new URL("../", import.meta.url);
+  const hasBuiltTypes = existsSync(new URL("dist/types/index.d.ts", rootUrl));
+  for (const [subpath, target] of Object.entries(pkg.exports)) {
+    if (subpath === "./package.json") continue;
+    assert.equal(typeof target, "object", `${subpath} uses conditional export object`);
+    assert.deepEqual(Object.keys(target), ["types", "default"], `${subpath} lists types before default`);
+    assert.match(target.types, /^\.\/dist\/types\/.+\.d\.ts$/, `${subpath} types path`);
+    assert.match(target.default, /^\.\/src\/.+\.js$/, `${subpath} default path`);
+    if (hasBuiltTypes) {
+      assert.ok(existsSync(new URL(target.types, rootUrl)), `${subpath} declaration file exists: ${target.types}`);
+    }
   }
 });
 

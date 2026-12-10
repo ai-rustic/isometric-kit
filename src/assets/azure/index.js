@@ -94,7 +94,12 @@ export const azureAssetName = pack.assetName;
 /** Asset sheet entries for the preview page and the SVG export. */
 export const AZURE_CATALOG = pack.catalog;
 
-/** Standalone SVG of an Azure catalog entry. */
+/**
+ * Standalone SVG of an Azure catalog entry.
+ * @param {string} name
+ * @param {import("../../core/scene.js").SceneOptions} [opts]
+ * @returns {string}
+ */
 export function azureAssetSVG(name, opts = {}) {
   const make = pack.entry(name);
   return toSVG(make(), { padding: 16, title: `${make.meta.name} — ${make.meta.descEn}`, idPrefix: `iso-${name}`, ...opts });

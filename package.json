@@ -32,96 +32,337 @@
   "type": "module",
   "sideEffects": false,
   "main": "./src/index.js",
+  "types": "./dist/types/index.d.ts",
   "exports": {
-    ".": "./src/index.js",
-    "./core": "./src/core/index.js",
-    "./assets": "./src/assets/index.js",
-    "./assets/base": "./src/assets/base.js",
-    "./aws": "./src/assets/aws/index.js",
-    "./aws/groups": "./src/assets/aws/groups.js",
-    "./aws/compute": "./src/assets/aws/compute.js",
-    "./aws/containers": "./src/assets/aws/containers.js",
-    "./aws/storage": "./src/assets/aws/storage.js",
-    "./aws/databases": "./src/assets/aws/databases.js",
-    "./aws/networking": "./src/assets/aws/networking.js",
-    "./aws/generative-ai": "./src/assets/aws/generative-ai.js",
-    "./aws/machine-learning": "./src/assets/aws/machine-learning.js",
-    "./aws/analytics": "./src/assets/aws/analytics.js",
-    "./aws/integration": "./src/assets/aws/app-integration.js",
-    "./aws/security": "./src/assets/aws/security.js",
-    "./aws/cryptography": "./src/assets/aws/cryptography.js",
-    "./aws/management": "./src/assets/aws/management.js",
-    "./aws/monitoring": "./src/assets/aws/monitoring.js",
-    "./aws/developer-tools": "./src/assets/aws/devtools.js",
-    "./aws/cloud-financial": "./src/assets/aws/cost-management.js",
-    "./aws/migration": "./src/assets/aws/migration.js",
-    "./aws/frontend-mobile": "./src/assets/aws/frontend-mobile.js",
-    "./aws/iot": "./src/assets/aws/iot.js",
-    "./aws/media": "./src/assets/aws/media.js",
-    "./aws/business-apps": "./src/assets/aws/business-apps.js",
-    "./aws/customer-experience": "./src/assets/aws/customer-experience.js",
-    "./aws/end-user-computing": "./src/assets/aws/end-user-computing.js",
-    "./aws/hybrid-edge": "./src/assets/aws/hybrid-edge.js",
-    "./aws/healthcare": "./src/assets/aws/healthcare.js",
-    "./aws/game-dev": "./src/assets/aws/game-dev.js",
-    "./aws/blockchain": "./src/assets/aws/blockchain.js",
-    "./aws/quantum": "./src/assets/aws/quantum.js",
-    "./aws/space": "./src/assets/aws/satellite.js",
-    "./aws/adtech": "./src/assets/aws/adtech.js",
-    "./aws/customer-enablement": "./src/assets/aws/support.js",
-    "./azure": "./src/assets/azure/index.js",
-    "./azure/groups": "./src/assets/azure/groups.js",
-    "./azure/ai-machine-learning": "./src/assets/azure/ai-machine-learning.js",
-    "./azure/analytics": "./src/assets/azure/analytics.js",
-    "./azure/compute": "./src/assets/azure/compute.js",
-    "./azure/containers": "./src/assets/azure/containers.js",
-    "./azure/databases": "./src/assets/azure/databases.js",
-    "./azure/developer-tools": "./src/assets/azure/developer-tools.js",
-    "./azure/devops": "./src/assets/azure/devops.js",
-    "./azure/hybrid-multicloud": "./src/assets/azure/hybrid-multicloud.js",
-    "./azure/identity": "./src/assets/azure/identity.js",
-    "./azure/integration": "./src/assets/azure/integration.js",
-    "./azure/iot": "./src/assets/azure/iot.js",
-    "./azure/management": "./src/assets/azure/management.js",
-    "./azure/migration": "./src/assets/azure/migration.js",
-    "./azure/mobile": "./src/assets/azure/mobile.js",
-    "./azure/networking": "./src/assets/azure/networking.js",
-    "./azure/security": "./src/assets/azure/security.js",
-    "./azure/storage": "./src/assets/azure/storage.js",
-    "./azure/virtual-desktop": "./src/assets/azure/virtual-desktop.js",
-    "./azure/web": "./src/assets/azure/web.js",
-    "./gcp": "./src/assets/gcp/index.js",
-    "./gcp/groups": "./src/assets/gcp/groups.js",
-    "./gcp/ai-machine-learning": "./src/assets/gcp/ai-machine-learning.js",
-    "./gcp/compute": "./src/assets/gcp/compute.js",
-    "./gcp/containers": "./src/assets/gcp/containers.js",
-    "./gcp/data-analytics": "./src/assets/gcp/data-analytics.js",
-    "./gcp/databases": "./src/assets/gcp/databases.js",
-    "./gcp/developer-tools": "./src/assets/gcp/developer-tools.js",
-    "./gcp/hybrid-multicloud": "./src/assets/gcp/hybrid-multicloud.js",
-    "./gcp/industry-specific": "./src/assets/gcp/industry-specific.js",
-    "./gcp/integration": "./src/assets/gcp/integration.js",
-    "./gcp/management": "./src/assets/gcp/management.js",
-    "./gcp/maps-geospatial": "./src/assets/gcp/maps-geospatial.js",
-    "./gcp/media-services": "./src/assets/gcp/media-services.js",
-    "./gcp/migration": "./src/assets/gcp/migration.js",
-    "./gcp/networking": "./src/assets/gcp/networking.js",
-    "./gcp/operations": "./src/assets/gcp/operations.js",
-    "./gcp/productivity": "./src/assets/gcp/productivity.js",
-    "./gcp/security-identity": "./src/assets/gcp/security-identity.js",
-    "./gcp/serverless": "./src/assets/gcp/serverless.js",
-    "./gcp/storage": "./src/assets/gcp/storage.js",
-    "./scenes": "./src/scenes/index.js",
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./core": {
+      "types": "./dist/types/core/index.d.ts",
+      "default": "./src/core/index.js"
+    },
+    "./assets": {
+      "types": "./dist/types/assets/index.d.ts",
+      "default": "./src/assets/index.js"
+    },
+    "./assets/base": {
+      "types": "./dist/types/assets/base.d.ts",
+      "default": "./src/assets/base.js"
+    },
+    "./aws": {
+      "types": "./dist/types/assets/aws/index.d.ts",
+      "default": "./src/assets/aws/index.js"
+    },
+    "./aws/groups": {
+      "types": "./dist/types/assets/aws/groups.d.ts",
+      "default": "./src/assets/aws/groups.js"
+    },
+    "./aws/compute": {
+      "types": "./dist/types/assets/aws/compute.d.ts",
+      "default": "./src/assets/aws/compute.js"
+    },
+    "./aws/containers": {
+      "types": "./dist/types/assets/aws/containers.d.ts",
+      "default": "./src/assets/aws/containers.js"
+    },
+    "./aws/storage": {
+      "types": "./dist/types/assets/aws/storage.d.ts",
+      "default": "./src/assets/aws/storage.js"
+    },
+    "./aws/databases": {
+      "types": "./dist/types/assets/aws/databases.d.ts",
+      "default": "./src/assets/aws/databases.js"
+    },
+    "./aws/networking": {
+      "types": "./dist/types/assets/aws/networking.d.ts",
+      "default": "./src/assets/aws/networking.js"
+    },
+    "./aws/generative-ai": {
+      "types": "./dist/types/assets/aws/generative-ai.d.ts",
+      "default": "./src/assets/aws/generative-ai.js"
+    },
+    "./aws/machine-learning": {
+      "types": "./dist/types/assets/aws/machine-learning.d.ts",
+      "default": "./src/assets/aws/machine-learning.js"
+    },
+    "./aws/analytics": {
+      "types": "./dist/types/assets/aws/analytics.d.ts",
+      "default": "./src/assets/aws/analytics.js"
+    },
+    "./aws/integration": {
+      "types": "./dist/types/assets/aws/app-integration.d.ts",
+      "default": "./src/assets/aws/app-integration.js"
+    },
+    "./aws/security": {
+      "types": "./dist/types/assets/aws/security.d.ts",
+      "default": "./src/assets/aws/security.js"
+    },
+    "./aws/cryptography": {
+      "types": "./dist/types/assets/aws/cryptography.d.ts",
+      "default": "./src/assets/aws/cryptography.js"
+    },
+    "./aws/management": {
+      "types": "./dist/types/assets/aws/management.d.ts",
+      "default": "./src/assets/aws/management.js"
+    },
+    "./aws/monitoring": {
+      "types": "./dist/types/assets/aws/monitoring.d.ts",
+      "default": "./src/assets/aws/monitoring.js"
+    },
+    "./aws/developer-tools": {
+      "types": "./dist/types/assets/aws/devtools.d.ts",
+      "default": "./src/assets/aws/devtools.js"
+    },
+    "./aws/cloud-financial": {
+      "types": "./dist/types/assets/aws/cost-management.d.ts",
+      "default": "./src/assets/aws/cost-management.js"
+    },
+    "./aws/migration": {
+      "types": "./dist/types/assets/aws/migration.d.ts",
+      "default": "./src/assets/aws/migration.js"
+    },
+    "./aws/frontend-mobile": {
+      "types": "./dist/types/assets/aws/frontend-mobile.d.ts",
+      "default": "./src/assets/aws/frontend-mobile.js"
+    },
+    "./aws/iot": {
+      "types": "./dist/types/assets/aws/iot.d.ts",
+      "default": "./src/assets/aws/iot.js"
+    },
+    "./aws/media": {
+      "types": "./dist/types/assets/aws/media.d.ts",
+      "default": "./src/assets/aws/media.js"
+    },
+    "./aws/business-apps": {
+      "types": "./dist/types/assets/aws/business-apps.d.ts",
+      "default": "./src/assets/aws/business-apps.js"
+    },
+    "./aws/customer-experience": {
+      "types": "./dist/types/assets/aws/customer-experience.d.ts",
+      "default": "./src/assets/aws/customer-experience.js"
+    },
+    "./aws/end-user-computing": {
+      "types": "./dist/types/assets/aws/end-user-computing.d.ts",
+      "default": "./src/assets/aws/end-user-computing.js"
+    },
+    "./aws/hybrid-edge": {
+      "types": "./dist/types/assets/aws/hybrid-edge.d.ts",
+      "default": "./src/assets/aws/hybrid-edge.js"
+    },
+    "./aws/healthcare": {
+      "types": "./dist/types/assets/aws/healthcare.d.ts",
+      "default": "./src/assets/aws/healthcare.js"
+    },
+    "./aws/game-dev": {
+      "types": "./dist/types/assets/aws/game-dev.d.ts",
+      "default": "./src/assets/aws/game-dev.js"
+    },
+    "./aws/blockchain": {
+      "types": "./dist/types/assets/aws/blockchain.d.ts",
+      "default": "./src/assets/aws/blockchain.js"
+    },
+    "./aws/quantum": {
+      "types": "./dist/types/assets/aws/quantum.d.ts",
+      "default": "./src/assets/aws/quantum.js"
+    },
+    "./aws/space": {
+      "types": "./dist/types/assets/aws/satellite.d.ts",
+      "default": "./src/assets/aws/satellite.js"
+    },
+    "./aws/adtech": {
+      "types": "./dist/types/assets/aws/adtech.d.ts",
+      "default": "./src/assets/aws/adtech.js"
+    },
+    "./aws/customer-enablement": {
+      "types": "./dist/types/assets/aws/support.d.ts",
+      "default": "./src/assets/aws/support.js"
+    },
+    "./azure": {
+      "types": "./dist/types/assets/azure/index.d.ts",
+      "default": "./src/assets/azure/index.js"
+    },
+    "./azure/groups": {
+      "types": "./dist/types/assets/azure/groups.d.ts",
+      "default": "./src/assets/azure/groups.js"
+    },
+    "./azure/ai-machine-learning": {
+      "types": "./dist/types/assets/azure/ai-machine-learning.d.ts",
+      "default": "./src/assets/azure/ai-machine-learning.js"
+    },
+    "./azure/analytics": {
+      "types": "./dist/types/assets/azure/analytics.d.ts",
+      "default": "./src/assets/azure/analytics.js"
+    },
+    "./azure/compute": {
+      "types": "./dist/types/assets/azure/compute.d.ts",
+      "default": "./src/assets/azure/compute.js"
+    },
+    "./azure/containers": {
+      "types": "./dist/types/assets/azure/containers.d.ts",
+      "default": "./src/assets/azure/containers.js"
+    },
+    "./azure/databases": {
+      "types": "./dist/types/assets/azure/databases.d.ts",
+      "default": "./src/assets/azure/databases.js"
+    },
+    "./azure/developer-tools": {
+      "types": "./dist/types/assets/azure/developer-tools.d.ts",
+      "default": "./src/assets/azure/developer-tools.js"
+    },
+    "./azure/devops": {
+      "types": "./dist/types/assets/azure/devops.d.ts",
+      "default": "./src/assets/azure/devops.js"
+    },
+    "./azure/hybrid-multicloud": {
+      "types": "./dist/types/assets/azure/hybrid-multicloud.d.ts",
+      "default": "./src/assets/azure/hybrid-multicloud.js"
+    },
+    "./azure/identity": {
+      "types": "./dist/types/assets/azure/identity.d.ts",
+      "default": "./src/assets/azure/identity.js"
+    },
+    "./azure/integration": {
+      "types": "./dist/types/assets/azure/integration.d.ts",
+      "default": "./src/assets/azure/integration.js"
+    },
+    "./azure/iot": {
+      "types": "./dist/types/assets/azure/iot.d.ts",
+      "default": "./src/assets/azure/iot.js"
+    },
+    "./azure/management": {
+      "types": "./dist/types/assets/azure/management.d.ts",
+      "default": "./src/assets/azure/management.js"
+    },
+    "./azure/migration": {
+      "types": "./dist/types/assets/azure/migration.d.ts",
+      "default": "./src/assets/azure/migration.js"
+    },
+    "./azure/mobile": {
+      "types": "./dist/types/assets/azure/mobile.d.ts",
+      "default": "./src/assets/azure/mobile.js"
+    },
+    "./azure/networking": {
+      "types": "./dist/types/assets/azure/networking.d.ts",
+      "default": "./src/assets/azure/networking.js"
+    },
+    "./azure/security": {
+      "types": "./dist/types/assets/azure/security.d.ts",
+      "default": "./src/assets/azure/security.js"
+    },
+    "./azure/storage": {
+      "types": "./dist/types/assets/azure/storage.d.ts",
+      "default": "./src/assets/azure/storage.js"
+    },
+    "./azure/virtual-desktop": {
+      "types": "./dist/types/assets/azure/virtual-desktop.d.ts",
+      "default": "./src/assets/azure/virtual-desktop.js"
+    },
+    "./azure/web": {
+      "types": "./dist/types/assets/azure/web.d.ts",
+      "default": "./src/assets/azure/web.js"
+    },
+    "./gcp": {
+      "types": "./dist/types/assets/gcp/index.d.ts",
+      "default": "./src/assets/gcp/index.js"
+    },
+    "./gcp/groups": {
+      "types": "./dist/types/assets/gcp/groups.d.ts",
+      "default": "./src/assets/gcp/groups.js"
+    },
+    "./gcp/ai-machine-learning": {
+      "types": "./dist/types/assets/gcp/ai-machine-learning.d.ts",
+      "default": "./src/assets/gcp/ai-machine-learning.js"
+    },
+    "./gcp/compute": {
+      "types": "./dist/types/assets/gcp/compute.d.ts",
+      "default": "./src/assets/gcp/compute.js"
+    },
+    "./gcp/containers": {
+      "types": "./dist/types/assets/gcp/containers.d.ts",
+      "default": "./src/assets/gcp/containers.js"
+    },
+    "./gcp/data-analytics": {
+      "types": "./dist/types/assets/gcp/data-analytics.d.ts",
+      "default": "./src/assets/gcp/data-analytics.js"
+    },
+    "./gcp/databases": {
+      "types": "./dist/types/assets/gcp/databases.d.ts",
+      "default": "./src/assets/gcp/databases.js"
+    },
+    "./gcp/developer-tools": {
+      "types": "./dist/types/assets/gcp/developer-tools.d.ts",
+      "default": "./src/assets/gcp/developer-tools.js"
+    },
+    "./gcp/hybrid-multicloud": {
+      "types": "./dist/types/assets/gcp/hybrid-multicloud.d.ts",
+      "default": "./src/assets/gcp/hybrid-multicloud.js"
+    },
+    "./gcp/industry-specific": {
+      "types": "./dist/types/assets/gcp/industry-specific.d.ts",
+      "default": "./src/assets/gcp/industry-specific.js"
+    },
+    "./gcp/integration": {
+      "types": "./dist/types/assets/gcp/integration.d.ts",
+      "default": "./src/assets/gcp/integration.js"
+    },
+    "./gcp/management": {
+      "types": "./dist/types/assets/gcp/management.d.ts",
+      "default": "./src/assets/gcp/management.js"
+    },
+    "./gcp/maps-geospatial": {
+      "types": "./dist/types/assets/gcp/maps-geospatial.d.ts",
+      "default": "./src/assets/gcp/maps-geospatial.js"
+    },
+    "./gcp/media-services": {
+      "types": "./dist/types/assets/gcp/media-services.d.ts",
+      "default": "./src/assets/gcp/media-services.js"
+    },
+    "./gcp/migration": {
+      "types": "./dist/types/assets/gcp/migration.d.ts",
+      "default": "./src/assets/gcp/migration.js"
+    },
+    "./gcp/networking": {
+      "types": "./dist/types/assets/gcp/networking.d.ts",
+      "default": "./src/assets/gcp/networking.js"
+    },
+    "./gcp/operations": {
+      "types": "./dist/types/assets/gcp/operations.d.ts",
+      "default": "./src/assets/gcp/operations.js"
+    },
+    "./gcp/productivity": {
+      "types": "./dist/types/assets/gcp/productivity.d.ts",
+      "default": "./src/assets/gcp/productivity.js"
+    },
+    "./gcp/security-identity": {
+      "types": "./dist/types/assets/gcp/security-identity.d.ts",
+      "default": "./src/assets/gcp/security-identity.js"
+    },
+    "./gcp/serverless": {
+      "types": "./dist/types/assets/gcp/serverless.d.ts",
+      "default": "./src/assets/gcp/serverless.js"
+    },
+    "./gcp/storage": {
+      "types": "./dist/types/assets/gcp/storage.d.ts",
+      "default": "./src/assets/gcp/storage.js"
+    },
+    "./scenes": {
+      "types": "./dist/types/scenes/index.d.ts",
+      "default": "./src/scenes/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "dist/types",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
+    "build:types": "node scripts/build-types.mjs",
+    "prepack": "npm run build:types",
     "test": "node --test \"test/*.test.js\"",
-    "prepublishOnly": "npm test",
+    "prepublishOnly": "npm run build:types && npm test",
     "export:svg": "node scripts/export-svg.mjs",
     "preview": "node scripts/serve.mjs",
     "check:browser": "node scripts/check-browser.mjs"
@@ -130,6 +371,7 @@
     "node": ">=18"
   },
   "devDependencies": {
-    "playwright-core": "1.65.2"
+    "playwright-core": "1.65.2",
+    "typescript": "^7.0.2"
   }
 }
