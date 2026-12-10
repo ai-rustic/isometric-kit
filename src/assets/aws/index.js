@@ -4,6 +4,12 @@
  *
  * To add a group: write `src/assets/aws/<group>.js` after the Compute
  * template, export it below and add its list to `GROUP_LISTS`.
+ *
+ * Trademark notice: Amazon Web Services, AWS, and AWS service names are
+ * trademarks of Amazon.com, Inc. or its affiliates. All other product names
+ * and brands are property of their respective owners. These assets are
+ * original procedural illustrations and are not affiliated with or endorsed
+ * by Amazon or any trademark holder.
  */
 
 import { toSVG } from "../../core/scene.js";

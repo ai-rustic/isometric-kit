@@ -12,7 +12,6 @@ import { pill, arrow, pillWidth } from "./annotations.js";
 import { icon, ICONS } from "./icons.js";
 
 export * from "./aws/index.js";
-export * from "./aws-icons/index.js";
 export { serverRack, bank, character, CHARACTER_PRESETS, envelope, packet, padlock, pill, arrow, pillWidth, icon, ICONS };
 
 /**

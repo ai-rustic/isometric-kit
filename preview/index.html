@@ -52,25 +52,15 @@
 </main>
 <section class="aws" id="aws">
   <h2>Dịch vụ AWS</h2>
-  <p>Mỗi dịch vụ là một hình tự vẽ, không có nhãn trong hình. Tên dịch vụ nằm dưới hình. Viền trên của thẻ có màu nhóm. Bấm một nhóm để lọc.</p>
+  <p>Mỗi dịch vụ là một hình minh họa tự vẽ, không có nhãn hay logo trong hình. Tên dịch vụ nằm dưới hình. Viền trên của thẻ có màu nhóm. Tên các dịch vụ AWS và sản phẩm bên thứ ba là nhãn hiệu của chủ sở hữu tương ứng; dự án không liên kết với Amazon hay các hãng này. Bấm một nhóm để lọc.</p>
   <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm"></div>
   <div class="themes" style="padding:0">
     <section class="theme" data-iso-theme="light" id="aws-light"><h2>Theme sáng</h2><div class="swatches"></div><div class="grid"></div></section>
     <section class="theme" data-iso-theme="dark" id="aws-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
   </div>
 </section>
-<section class="aws" id="aws-icons">
-  <h2>AWS theo icon</h2>
-  <p>Bộ thứ hai: mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Không chép file icon, không có chữ hay logo. Tên và biểu tượng dịch vụ AWS là nhãn hiệu của Amazon. Bấm một nhóm để lọc.</p>
-  <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm (AWS theo icon)"></div>
-  <div class="themes" style="padding:0">
-    <section class="theme" data-iso-theme="light" id="aws-icons-light"><h2>Theme sáng</h2><div class="grid"></div></section>
-    <section class="theme" data-iso-theme="dark" id="aws-icons-dark"><h2>Theme tối</h2><div class="grid"></div></section>
-  </div>
-</section>
 <script type="module">
-  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf,
-    AWS_ICON_CATALOG, awsIconAssetSVG, awsIconServicesOf } from "../src/index.js";
+  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf } from "../src/index.js";
 
   for (const theme of ["light", "dark"]) {
     const section = document.getElementById(theme);
@@ -105,7 +95,7 @@
       grid.appendChild(card);
     }
   }
-  // Group filter of one AWS section (`#aws` or `#aws-icons`).
+  // Group filter of the AWS section (`#aws`).
   function mountFilter(sectionId, catalog, servicesOf) {
     const bar = document.querySelector(`#${sectionId} .aws-filter`);
     const total = Object.keys(catalog).length;
@@ -122,24 +112,6 @@
     return apply;
   }
   window.__awsFilter = mountFilter("aws", AWS_CATALOG, awsServicesOf);
-
-  // "AWS theo icon" section: cards per theme, same layout as the AWS section.
-  for (const theme of ["light", "dark"]) {
-    const grid = document.querySelector(`#aws-icons-${theme} .grid`);
-    for (const [name, make] of Object.entries(AWS_ICON_CATALOG)) {
-      const m = make.meta;
-      const card = document.createElement("figure");
-      card.className = "card";
-      card.style.margin = "0";
-      card.dataset.asset = name;
-      card.dataset.group = m.group;
-      card.dataset.theme = theme;
-      card.style.setProperty("--group", `var(--iso-aws-${m.group}-top)`);
-      card.innerHTML = `<div class="aws-art">${awsIconAssetSVG(name, { idPrefix: `${theme}-${name}` })}</div><b>${m.name}</b><span>${m.desc}</span><code>${name}</code>`;
-      grid.appendChild(card);
-    }
-  }
-  window.__awsIconFilter = mountFilter("aws-icons", AWS_ICON_CATALOG, awsIconServicesOf);
 
   window.__isoReady = true;
 </script>

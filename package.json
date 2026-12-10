@@ -2,6 +2,7 @@
   "name": "@ai-rustic/isometric-kit",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "description": "Isometric SVG assets for visual explainers: projection core, rounded solids, figurines, labels and step scenes.",
   "type": "module",
   "sideEffects": false,
@@ -15,6 +16,7 @@
   },
   "files": [
     "src",
+    "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
