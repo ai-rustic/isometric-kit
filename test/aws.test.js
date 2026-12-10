@@ -227,7 +227,10 @@ const BLOCKCHAIN = [
   ["AWS Blockchain Templates", "⚪"],
 ];
 
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN };
+// The Quantum Computing list from the catalog (COMP-934), in order.
+const QUANTUM = [["Amazon Braket"], ["Amazon Braket Hybrid Jobs", "⚪"], ["Amazon Braket Simulators", "⚪"]];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN, quantum: QUANTUM };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -347,8 +350,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 403);
-  assert.deepEqual(awsServicesOf("quantum"), []);
+  assert.equal(AWS_SERVICES.length, 406);
+  assert.deepEqual(awsServicesOf("space"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
