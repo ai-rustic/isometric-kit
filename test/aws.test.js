@@ -198,7 +198,13 @@ const CUSTOMER_EXPERIENCE = [
 ];
 
 // Every group with assets so far, and its catalog list.
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE };
+// The End User Computing list from the catalog (COMP-929), in order.
+const END_USER_COMPUTING = [
+  ["Amazon WorkSpaces"], ["Amazon WorkSpaces Core"], ["Amazon WorkSpaces Applications"], ["Amazon WorkSpaces Instances"],
+  ["Amazon WorkSpaces Secure Browser", "🟡"], ["Amazon WorkSpaces Thin Client", "🟠"], ["Amazon DCV", "⚪"],
+];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -234,9 +240,9 @@ for (const [key, items] of Object.entries(LISTS)) {
   });
 }
 
-test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management, Monitoring, Developer Tools, Cloud Financial Management, Migration, Frontend Web & Mobile, Internet of Things, Media Services, Business Applications and Customer Experience draw every item themselves: none was drawn in an earlier group", () => {
+test("Containers, Storage, Databases, Networking, Generative AI, Machine Learning, Analytics, Application Integration, Security, Cryptography, Management, Monitoring, Developer Tools, Cloud Financial Management, Migration, Frontend Web & Mobile, Internet of Things, Media Services, Business Applications, Customer Experience and End User Computing draw every item themselves: none was drawn in an earlier group", () => {
   // A group can only refer to a lower-numbered group; none of these items is listed there.
-  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring", "developer-tools", "cloud-financial", "migration", "frontend-mobile", "iot", "media", "business-apps", "customer-experience"]) {
+  for (const key of ["containers", "storage", "databases", "networking", "generative-ai", "machine-learning", "analytics", "integration", "security", "cryptography", "management", "monitoring", "developer-tools", "cloud-financial", "migration", "frontend-mobile", "iot", "media", "business-apps", "customer-experience", "end-user-computing"]) {
     for (const make of awsServicesOf(key)) assert.equal(make.meta.refersTo, null, make.meta.name);
   }
 });
@@ -298,8 +304,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 373);
-  assert.deepEqual(awsServicesOf("end-user-computing"), []);
+  assert.equal(AWS_SERVICES.length, 380);
+  assert.deepEqual(awsServicesOf("hybrid-edge"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
