@@ -568,6 +568,7 @@ function renderInspector() {
   $("#inspector-tags").innerHTML =
     `<span class="drawer__tag"><i class="swatch-dot" style="background:${item.accent}"></i>${esc(pack?.label ?? item.pack)}</span>` +
     `<span class="drawer__tag">${esc(item.subgroupLabel)}</span>` +
+    (item.source?.level === "reuse" ? `<span class="drawer__tag">Same drawing as ${esc(item.source.name)}</span>` : "") +
     (idx >= 0 ? `<span class="drawer__tag">${idx + 1} / ${state.filtered.length}</span>` : "");
 
   $("#inspector-id").textContent = item.id;

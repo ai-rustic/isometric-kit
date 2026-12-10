@@ -59,8 +59,17 @@
     <section class="theme" data-iso-theme="dark" id="aws-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
   </div>
 </section>
+<section class="aws" id="azure">
+  <h2>Dịch vụ Azure</h2>
+  <p>Dịch vụ có cùng chức năng với AWS dùng lại hình AWS; dòng ↪ ghi hình gốc. Các dịch vụ khác có hình riêng. Tên sản phẩm và dịch vụ của Microsoft là nhãn hiệu của nhóm công ty Microsoft; hình không chứa icon hay logo của Microsoft và dự án không liên kết với Microsoft. Bấm một nhóm để lọc.</p>
+  <div class="aws-filter" role="toolbar" aria-label="Lọc theo nhóm Azure"></div>
+  <div class="themes" style="padding:0">
+    <section class="theme" data-iso-theme="light" id="azure-light"><h2>Theme sáng</h2><div class="swatches"></div><div class="grid"></div></section>
+    <section class="theme" data-iso-theme="dark" id="azure-dark"><h2>Theme tối</h2><div class="swatches"></div><div class="grid"></div></section>
+  </div>
+</section>
 <script type="module">
-  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf } from "../src/index.js";
+  import { CATALOG, assetSVG, mountStepScene, secureMessage, AWS_GROUPS, AWS_CATALOG, awsAssetSVG, awsServicesOf, AZURE_GROUPS, AZURE_CATALOG, azureAssetSVG, azureServicesOf } from "../src/index.js";
 
   for (const theme of ["light", "dark"]) {
     const section = document.getElementById(theme);
@@ -75,43 +84,44 @@
     }
     section.scene = mountStepScene(section.querySelector(".scene"), secureMessage, { idPrefix: `${theme}-scene` });
   }
-  // AWS section: palette, cards, group filter.
-  for (const theme of ["light", "dark"]) {
-    const sec = document.getElementById(`aws-${theme}`);
-    sec.querySelector(".swatches").innerHTML = AWS_GROUPS.map((g) =>
-      `<div title="${g.no}. ${g.name}" style="--sw-top:var(--iso-${g.material}-top);--sw-left:var(--iso-${g.material}-left);--sw-right:var(--iso-${g.material}-right)"><span>${g.no}</span></div>`).join("");
-    const grid = sec.querySelector(".grid");
-    for (const [name, make] of Object.entries(AWS_CATALOG)) {
-      const m = make.meta;
-      const card = document.createElement("figure");
-      card.className = "card";
-      card.style.margin = "0";
-      card.dataset.asset = name;
-      card.dataset.group = m.group;
-      card.style.setProperty("--group", `var(--iso-aws-${m.group}-top)`);
-      const ref = m.refersTo ? `<span>↪ đã vẽ ở ${m.refersTo}</span>` : "";
-      card.dataset.theme = theme;
-      card.innerHTML = `<div class="aws-art">${awsAssetSVG(name, { idPrefix: `${theme}-${name}` })}</div><b>${m.name}</b><span>${m.desc}</span>${ref}<code>${name}</code>`;
-      grid.appendChild(card);
+  // Service pack sections (AWS, Azure): palette, cards, group filter.
+  const SOURCE = { reuse: "dùng lại hình", adapted: "chỉnh từ hình" };
+  function mountPack({ id, groups, catalog, assetSVG: draw, servicesOf }) {
+    const materialOf = Object.fromEntries(groups.map((g) => [g.key, g.material]));
+    for (const theme of ["light", "dark"]) {
+      const sec = document.getElementById(`${id}-${theme}`);
+      sec.querySelector(".swatches").innerHTML = groups.map((g) =>
+        `<div title="${g.no}. ${g.name}" style="--sw-top:var(--iso-${g.material}-top);--sw-left:var(--iso-${g.material}-left);--sw-right:var(--iso-${g.material}-right)"><span>${g.no}</span></div>`).join("");
+      const grid = sec.querySelector(".grid");
+      for (const [name, make] of Object.entries(catalog)) {
+        const m = make.meta;
+        const card = document.createElement("figure");
+        card.className = "card";
+        card.style.margin = "0";
+        card.dataset.asset = name;
+        card.dataset.group = m.group;
+        card.style.setProperty("--group", `var(--iso-${materialOf[m.group]}-top)`);
+        const ref = m.refersTo ? `<span>↪ đã vẽ ở ${m.refersTo}</span>` : SOURCE[m.source?.level] ? `<span>↪ ${SOURCE[m.source.level]} ${m.source.name}</span>` : "";
+        card.dataset.theme = theme;
+        card.innerHTML = `<div class="aws-art">${draw(name, { idPrefix: `${theme}-${name}` })}</div><b>${m.name}</b><span>${m.desc}</span>${ref}<code>${name}</code>`;
+        grid.appendChild(card);
+      }
     }
-  }
-  // Group filter of the AWS section (`#aws`).
-  function mountFilter(sectionId, catalog, servicesOf) {
-    const bar = document.querySelector(`#${sectionId} .aws-filter`);
+    const bar = document.querySelector(`#${id} .aws-filter`);
     const total = Object.keys(catalog).length;
     bar.innerHTML = `<button type="button" data-group="" aria-pressed="true">Tất cả <small>${total}</small></button>` +
-      AWS_GROUPS.map((g) => {
+      groups.map((g) => {
         const n = servicesOf(g.key).length;
         return `<button type="button" data-group="${g.key}" aria-pressed="false"${n ? "" : " disabled"} title="${g.name} – ${g.nameVi}"><i style="background:${g.color}"></i>${g.no}. ${g.name.split(/[,&]/)[0].trim()} <small>${n}</small></button>`;
       }).join("");
     const apply = (key) => {
       for (const b of bar.querySelectorAll("button")) b.setAttribute("aria-pressed", String(b.dataset.group === key));
-      for (const card of document.querySelectorAll(`#${sectionId} .card`)) card.hidden = !!key && card.dataset.group !== key;
+      for (const card of document.querySelectorAll(`#${id} .card`)) card.hidden = !!key && card.dataset.group !== key;
     };
     bar.addEventListener("click", (e) => { const b = e.target.closest("button"); if (b && !b.disabled) apply(b.dataset.group); });
-    return apply;
   }
-  window.__awsFilter = mountFilter("aws", AWS_CATALOG, awsServicesOf);
+  mountPack({ id: "aws", groups: AWS_GROUPS, catalog: AWS_CATALOG, assetSVG: awsAssetSVG, servicesOf: awsServicesOf });
+  mountPack({ id: "azure", groups: AZURE_GROUPS, catalog: AZURE_CATALOG, assetSVG: azureAssetSVG, servicesOf: azureServicesOf });
 
   window.__isoReady = true;
 </script>
