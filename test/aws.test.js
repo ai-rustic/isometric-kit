@@ -204,7 +204,13 @@ const END_USER_COMPUTING = [
   ["Amazon WorkSpaces Secure Browser", "🟡"], ["Amazon WorkSpaces Thin Client", "🟠"], ["Amazon DCV", "⚪"],
 ];
 
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING };
+// The Hybrid Cloud, Multicloud & Edge Computing list from the catalog (COMP-930), in order.
+const HYBRID_EDGE = [
+  ["AWS Outposts"], ["AWS Local Zones", "⚪"], ["AWS Wavelength"], ["AWS Telco Network Builder"],
+  ["AWS IoT Greengrass"], ["Amazon ECS Anywhere"], ["Amazon EKS Anywhere"], ["AWS Storage Gateway"],
+];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -247,6 +253,19 @@ test("Containers, Storage, Databases, Networking, Generative AI, Machine Learnin
   }
 });
 
+test("Hybrid & Edge refers to the four services drawn in earlier groups and draws the other four (COMP-930)", () => {
+  assert.deepEqual(awsServicesOf("hybrid-edge").map((m) => m.meta.refersTo),
+    [null, null, null, null, "iot/greengrass", "containers/ecs-anywhere", "containers/eks-anywhere", "storage/storage-gateway"]);
+  // Each link points at a service drawn in a lower-numbered group, and shows that drawing.
+  for (const make of AWS_SERVICES.filter((m) => m.meta.refersTo)) {
+    const [key, id] = make.meta.refersTo.split("/");
+    const target = awsServicesOf(key).find((m) => m.meta.id === id);
+    assert.equal(target?.meta.refersTo, null, make.meta.refersTo);
+    assert.ok(awsGroup(key).no < awsGroup(make.meta.group).no, make.meta.name);
+    assert.equal(toSVG(make({ id: "r" }), { idPrefix: "t" }), toSVG(target({ id: "r" }), { idPrefix: "t" }));
+  }
+});
+
 test("every service has its own drawing, ⚪ items included", () => {
   const draw = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/data-aws-service="[^"]+"/, "");
   const seen = new Map();
@@ -276,7 +295,9 @@ test("drawings carry no label, badge, status tag or base", () => {
     const svg = awsAssetSVG(name);
     assert.doesNotMatch(svg, /iso-pill|iso-aws-badge|iso-aws-status|data-aws-status|data-aws-base/, name);
     assert.doesNotMatch(svg, /<text[^>]*>[^<]*(COMPUTE|CONTAINERS|STORAGE|EC2|ECS|EKS|ECR|ROSA|S3|EBS|EFS|FSx|RDS|DATABASES|SQL|DAX|VPC|DNS|API|ELB|ALB|NLB|VPN|NAT|WAN|IP)/, name);
-    assert.match(svg, new RegExp(`data-aws-group="${AWS_CATALOG[name].meta.group}"`), name);
+    // A reference shows the drawing of its first group.
+    const { group, refersTo } = AWS_CATALOG[name].meta;
+    assert.match(svg, new RegExp(`data-aws-group="${refersTo ? refersTo.split("/")[0] : group}"`), name);
   }
   // The catalog marks are not part of the data either.
   assert.deepEqual(Object.keys(awsEc2.meta).sort(), ["desc", "group", "id", "name", "refersTo"]);
@@ -304,8 +325,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 380);
-  assert.deepEqual(awsServicesOf("hybrid-edge"), []);
+  assert.equal(AWS_SERVICES.length, 388);
+  assert.deepEqual(awsServicesOf("healthcare"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
