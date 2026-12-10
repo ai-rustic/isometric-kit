@@ -139,7 +139,7 @@ try {
     await page.keyboard.press("ArrowLeft");
     check((await sec.locator(".iso-stage").getAttribute("data-step")) === "1", `${theme}: Left arrow key goes back`);
   }
-  // 6. Service pack sections ("Dịch vụ AWS", "Dịch vụ Azure"): every catalog item has a card per theme,
+  // 6. Service pack sections ("Dịch vụ AWS", "Dịch vụ Azure", "Dịch vụ Google Cloud"): every catalog item has a card per theme,
   //    no labels inside the drawings, the group filter works for every group, card text lines up.
   async function checkPackSection({ sec, label, catalog, groupList, servicesOf, groups }) {
     const aws = await page.evaluate(async ({ sec, catalog, groupList, servicesOf }) => {
@@ -209,6 +209,7 @@ try {
   }
   await checkPackSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", groupList: "AWS_GROUPS", servicesOf: "awsServicesOf", groups: 30 });
   await checkPackSection({ sec: "azure", label: "Azure", catalog: "AZURE_CATALOG", groupList: "AZURE_GROUPS", servicesOf: "azureServicesOf", groups: 19 });
+  await checkPackSection({ sec: "gcp", label: "Google Cloud", catalog: "GCP_CATALOG", groupList: "GCP_GROUPS", servicesOf: "gcpServicesOf", groups: 19 });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
 
@@ -224,27 +225,31 @@ try {
   const reduced = await motion();
   check(reduced.transition === "0s" && reduced.animation === "none", `motion stops under prefers-reduced-motion (${reduced.transition}, ${reduced.animation})`);
 
-  // 8. The showcase page: the Azure pack has its own tab, search and group filter, in both themes.
-  await page.goto(`${base}/`);
-  await page.locator('.pack-tab[data-pack="azure"]').click();
-  const tiles = () => page.locator("#specimen-grid .tile").count();
-  const want = await page.evaluate(async () => {
-    const kit = await import("/src/index.js");
-    return { all: kit.AZURE_SERVICES.length, databases: kit.azureServicesOf("databases").length, names: kit.AZURE_SERVICES.map((m) => m.meta.name) };
-  });
-  check((await tiles()) === want.all, `showcase: the Azure tab shows every Azure asset (${await tiles()} of ${want.all})`);
-  await page.locator("#search-input").fill("cosmos");
-  await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1).catch(() => {});
-  check((await page.locator("#specimen-grid .tile__name").allTextContents()).join() === "Azure Cosmos DB", "showcase: searching 'cosmos' in the Azure tab finds Azure Cosmos DB only");
-  await page.locator("#search-clear").click();
-  await page.locator("#group-filter-trigger").click();
-  await page.locator('#group-pop-grid [data-subgroup="databases"]').click();
-  check((await tiles()) === want.databases, `showcase: the Databases filter shows only its assets (${await tiles()} of ${want.databases})`);
-  for (const theme of ["light", "dark"]) {
-    if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
-    check((await page.locator("html").getAttribute("data-iso-theme")) === theme, `showcase: the ${theme} theme is on`);
-    await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-azure-databases-${theme}.png` });
+  // 8. The showcase page: each of these packs has its own tab, search and group filter, in both themes.
+  async function checkShowcaseTab({ pack, label, services, servicesOf, query, found }) {
+    await page.goto(`${base}/`);
+    await page.locator(`.pack-tab[data-pack="${pack}"]`).click();
+    const tiles = () => page.locator("#specimen-grid .tile").count();
+    const want = await page.evaluate(async ([services, servicesOf]) => {
+      const kit = await import("/src/index.js");
+      return { all: kit[services].length, databases: kit[servicesOf]("databases").length };
+    }, [services, servicesOf]);
+    check((await tiles()) === want.all, `showcase: the ${label} tab shows every ${label} asset (${await tiles()} of ${want.all})`);
+    await page.locator("#search-input").fill(query);
+    await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1).catch(() => {});
+    check((await page.locator("#specimen-grid .tile__name").allTextContents()).join() === found, `showcase: searching '${query}' in the ${label} tab finds ${found} only`);
+    await page.locator("#search-clear").click();
+    await page.locator("#group-filter-trigger").click();
+    await page.locator('#group-pop-grid [data-subgroup="databases"]').click();
+    check((await tiles()) === want.databases, `showcase: the Databases filter shows only its ${label} assets (${await tiles()} of ${want.databases})`);
+    for (const theme of ["light", "dark"]) {
+      if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
+      check((await page.locator("html").getAttribute("data-iso-theme")) === theme, `showcase: the ${theme} theme is on for ${label}`);
+      await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-${pack}-databases-${theme}.png` });
+    }
   }
+  await checkShowcaseTab({ pack: "azure", label: "Azure", services: "AZURE_SERVICES", servicesOf: "azureServicesOf", query: "cosmos", found: "Azure Cosmos DB" });
+  await checkShowcaseTab({ pack: "gcp", label: "Google Cloud", services: "GCP_SERVICES", servicesOf: "gcpServicesOf", query: "bigtable", found: "Bigtable" });
 
   check(problems.length === 0, `console is clean${problems.length ? " -> " + problems.join(" | ") : ""}`);
 } finally {

@@ -1,6 +1,6 @@
 # Dựng asset dịch vụ Azure
 
-> Đang chạy · Cập nhật 10/12/2026 · COMP-963
+> Đang chạy · Cập nhật 10/12/2026 · COMP-964
 
 ## Mục đích
 Luồng này cho mỗi dịch vụ Azure một hình isometric, cùng phong cách với bộ AWS. Dịch vụ có cùng chức năng thì dùng lại hình đã có. Ví dụ: Azure Virtual Machines dùng lại hình máy chủ của Amazon EC2. Bộ có 188 dịch vụ trong 19 nhóm.
@@ -68,8 +68,10 @@ Nhóm tương đương với AWS dùng cùng màu với nhóm AWS đó. Nhóm De
 - Nhóm Media và Mixed reality của Microsoft không có trong bộ, vì dịch vụ của hai nhóm đã ngừng hoặc đã nằm ở nhóm khác.
 - Hình không chứa tên dịch vụ. Người dùng tự thêm nhãn khi ghép cảnh.
 - Sửa một hình AWS đang được dùng lại thì hình Azure cũng đổi theo.
+- Một số hình riêng của Azure cũng được bộ Google Cloud dùng lại. Đổi các hình đó có chủ đích thì ghi lại dấu vân tay hình.
 
 ## Lịch sử thay đổi
 | Ngày | Issue | Thay đổi |
 |---|---|---|
 | 10/12 | COMP-963 | Tạo luồng: 188 dịch vụ Azure, 123 hình dùng lại, 58 hình chỉnh, 7 hình vẽ mới |
+| 10/12 | COMP-964 | Test so hình cũ bao gồm cả hình Azure, vì bộ Google Cloud dùng lại một số hình này |

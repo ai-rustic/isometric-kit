@@ -1,6 +1,6 @@
 # @ai-rustic/isometric-kit
 
-Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn và bộ minh họa dịch vụ AWS (30 nhóm) và Azure (19 nhóm). Có theme sáng và tối.
+Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn và bộ minh họa dịch vụ AWS (30 nhóm), Azure (19 nhóm) và Google Cloud (19 nhóm). Có theme sáng và tối.
 
 Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy (`0 dependencies`). Chạy được trong trình duyệt và trong Node (`>= 18`).
 
@@ -50,9 +50,17 @@ const svg = toSVG([azureFunctions({ x: 0, y: 0 }), azureCosmosDb({ x: 120, y: 0 
 azureFunctions.meta; // { id, name: "Azure Functions", desc, descEn, group: "compute", refersTo, source: { level: "reuse", from: "aws/compute/lambda", name: "AWS Lambda" } }
 ```
 
-Cách thêm nhóm hoặc dịch vụ: `docs/flows/aws-service-assets.md` và `docs/flows/azure-service-assets.md`.
+Asset dịch vụ Google Cloud cũng vậy. Dịch vụ cùng chức năng dùng lại hình AWS hoặc Azure.
 
-> **Nhãn hiệu.** Tên các dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết. Microsoft, Azure và tên các sản phẩm, dịch vụ của Microsoft là nhãn hiệu của nhóm công ty Microsoft. Mọi tên sản phẩm, dịch vụ và nhãn hiệu bên thứ ba khác (như Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes...) thuộc quyền sở hữu của chủ sở hữu tương ứng. Bộ asset trong repo này là hình minh họa tự vẽ theo chức năng, không chứa file icon gốc hay logo của các hãng. Dự án này không liên kết với và không được xác nhận bởi Amazon, Microsoft hay bất kỳ chủ sở hữu nhãn hiệu nào được nêu tên.
+```js
+import { toSVG, gcpCloudRun, gcpModelGarden, GCP_CATALOG, gcpAssetSVG } from "@ai-rustic/isometric-kit";
+const svg = toSVG([gcpCloudRun({ x: 0, y: 0 }), gcpModelGarden({ x: 120, y: 0 })]);
+gcpCloudRun.meta.source; // { level: "reuse", from: "aws/compute/app-runner", name: "AWS App Runner" }
+```
+
+Cách thêm nhóm hoặc dịch vụ: `docs/flows/aws-service-assets.md`, `docs/flows/azure-service-assets.md` và `docs/flows/gcp-service-assets.md`.
+
+> **Nhãn hiệu.** Tên các dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết. Microsoft, Azure và tên các sản phẩm, dịch vụ của Microsoft là nhãn hiệu của nhóm công ty Microsoft. Google, Google Cloud và tên các sản phẩm, dịch vụ của Google là nhãn hiệu của Google LLC. Mọi tên sản phẩm, dịch vụ và nhãn hiệu bên thứ ba khác (như Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes...) thuộc quyền sở hữu của chủ sở hữu tương ứng. Bộ asset trong repo này là hình minh họa tự vẽ theo chức năng, không chứa file icon gốc hay logo của các hãng. Dự án này không liên kết với và không được xác nhận bởi Amazon, Microsoft, Google hay bất kỳ chủ sở hữu nhãn hiệu nào được nêu tên.
 
 Cảnh nhiều bước có nút Trước/Sau:
 
@@ -63,20 +71,23 @@ mountStepScene(document.querySelector("#demo"), secureMessage);
 
 ## Subpath exports (import gọn)
 
-Thay vì import toàn bộ gói (gồm cả 425 dịch vụ AWS và 188 dịch vụ Azure), bạn có thể import đúng phần cần dùng:
+Thay vì import toàn bộ gói (gồm cả 425 dịch vụ AWS, 188 dịch vụ Azure và 225 dịch vụ Google Cloud), bạn có thể import đúng phần cần dùng:
 
 | Import path | Nội dung |
 |---|---|
-| `@ai-rustic/isometric-kit` | Toàn bộ thư viện (core + base assets + AWS + Azure + scenes) |
+| `@ai-rustic/isometric-kit` | Toàn bộ thư viện (core + base assets + AWS + Azure + Google Cloud + scenes) |
 | `@ai-rustic/isometric-kit/core` | Chỉ lõi vẽ: phép chiếu, hình khối, bảng màu, ghép cảnh |
-| `@ai-rustic/isometric-kit/assets/base` | Chỉ bộ asset cơ bản (không nạp bộ AWS và Azure) |
-| `@ai-rustic/isometric-kit/assets` | Toàn bộ asset (cơ bản + AWS + Azure) |
+| `@ai-rustic/isometric-kit/assets/base` | Chỉ bộ asset cơ bản (không nạp bộ dịch vụ nào) |
+| `@ai-rustic/isometric-kit/assets` | Toàn bộ asset (cơ bản + AWS + Azure + Google Cloud) |
 | `@ai-rustic/isometric-kit/aws` | Toàn bộ 30 nhóm dịch vụ AWS |
 | `@ai-rustic/isometric-kit/aws/groups` | Danh sách `AWS_GROUPS` và `awsGroup` |
 | `@ai-rustic/isometric-kit/aws/<group>` | Chỉ một nhóm dịch vụ AWS (vd: `compute`, `networking`, `developer-tools`, ...) |
 | `@ai-rustic/isometric-kit/azure` | Toàn bộ 19 nhóm dịch vụ Azure |
 | `@ai-rustic/isometric-kit/azure/groups` | Danh sách `AZURE_GROUPS` và `azureGroup` |
 | `@ai-rustic/isometric-kit/azure/<group>` | Chỉ một nhóm dịch vụ Azure (vd: `compute`, `identity`, `devops`, ...) |
+| `@ai-rustic/isometric-kit/gcp` | Toàn bộ 19 nhóm dịch vụ Google Cloud |
+| `@ai-rustic/isometric-kit/gcp/groups` | Danh sách `GCP_GROUPS` và `gcpGroup` |
+| `@ai-rustic/isometric-kit/gcp/<group>` | Chỉ một nhóm dịch vụ Google Cloud (vd: `compute`, `serverless`, `data-analytics`, ...) |
 | `@ai-rustic/isometric-kit/scenes` | Trình chạy cảnh nhiều bước (`mountStepScene`, `stepSVG`, `secureMessage`) |
 
 Ví dụ chỉ nạp lõi và nhóm Compute:
@@ -106,6 +117,7 @@ npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp và
 | `src/assets` | Asset cơ bản (`base.js`): rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
 | `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ theo chức năng, bảng 30 màu nhóm, mỗi nhóm một file |
 | `src/assets/azure` | Asset dịch vụ Azure: dùng lại hình AWS khi cùng chức năng, mỗi nhóm một file |
+| `src/assets/gcp` | Asset dịch vụ Google Cloud: dùng lại hình AWS hoặc Azure khi cùng chức năng, mỗi nhóm một file |
 | `src/assets/shared` | Khối vẽ và cơ chế khai báo dịch vụ dùng chung cho mọi nhà cung cấp |
 | `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
 | `preview` | Trang xem thử mọi asset trên nền sáng và tối |

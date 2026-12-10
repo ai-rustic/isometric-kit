@@ -1,11 +1,11 @@
 // Writes every catalog asset and every scene step as static .svg files,
 // in both themes: dist/svg/<theme>/<name>.svg
-// Service packs: dist/svg/<theme>/<aws|azure>/<group>/<id>.svg
+// Service packs: dist/svg/<theme>/<aws|azure|gcp>/<group>/<id>.svg
 import { mkdir, writeFile } from "node:fs/promises";
-import { CATALOG, assetSVG, secureMessage, stepSVG, AWS_CATALOG, awsAssetSVG, AZURE_CATALOG, azureAssetSVG } from "../src/index.js";
+import { CATALOG, assetSVG, secureMessage, stepSVG, AWS_CATALOG, awsAssetSVG, AZURE_CATALOG, azureAssetSVG, GCP_CATALOG, gcpAssetSVG } from "../src/index.js";
 
 const out = process.argv[2] ?? "dist/svg";
-const packs = [["aws", AWS_CATALOG, awsAssetSVG], ["azure", AZURE_CATALOG, azureAssetSVG]];
+const packs = [["aws", AWS_CATALOG, awsAssetSVG], ["azure", AZURE_CATALOG, azureAssetSVG], ["gcp", GCP_CATALOG, gcpAssetSVG]];
 let count = 0;
 for (const theme of ["light", "dark"]) {
   const dir = `${out}/${theme}`;
