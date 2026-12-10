@@ -70,8 +70,8 @@ function moveArrow(ctx, a, b, { lift = 14, color = MG, w = 3, head = 5.5, dash }
   // Stop the shaft inside the head.
   const body = P.slice(0, N - 1).concat([[px - ux * head * 0.8, py - uy * head * 0.8]]);
   const d = "M" + body.map(([x, y]) => `${f2(x)} ${f2(y)}`).join("L");
-  let out = `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: w + 1.6, dash })} stroke-linecap="round"/>`;
-  out += `<path d="${d}" ${ctx.paint({ stroke: `${color}-top`, sw: w, dash })} stroke-linecap="round"/>`;
+  let out = `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: w + 1.6, dash })}/>`;
+  out += `<path d="${d}" ${ctx.paint({ stroke: `${color}-top`, sw: w, dash })}/>`;
   const bx = px - ux * head * 1.5, by = py - uy * head * 1.5, nx = -uy * head * 0.85, ny = ux * head * 0.85;
   out += `<path d="M${f2(px)} ${f2(py)}L${f2(bx + nx)} ${f2(by + ny)}L${f2(bx - nx)} ${f2(by - ny)}Z" ${ctx.paint({ fill: `${color}-top`, stroke: "ink", sw: 0.8 })}/>`;
   return out;

@@ -212,8 +212,8 @@ function parallelClusterProp(ctx, c) {
   const pts = [];
   for (let k = 0; k <= 72; k++) pts.push(at(Math.PI / 2 + 0.6 + (k / 72) * (Math.PI * 2 - 1.2)));
   const path = (z) => "M" + pts.map(([x, y]) => ctx.P(x, y, z).map((v) => v.toFixed(2)).join(" ")).join("L");
-  const line = (z, fill) => `<path d="${path(z)}" ${ctx.paint({ stroke: "ink", sw: 12 })} stroke-linecap="round" stroke-linejoin="round"/>` +
-    `<path d="${path(z)}" ${ctx.paint({ stroke: fill, sw: 9.4 })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  const line = (z, fill) => `<path d="${path(z)}" ${ctx.paint({ stroke: "ink", sw: 12 })}/>` +
+    `<path d="${path(z)}" ${ctx.paint({ stroke: fill, sw: 9.4 })}/>`;
   const [xa, ya] = pts[0], [xb, yb] = pts[pts.length - 1];
   let out = cube(ctx, { cx: xa - 3, cy: ya - 7, z: 0, s: 10, r: 1.5, material: "paperwhite" });
   out += line(1.5, M + "-right") + line(4.5, M + "-top");

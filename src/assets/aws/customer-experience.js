@@ -38,7 +38,7 @@ function ring(cx, cy, r, a0, a1, n = 16) {
 /** A path through world points, drawn in screen space. */
 function path3(ctx, pts, { color = "ink", sw = 1.4, dash } = {}) {
   const d = pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L");
-  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw, dash })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw, dash })}/>`;
 }
 
 /** A tube through world points: dark outline, coloured core. */
@@ -56,7 +56,7 @@ const dot = (ctx, u, v, r, fill, sw = 0.5) =>
 function lines(ctx, u, v, w, n, { gap = 2.6, sw = 0.8 } = {}) {
   let d = "";
   for (let k = 0; k < n; k++) d += `M${f2(u)} ${f2(v + k * gap)}h${f2(k === n - 1 && n > 1 ? w * 0.6 : w)}`;
-  return `<path d="${d}" ${ctx.paint({ stroke: "ink", sw, opacity: 0.55 })} stroke-linecap="round"/>`;
+  return `<path d="${d}" ${ctx.paint({ stroke: "ink", sw, opacity: 0.55 })}/>`;
 }
 
 /** Three "typing" dots on a face, centred at (u, v). */
@@ -68,7 +68,7 @@ function atSign(ctx, u, v, r, color) {
   const i = r * 0.42, end = [u + r * Math.cos(50 * DEG), v + r * Math.sin(50 * DEG)];
   return `<circle cx="${f2(u)}" cy="${f2(v)}" r="${f2(i)}" ${ctx.paint({ stroke: color, sw: 1.3 })}/>` +
     `<path d="M${f2(u + i)} ${f2(v - i)}V${f2(v + i * 0.5)}A${f2((r - i) / 2)} ${f2((r - i) / 2)} 0 0 0 ${f2(u + r)} ${f2(v + i * 0.3)}V${f2(v)}` +
-    `A${f2(r)} ${f2(r)} 0 1 0 ${f2(end[0])} ${f2(end[1])}" ${ctx.paint({ stroke: color, sw: 1.3 })} stroke-linecap="round"/>`;
+    `A${f2(r)} ${f2(r)} 0 1 0 ${f2(end[0])} ${f2(end[1])}" ${ctx.paint({ stroke: color, sw: 1.3 })}/>`;
 }
 
 /** A heart on a face, centred at (u, v), s its half width. */
@@ -85,7 +85,7 @@ const bellFace = (ctx, u, v, s, fill) =>
 /** A telephone handset on a face, ear pieces down, centred at (u, v), s its half length. */
 function handsetFace(ctx, u, v, s, fill) {
   const pts = [[-0.7, -0.6], [0.7, -0.6], [1, -0.3], [1, 0.55], [0.4, 0.55], [0.4, 0.05], [-0.4, 0.05], [-0.4, 0.55], [-1, 0.55], [-1, -0.3]];
-  return `<path transform="translate(${f2(u)} ${f2(v)})" d="M${pts.map(([a, b]) => `${f2(a * s)} ${f2(b * s)}`).join("L")}Z" ${ctx.paint({ fill, stroke: "ink", sw: 0.7 })} stroke-linejoin="round"/>`;
+  return `<path transform="translate(${f2(u)} ${f2(v)})" d="M${pts.map(([a, b]) => `${f2(a * s)} ${f2(b * s)}`).join("L")}Z" ${ctx.paint({ fill, stroke: "ink", sw: 0.7 })}/>`;
 }
 
 /**
@@ -238,7 +238,7 @@ function voiceProp(ctx, c) {
   let out = speech(ctx, { x: c.x - 2, y: c.y - 25, z: z + 32, w: 28, h: 16, material: "paperwhite", draw: (W, H) => {
     let p = "";
     [2, 5, 3, 6, 4, 2].forEach((a, k) => { p += `M${f2(4.5 + k * 3.8)} ${f2(H / 2 - a)}v${f2(2 * a)}`; });
-    return `<path d="${p}" ${ctx.paint({ stroke: `${CX}-right`, sw: 1.8 })} stroke-linecap="round"/>`;
+    return `<path d="${p}" ${ctx.paint({ stroke: `${CX}-right`, sw: 1.8 })}/>`;
   } });
   out += roundedBox(ctx, { x, y, z, w, d, h: 9, r: 4, material: CX });
   // The keypad.

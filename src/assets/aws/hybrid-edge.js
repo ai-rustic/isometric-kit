@@ -30,7 +30,7 @@ const HE = "aws-hybrid-edge";
 /** A path through world points, drawn in screen space. */
 function path3(ctx, pts, { color = "ink", sw = 1.4, dash } = {}) {
   const d = pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L");
-  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw, dash })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw, dash })}/>`;
 }
 
 /** A bar or cable through world points: dark outline, coloured core. */
@@ -46,7 +46,7 @@ const dot = (ctx, u, v, r, fill, sw = 0.5) =>
 
 /** A stroked path on a face. */
 const line2 = (ctx, d, color = "ink", sw = 0.8, opacity) =>
-  `<path d="${d}" ${ctx.paint({ stroke: color, sw, opacity })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="${d}" ${ctx.paint({ stroke: color, sw, opacity })}/>`;
 
 /** A small cloud of balls centred on (x, y, z), s its size: the AWS cloud. */
 function cloud(ctx, x, y, z, s = 1) {

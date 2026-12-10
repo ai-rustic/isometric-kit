@@ -146,11 +146,11 @@ function star4(ctx, { ox, y, oz, R, material = "yellow" }) {
 
 /** A green check mark on a face, centred at (u, v). */
 const check = (ctx, u, v, s = 3) =>
-  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: "green-left", sw: 1.6 })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: "green-left", sw: 1.6 })}/>`;
 
 /** A red cross on a face, centred at (u, v). */
 const cross = (ctx, u, v, s = 2.2) =>
-  `<path d="M${f2(u - s)} ${f2(v - s)}L${f2(u + s)} ${f2(v + s)}M${f2(u + s)} ${f2(v - s)}L${f2(u - s)} ${f2(v + s)}" ${ctx.paint({ stroke: "red-left", sw: 1.6 })} stroke-linecap="round"/>`;
+  `<path d="M${f2(u - s)} ${f2(v - s)}L${f2(u + s)} ${f2(v + s)}M${f2(u + s)} ${f2(v - s)}L${f2(u - s)} ${f2(v + s)}" ${ctx.paint({ stroke: "red-left", sw: 1.6 })}/>`;
 
 /* ---------- props ---------- */
 
@@ -301,7 +301,7 @@ function connectDecisionsProp(ctx, c) {
   const z = c.z;
   let out = sheet(ctx, { x: c.x - 4, y: c.y - 14, z: z + 4, w: 28, h: 24, t: 2, material: "paperwhite", draw: (w, h) => {
     const p = `M4 ${h - 4}V${h / 2 + 1}M4 ${h / 2 + 1}C4 ${h / 2 - 4} 8 6 ${w - 8} 6M4 ${h / 2 + 1}C4 ${h / 2 + 4} 10 ${h - 6} ${w - 8} ${h - 6}`;
-    return `<path d="${p}" ${ctx.paint({ stroke: `${BA}-left`, sw: 1.8 })} fill="none" stroke-linecap="round"/>` +
+    return `<path d="${p}" ${ctx.paint({ stroke: `${BA}-left`, sw: 1.8 })}/>` +
       `<circle cx="4" cy="${h / 2 + 1}" r="1.6" ${ctx.paint({ fill: `${BA}-top`, stroke: "ink", sw: 0.5 })}/>` +
       check(ctx, w - 4.4, 6.6, 2.4) + cross(ctx, w - 4, h - 6, 1.9);
   } });

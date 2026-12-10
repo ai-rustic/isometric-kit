@@ -57,8 +57,8 @@ function waves(ctx, at, { n = 3, r0 = 4, step = 3.4, color = `${IOT}-left`, sw =
   for (let k = 0; k < n; k++) {
     const r = r0 + k * step, a = r * Math.SQRT1_2;
     const d = `M${f2(px - a)} ${f2(py - a)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(px + a)} ${f2(py - a)}`;
-    out += `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: sw + 1.2 })} stroke-linecap="round"/>`;
-    out += `<path d="${d}" ${ctx.paint({ stroke: color, sw })} stroke-linecap="round"/>`;
+    out += `<path d="${d}" ${ctx.paint({ stroke: "ink", sw: sw + 1.2 })}/>`;
+    out += `<path d="${d}" ${ctx.paint({ stroke: color, sw })}/>`;
   }
   return out;
 }
@@ -103,7 +103,7 @@ const shieldPts = (ox, oz, s) =>
 
 /** A green check mark on a face, centred at (u, v). */
 const check = (ctx, u, v, s = 4, color = "green-left") =>
-  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: color, sw: 1.8 })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="M${f2(u - s)} ${f2(v)}l${f2(s * 0.7)} ${f2(s * 0.7)}l${f2(s * 1.3)} ${f2(-s * 1.4)}" ${ctx.paint({ stroke: color, sw: 1.8 })}/>`;
 
 /** A padlock standing in the x–z plane, (x, z) its lower left. */
 function padlock(ctx, { x, y, z, s = 1, material = "yellow" }) {
@@ -225,7 +225,7 @@ function siteWiseProp(ctx, c) {
   let face = `<circle cx="${r}" cy="${r}" r="${r - 1.8}" ${ctx.paint({ fill: "paperwhite-top", stroke: "ink", sw: 0.6 })}/>`;
   face += `<path d="M${f2(r - 5.2)} ${f2(r + 3)}A6 6 0 0 1 ${f2(r + 1.2)} ${f2(r - 5.9)}" ${ctx.paint({ stroke: "green-left", sw: 1.6 })}/>`;
   face += `<path d="M${f2(r + 1.2)} ${f2(r - 5.9)}A6 6 0 0 1 ${f2(r + 5.2)} ${f2(r + 3)}" ${ctx.paint({ stroke: `${IOT}-left`, sw: 1.6 })}/>`;
-  face += `<path d="M${r} ${r}L${f2(r + 4)} ${f2(r - 3.2)}" ${ctx.paint({ stroke: "ink", sw: 1.2 })} stroke-linecap="round"/>` +
+  face += `<path d="M${r} ${r}L${f2(r + 4)} ${f2(r - 3.2)}" ${ctx.paint({ stroke: "ink", sw: 1.2 })}/>` +
     `<circle cx="${r}" cy="${r}" r="1.2" ${ctx.paint({ fill: "charcoal-top" })}/>`;
   out += onFace(ctx, "left", gx - r, gy + 2.6, oz + r, face);
   return out;
@@ -254,7 +254,7 @@ function twinMakerProp(ctx, c) {
   const a = ctx.P(lx + s / 2, ly + s / 2, z + h + 2), b = ctx.P(rx + s / 2, ry + s / 2, z + h + 2);
   const mx = (a[0] + b[0]) / 2, my = Math.min(a[1], b[1]) - 14;
   const d = `M${f2(a[0])} ${f2(a[1])}Q${f2(mx)} ${f2(my)} ${f2(b[0])} ${f2(b[1])}`;
-  out += `<path d="${d}" ${ctx.paint({ stroke: `${IOT}-left`, sw: 1.6, dash: "3 2.4" })} stroke-linecap="round"/>`;
+  out += `<path d="${d}" ${ctx.paint({ stroke: `${IOT}-left`, sw: 1.6, dash: "3 2.4" })}/>`;
   out += `<circle cx="${f2(b[0])}" cy="${f2(b[1])}" r="1.8" ${ctx.paint({ fill: `${IOT}-top`, stroke: "ink", sw: 0.6 })}/>`;
   return out;
 }
@@ -347,7 +347,7 @@ function freeRtosProp(ctx, c) {
     face += `<path d="M${f2(r + i * Math.sin(a))} ${f2(r - i * Math.cos(a))}L${f2(r + o * Math.sin(a))} ${f2(r - o * Math.cos(a))}" ${ctx.paint({ stroke: "ink", sw: k % 3 === 0 ? 1 : 0.6 })}/>`;
   }
   face += `<path d="M${r} ${r}V${f2(r - 5)}A5 5 0 0 1 ${f2(r + 5 * Math.sin(100 * DEG))} ${f2(r - 5 * Math.cos(100 * DEG))}Z" ${ctx.paint({ fill: `${IOT}-top`, opacity: 0.6 })}/>`;
-  face += `<path d="M${r} ${r}L${f2(r + 7.4 * Math.sin(100 * DEG))} ${f2(r - 7.4 * Math.cos(100 * DEG))}" ${ctx.paint({ stroke: "ink", sw: 1.3 })} stroke-linecap="round"/>` +
+  face += `<path d="M${r} ${r}L${f2(r + 7.4 * Math.sin(100 * DEG))} ${f2(r - 7.4 * Math.cos(100 * DEG))}" ${ctx.paint({ stroke: "ink", sw: 1.3 })}/>` +
     `<circle cx="${r}" cy="${r}" r="1.2" ${ctx.paint({ fill: "charcoal-top" })}/>`;
   out += onFace(ctx, "left", ox - r, sy + 3.2, oz + r, face);
   // The microcontroller in front, left.

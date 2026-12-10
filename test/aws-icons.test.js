@@ -383,7 +383,7 @@ test("icon set: drawings hold no text, logo, embedded image or label", () => {
     const body = svg.replace(/<title>[^<]*<\/title>/, "").replace(/aria-label="[^"]*"/, "");
     assert.doesNotMatch(body, /<text|<image|<use|href=|iso-pill|iso-aws-badge/, name);
     assert.doesNotMatch(body.replace(/data-aws-icon="[^"]+"/, ""), /AWS|Amazon/, name);
-    assert.match(svg, new RegExp(`data-aws-icon="${AWS_ICON_CATALOG[name].meta.icon}"`), name);
+    assert.match(svg, new RegExp(`data-aws-icon="${kit.esc(AWS_ICON_CATALOG[name].meta.icon)}"`), name);
   }
 });
 

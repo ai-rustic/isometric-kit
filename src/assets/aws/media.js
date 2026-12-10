@@ -47,7 +47,7 @@ function rod(ctx, a, b, core = "metal-top", w = 1.4) {
 
 /** A play triangle on a face, centred at (u, v), s its height. */
 const play = (ctx, u, v, s, color = `${MD}-top`) =>
-  `<path d="M${f2(u - s * 0.36)} ${f2(v - s / 2)}L${f2(u + s * 0.5)} ${f2(v)}L${f2(u - s * 0.36)} ${f2(v + s / 2)}Z" ${ctx.paint({ fill: color, stroke: "ink", sw: 0.7 })} stroke-linejoin="round"/>`;
+  `<path d="M${f2(u - s * 0.36)} ${f2(v - s / 2)}L${f2(u + s * 0.5)} ${f2(v)}L${f2(u - s * 0.36)} ${f2(v + s / 2)}Z" ${ctx.paint({ fill: color, stroke: "ink", sw: 0.7 })}/>`;
 
 /**
  * A screen standing on a small foot, its front toward the viewer's left
@@ -125,7 +125,7 @@ function heart(ctx, at, s = 1, color = "red-top") {
   const [px, py] = ctx.P(...at);
   const d = `M${f2(px)} ${f2(py + 3 * s)}C${f2(px - 5 * s)} ${f2(py - 0.5 * s)} ${f2(px - 3 * s)} ${f2(py - 4.5 * s)} ${f2(px)} ${f2(py - 2 * s)}` +
     `C${f2(px + 3 * s)} ${f2(py - 4.5 * s)} ${f2(px + 5 * s)} ${f2(py - 0.5 * s)} ${f2(px)} ${f2(py + 3 * s)}Z`;
-  return `<path d="${d}" ${ctx.paint({ fill: color, stroke: "ink", sw: 0.8 })} stroke-linejoin="round"/>`;
+  return `<path d="${d}" ${ctx.paint({ fill: color, stroke: "ink", sw: 0.8 })}/>`;
 }
 
 /** A speech bubble in screen space at a world point, two text lines inside. */
@@ -220,7 +220,7 @@ function mediaTailorProp(ctx, c) {
     `<rect x="2" y="3.6" width="7" height="6.8" rx="0.6" ${ctx.paint({ fill: "orange-top", stroke: "ink", sw: 0.5 })}/>` +
     `<path d="M5.5 5.4l1 2 2.2 0.2-1.7 1.4 0.6 2.1-2.1-1.2-2.1 1.2 0.6-2.1-1.7-1.4 2.2-0.2Z" ${ctx.paint({ fill: "paperwhite-top" })}/>`);
   const p = ctx.P(ax + 5.5, y + 1.6, az - 1), q = ctx.P(ax + 5.5, y + 1.6, z + h + 1.5);
-  out += `<path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}M${f2(q[0] - 2.6)} ${f2(q[1] - 2.8)}L${f2(q[0])} ${f2(q[1])}L${f2(q[0] + 2.6)} ${f2(q[1] - 2.8)}" ${ctx.paint({ stroke: `${MD}-left`, sw: 1.6 })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  out += `<path d="M${f2(p[0])} ${f2(p[1])}L${f2(q[0])} ${f2(q[1])}M${f2(q[0] - 2.6)} ${f2(q[1] - 2.8)}L${f2(q[0])} ${f2(q[1])}L${f2(q[0] + 2.6)} ${f2(q[1] - 2.8)}" ${ctx.paint({ stroke: `${MD}-left`, sw: 1.6 })}/>`;
   // A person card stands behind the strip: the video fits each viewer.
   const px = c.x + 16, py = c.y - 22;
   out = roundedBox(ctx, { x: px, y: py, z, w: 12, d: 2, h: 16, r: 0.8, material: "paperwhite" }) +

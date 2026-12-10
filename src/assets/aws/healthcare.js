@@ -36,9 +36,9 @@ function ring(cx, cy, r, a0, a1, n = 16) {
 }
 
 /** A path through world points, drawn in screen space. */
-function path3(ctx, pts, { color = "ink", sw = 1.4, cap = "round" } = {}) {
+function path3(ctx, pts, { color = "ink", sw = 1.4 } = {}) {
   const d = pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L");
-  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw })} stroke-linecap="${cap}" stroke-linejoin="round"/>`;
+  return `<path d="M${d}" ${ctx.paint({ stroke: color, sw })}/>`;
 }
 
 /** A tube through world points: dark outline, coloured core. */
@@ -54,7 +54,7 @@ const dot = (ctx, u, v, r, fill, sw = 0.5) =>
 
 /** A stroked path on a face. */
 const line2 = (ctx, d, color = "ink", sw = 0.8, opacity) =>
-  `<path d="${d}" ${ctx.paint({ stroke: color, sw, opacity })} stroke-linecap="round" stroke-linejoin="round"/>`;
+  `<path d="${d}" ${ctx.paint({ stroke: color, sw, opacity })}/>`;
 
 /** n text lines on a face, starting at (u, v). */
 function lines(ctx, u, v, w, n, gap = 2.8) {
@@ -71,7 +71,7 @@ function crossPts(u, v, s, a = s * 0.36) {
 
 /** A medical cross on a face. */
 const cross = (ctx, u, v, s, fill = "red-top") =>
-  `<path d="M${crossPts(u, v, s).map((p) => p.map(f2).join(" ")).join("L")}Z" ${ctx.paint({ fill, stroke: "ink", sw: 0.7 })} stroke-linejoin="round"/>`;
+  `<path d="M${crossPts(u, v, s).map((p) => p.map(f2).join(" ")).join("L")}Z" ${ctx.paint({ fill, stroke: "ink", sw: 0.7 })}/>`;
 
 /** A heartbeat line on a face: from (u, v), w wide, h the height of its peak. */
 const heartbeat = (ctx, u, v, w, h, color = "red-top", sw = 1.4) =>
@@ -195,7 +195,7 @@ function healthOmicsProp(ctx, c) {
   for (const [ph, m] of [[A, `${HC}-left`], [B, "purple-left"]]) for (const p of runs(ph, false)) out += tube(ctx, p, m, W);
   for (let i = 0; i < rungs; i++) {
     const t = (i + 0.5) / rungs, p = at(t, A), q = at(t, B), mid = p.map((v, k) => (v + q[k]) / 2), b = (i * 3 + (i >> 1)) % 4;
-    out += path3(ctx, [p, q], { sw: 4.6 }) + path3(ctx, [p, mid], { color: `${BASES[b]}-top`, sw: 2.8, cap: "butt" }) + path3(ctx, [mid, q], { color: `${BASES[b ^ 2]}-top`, sw: 2.8, cap: "butt" });
+    out += path3(ctx, [p, q], { sw: 4.6 }) + path3(ctx, [p, mid], { color: `${BASES[b]}-top`, sw: 2.8 }) + path3(ctx, [mid, q], { color: `${BASES[b ^ 2]}-top`, sw: 2.8 });
   }
   for (const [ph, m] of [[A, `${HC}-top`], [B, "purple-top"]]) for (const p of runs(ph, true)) out += tube(ctx, p, m, W);
   return out;
