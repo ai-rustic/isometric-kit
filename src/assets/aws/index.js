@@ -31,6 +31,7 @@ import { BUSINESS_APPS_SERVICES } from "./business-apps.js";
 import { CUSTOMER_EXPERIENCE_SERVICES } from "./customer-experience.js";
 import { END_USER_COMPUTING_SERVICES } from "./end-user-computing.js";
 import { HYBRID_EDGE_SERVICES } from "./hybrid-edge.js";
+import { HEALTHCARE_SERVICES } from "./healthcare.js";
 
 export { AWS_GROUPS, awsGroup } from "./groups.js";
 export { AWS_SPAN, awsItem } from "./frame.js";
@@ -59,6 +60,7 @@ export * from "./business-apps.js";
 export * from "./customer-experience.js";
 export * from "./end-user-computing.js";
 export * from "./hybrid-edge.js";
+export * from "./healthcare.js";
 
 /** Service lists by group key. Groups without assets yet are absent. */
 const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES, storage: STORAGE_SERVICES, databases: DATABASES_SERVICES, networking: NETWORKING_SERVICES,
@@ -69,7 +71,8 @@ const GROUP_LISTS = { compute: COMPUTE_SERVICES, containers: CONTAINERS_SERVICES
   "developer-tools": DEVTOOLS_SERVICES, "cloud-financial": COST_MANAGEMENT_SERVICES,
   migration: MIGRATION_SERVICES, "frontend-mobile": FRONTEND_MOBILE_SERVICES, iot: IOT_SERVICES, media: MEDIA_SERVICES,
   "business-apps": BUSINESS_APPS_SERVICES, "customer-experience": CUSTOMER_EXPERIENCE_SERVICES,
-  "end-user-computing": END_USER_COMPUTING_SERVICES, "hybrid-edge": HYBRID_EDGE_SERVICES };
+  "end-user-computing": END_USER_COMPUTING_SERVICES, "hybrid-edge": HYBRID_EDGE_SERVICES,
+  healthcare: HEALTHCARE_SERVICES };
 
 /** Every AWS service factory, in catalog order (group, then item). */
 export const AWS_SERVICES = Object.freeze(AWS_GROUPS.flatMap((g) => GROUP_LISTS[g.key] ?? []));
