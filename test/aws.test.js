@@ -233,7 +233,12 @@ const QUANTUM = [["Amazon Braket"], ["Amazon Braket Hybrid Jobs", "⚪"], ["Amaz
 // The Satellite & Space list from the catalog (COMP-935), in order.
 const SPACE = [["AWS Ground Station"]];
 
-const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN, quantum: QUANTUM, space: SPACE };
+// The Advertising & Marketing Technology list from the catalog (COMP-936), in order.
+const ADTECH = [
+  ["AWS Clean Rooms"], ["AWS Clean Rooms ML"], ["AWS Entity Resolution"], ["AWS RTB Fabric"], ["AWS Elemental MediaTailor"],
+];
+
+const LISTS = { compute: COMPUTE, containers: CONTAINERS, storage: STORAGE, databases: DATABASES, networking: NETWORKING, "generative-ai": GENERATIVE_AI, "machine-learning": MACHINE_LEARNING, analytics: ANALYTICS, integration: INTEGRATION, security: SECURITY, cryptography: CRYPTOGRAPHY, management: MANAGEMENT, monitoring: MONITORING, "developer-tools": DEVTOOLS, "cloud-financial": COST_MANAGEMENT, migration: MIGRATION, "frontend-mobile": FRONTEND_MOBILE, iot: IOT, media: MEDIA, "business-apps": BUSINESS_APPS, "customer-experience": CUSTOMER_EXPERIENCE, "end-user-computing": END_USER_COMPUTING, "hybrid-edge": HYBRID_EDGE, healthcare: HEALTHCARE, "game-dev": GAME_DEV, blockchain: BLOCKCHAIN, quantum: QUANTUM, space: SPACE, adtech: ADTECH };
 
 test("there are 30 groups, numbered 1..30, each with its own material", () => {
   assert.equal(AWS_GROUPS.length, 30);
@@ -292,6 +297,11 @@ test("Hybrid & Edge refers to the four services drawn in earlier groups and draw
 test("Healthcare refers to the two medical services drawn in Machine Learning and draws the other five (COMP-931)", () => {
   assert.deepEqual(awsServicesOf("healthcare").map((m) => m.meta.refersTo),
     [null, null, null, null, "machine-learning/comprehend-medical", "machine-learning/transcribe-medical", null]);
+});
+
+test("Advertising & Marketing refers to five services drawn in earlier groups and draws none (COMP-936)", () => {
+  assert.deepEqual(awsServicesOf("adtech").map((m) => m.meta.refersTo),
+    ["analytics/clean-rooms", "analytics/clean-rooms-ml", "analytics/entity-resolution", "networking/rtb-fabric", "media/mediatailor"]);
 });
 
 test("every service has its own drawing, ⚪ items included", () => {
@@ -353,8 +363,8 @@ test("references keep their links", () => {
 test("the AWS registry lists every group's services once", () => {
   assert.equal(AWS_SERVICES.length, Object.keys(AWS_CATALOG).length);
   assert.equal(AWS_SERVICES.length, Object.values(LISTS).reduce((n, l) => n + l.length, 0));
-  assert.equal(AWS_SERVICES.length, 407);
-  assert.deepEqual(awsServicesOf("adtech"), []);
+  assert.equal(AWS_SERVICES.length, 412);
+  assert.deepEqual(awsServicesOf("customer-enablement"), []);
 });
 
 test("Fargate: the container floats straight above its ring (COMP-908 fix)", async () => {
