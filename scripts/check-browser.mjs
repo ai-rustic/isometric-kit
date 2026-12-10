@@ -1,7 +1,6 @@
-// Browser self-check (headless Chrome), in the spirit of hairline's
-// Playwright suite: load the preview page, look for console errors, clipped
-// drawings, wrong occlusion and motion under reduced-motion, and take
-// screenshots of every state.
+// Browser self-check (headless Chrome): load the showcase page, verify fonts,
+// SVG bounds, pill labels, occlusion, step scenes, reduced-motion, and
+// multi-pack catalog filtering, and capture verification screenshots.
 //
 //   node scripts/check-browser.mjs [outDir]
 //
@@ -13,8 +12,15 @@ import { mkdir } from "node:fs/promises";
 import { startServer } from "./serve.mjs";
 
 const OUT = process.argv[2] ?? "artifacts";
-const CHROME = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser",
-  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => p && existsSync(p));
+const CHROME = [
+  process.env.CHROME_PATH,
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+].find((p) => p && existsSync(p));
 
 const failures = [];
 const check = (ok, msg) => { console.log(`${ok ? "PASS" : "FAIL"}  ${msg}`); if (!ok) failures.push(msg); };
@@ -32,43 +38,74 @@ try {
   page.on("requestfailed", (r) => problems.push(`request failed: ${r.url()}`));
   page.on("response", (r) => { if (r.status() >= 400) problems.push(`HTTP ${r.status()}: ${r.url()}`); });
 
-  await page.goto(`${base}/preview/`);
-  await page.waitForFunction(() => window.__isoReady === true);
-  await page.evaluate(() => document.fonts.ready);
+  await page.goto(`${base}/`);
+  await page.waitForSelector("#specimen-grid .tile");
+  await page.evaluate(async () => {
+    await document.fonts.load("600 12px 'JetBrains Mono'", "người dùng");
+    await document.fonts.ready;
+  });
   const fontOk = await page.evaluate(() => document.fonts.check("600 12px 'JetBrains Mono'", "người dùng"));
   check(fontOk, "JetBrains Mono is loaded (with Vietnamese glyphs)");
 
-  // 1. Nothing is clipped: every drawing stays inside its viewBox.
-  const clipped = await page.evaluate(() => {
-    const bad = [];
-    for (const svg of document.querySelectorAll("svg.iso-svg")) {
+  // 1 & 2. Render every catalog asset + showcase SVGs and check clipping, pill overflow, and service labels.
+  const drawingAudit = await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:0;top:0;width:1200px;visibility:hidden;pointer-events:none;z-index:-1";
+    document.body.appendChild(host);
+
+    const checkSvg = (svg, name, badClipped, badOverflow) => {
       const vb = svg.viewBox.baseVal;
-      const parts = svg.querySelectorAll(".iso-solids > g, .iso-overlay > g, .iso-ground > g");
-      for (const g of parts) {
+      for (const g of svg.querySelectorAll(".iso-solids > g, .iso-overlay > g, .iso-ground > g")) {
         const b = g.getBBox();
         if (b.width === 0 && b.height === 0) continue;
         const m = g.transform.baseVal.consolidate()?.matrix ?? { e: 0, f: 0 };
         const x0 = b.x + m.e, y0 = b.y + m.f;
         if (x0 < -0.5 || y0 < -0.5 || x0 + b.width > vb.width + 0.5 || y0 + b.height > vb.height + 0.5) {
-          bad.push(`${svg.closest("[data-asset]")?.dataset.asset ?? svg.closest("section")?.id + " scene"}: ${g.getAttribute("class")} ${g.dataset.isoItem ?? ""}`);
+          badClipped.push(`${name}: ${g.getAttribute("class")} ${g.dataset.isoItem ?? ""}`);
+        }
+      }
+      for (const g of svg.querySelectorAll(".iso-pill")) {
+        const rect = g.querySelectorAll("rect")[1]?.getBBox();
+        const text = g.querySelector("text")?.getBBox();
+        if (rect && text && text.x + text.width > rect.x + rect.width - 4) {
+          badOverflow.push(`${name}: ${g.textContent}`);
+        }
+      }
+    };
+
+    const clipped = [];
+    const overflow = [];
+    const serviceLabels = [];
+
+    for (const svg of document.querySelectorAll("svg.iso-svg")) {
+      checkSvg(svg, svg.closest("[data-asset-id]")?.dataset.assetId ?? "showcase", clipped, overflow);
+    }
+
+    const packs = [
+      { label: "base", catalog: kit.CATALOG, draw: kit.assetSVG, allowLabels: true },
+      { label: "aws", catalog: kit.AWS_CATALOG, draw: kit.awsAssetSVG, allowLabels: false },
+      { label: "azure", catalog: kit.AZURE_CATALOG, draw: kit.azureAssetSVG, allowLabels: false },
+      { label: "gcp", catalog: kit.GCP_CATALOG, draw: kit.gcpAssetSVG, allowLabels: false },
+    ];
+
+    for (const pack of packs) {
+      for (const name of Object.keys(pack.catalog)) {
+        host.innerHTML = pack.draw(name, { idPrefix: `audit-${pack.label}-${name}` });
+        const svg = host.querySelector("svg.iso-svg");
+        checkSvg(svg, `${pack.label}/${name}`, clipped, overflow);
+        if (!pack.allowLabels && svg.querySelector(".iso-pill, .iso-aws-badge, .iso-aws-status")) {
+          serviceLabels.push(`${pack.label}/${name}`);
         }
       }
     }
-    return bad;
-  });
-  check(clipped.length === 0, `no drawing is clipped by its frame${clipped.length ? " -> " + clipped.join("; ") : ""}`);
 
-  // 2. Every label's text fits inside its pill.
-  const overflow = await page.evaluate(() => {
-    const bad = [];
-    for (const g of document.querySelectorAll(".iso-pill")) {
-      const rect = g.querySelectorAll("rect")[1].getBBox();
-      const text = g.querySelector("text").getBBox();
-      if (text.x + text.width > rect.x + rect.width - 4) bad.push(g.textContent);
-    }
-    return bad;
+    host.remove();
+    return { clipped, overflow, serviceLabels };
   });
-  check(overflow.length === 0, `label text fits its pill${overflow.length ? " -> " + overflow.join(", ") : ""}`);
+  check(drawingAudit.clipped.length === 0, `no drawing is clipped by its frame${drawingAudit.clipped.length ? " -> " + drawingAudit.clipped.slice(0, 6).join("; ") : ""}`);
+  check(drawingAudit.overflow.length === 0, `label text fits its pill${drawingAudit.overflow.length ? " -> " + drawingAudit.overflow.join(", ") : ""}`);
+  check(drawingAudit.serviceLabels.length === 0, `cloud service drawings carry no embedded labels${drawingAudit.serviceLabels.length ? " -> " + drawingAudit.serviceLabels.join(", ") : ""}`);
 
   // 3. Occlusion: build a scene in random order; the nearer item must win the pixel where they overlap.
   const occlusion = await page.evaluate(async () => {
@@ -102,19 +139,30 @@ try {
   });
   check(occlusion.every(Boolean), `nearer items cover farther ones regardless of input order (${occlusion.filter(Boolean).length}/${occlusion.length})`);
 
-  // 4. Screenshots of the asset sheets.
-  for (const theme of ["light", "dark"]) {
-    await page.locator(`#${theme} .grid`).screenshot({ path: `${OUT}/assets-${theme}.png` });
-  }
+  // 4. Step scene & reduced motion: mount secureMessage in both themes, test buttons, keyboard nav, and motion.
+  await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    const wrap = document.createElement("div");
+    wrap.id = "scene-check-host";
+    wrap.style.cssText = "position:fixed;left:24px;top:24px;width:1320px;display:grid;grid-template-columns:1fr 1fr;gap:16px;z-index:100;background:#fff;padding:12px;border-radius:12px";
+    document.body.appendChild(wrap);
+    for (const theme of ["light", "dark"]) {
+      const sec = document.createElement("section");
+      sec.id = `scene-check-${theme}`;
+      sec.dataset.isoTheme = theme;
+      sec.style.cssText = "background:var(--iso-paper);padding:12px;border-radius:10px";
+      wrap.appendChild(sec);
+      kit.mountStepScene(sec, kit.secureMessage, { idPrefix: `chk-${theme}-scene` });
+    }
+  });
 
-  // 5. Scene steps: buttons work, the letter stays in frame, screenshots per step.
   for (const theme of ["light", "dark"]) {
-    const sec = page.locator(`#${theme}`);
+    const sec = page.locator(`#scene-check-${theme}`);
     for (let s = 1; s <= 3; s++) {
       if (s > 1) await sec.locator(".iso-btn--next").click();
       await page.waitForTimeout(1300);
       const state = await sec.evaluate((el) => {
-        const svg = el.querySelector(".scene svg");
+        const svg = el.querySelector("svg");
         const vb = svg.getBoundingClientRect();
         const letter = svg.querySelector('[data-iso-item="letter"]').getBoundingClientRect();
         const on = [...svg.querySelectorAll("[data-steps].is-on")].map((g) => g.dataset.isoItem ?? g.getAttribute("class"));
@@ -139,84 +187,11 @@ try {
     await page.keyboard.press("ArrowLeft");
     check((await sec.locator(".iso-stage").getAttribute("data-step")) === "1", `${theme}: Left arrow key goes back`);
   }
-  // 6. Service pack sections ("Dịch vụ AWS", "Dịch vụ Azure", "Dịch vụ Google Cloud"): every catalog item has a card per theme,
-  //    no labels inside the drawings, the group filter works for every group, card text lines up.
-  async function checkPackSection({ sec, label, catalog, groupList, servicesOf, groups }) {
-    const aws = await page.evaluate(async ({ sec, catalog, groupList, servicesOf }) => {
-      const kit = await import("/src/index.js");
-      const total = Object.keys(kit[catalog]).length;
-      const per = (t) => document.querySelectorAll(`#${sec}-${t} .card`).length;
-      // The drawings carry no text labels: names live on the card.
-      const labels = document.querySelectorAll(`#${sec} .iso-pill, #${sec} .iso-aws-badge, #${sec} .iso-aws-status`).length;
-      // Measure what is on screen, not the attribute: CSS can override `hidden`.
-      const visible = () => [...document.querySelectorAll(`#${sec} .card`)].filter((c) => getComputedStyle(c).display !== "none");
-      const groups = kit[groupList].filter((g) => kit[servicesOf](g.key).length).map((g) => {
-        const btn = document.querySelector(`#${sec} .aws-filter button[data-group="${g.key}"]`);
-        btn.click();
-        const shown = visible();
-        return { key: g.key, shown: shown.length, expected: kit[servicesOf](g.key).length * 2,
-          only: shown.every((c) => c.dataset.group === g.key), pressed: btn.getAttribute("aria-pressed") };
-      });
-      // The first group without assets yet must be disabled.
-      const empty = kit[groupList].find((g) => kit[servicesOf](g.key).length === 0);
-      const emptyDisabled = !empty || document.querySelector(`#${sec} .aws-filter button[data-group="${empty.key}"]`).disabled;
-      document.querySelector(`#${sec} .aws-filter button[data-group=""]`).click();
-      return { total, light: per("light"), dark: per("dark"), labels, groups, emptyDisabled, all: visible().length,
-        swatches: document.querySelectorAll(`#${sec}-light .swatches > div`).length };
-    }, { sec, catalog, groupList, servicesOf });
-    check(aws.total > 0 && aws.light === aws.total && aws.dark === aws.total, `${label}: every asset has a card in both themes (${aws.light}/${aws.dark} of ${aws.total})`);
-    check(aws.swatches === groups, `${label}: the palette shows ${groups} group colours (${aws.swatches})`);
-    check(aws.labels === 0, `${label}: no name pill, badge or status tag inside the drawings (${aws.labels})`);
-    for (const g of aws.groups) {
-      check(g.only && g.shown === g.expected && g.pressed === "true", `${label}: the ${g.key} filter shows only ${g.key} cards (${g.shown})`);
-    }
-    // Card text lines up: every service name starts at the same height in its card, and no drawing overflows its area.
-    const align = await page.evaluate((sec) => {
-      const cards = [...document.querySelectorAll(`#${sec} .card`)].filter((c) => getComputedStyle(c).display !== "none");
-      const offs = new Set(cards.map((c) => Math.round(c.querySelector("b").getBoundingClientRect().top - c.getBoundingClientRect().top)));
-      const overflow = cards.filter((c) => { const a = c.querySelector(".aws-art"), s = a.querySelector("svg");
-        return s.getBoundingClientRect().height > a.getBoundingClientRect().height + 0.5; }).map((c) => c.dataset.asset ?? "?");
-      // Every text line of the card (name, function, asset id) is centred, wrapped lines included.
-      const offCentre = [];
-      for (const c of cards) {
-        const box = c.getBoundingClientRect(), mid = box.left + box.width / 2;
-        for (const el of c.querySelectorAll("b, span, code")) {
-          const r = document.createRange();
-          r.selectNodeContents(el);
-          const lines = [...r.getClientRects()].filter((q) => q.width > 0);
-          if (lines.some((q) => Math.abs(q.left + q.width / 2 - mid) > 3)) offCentre.push(`${c.dataset.asset ?? "?"} <${el.tagName.toLowerCase()}>`);
-        }
-      }
-      return { offs: [...offs], overflow, offCentre };
-    }, sec);
-    check(align.offs.length === 1, `${label}: service names start at the same height in every card (${align.offs.join(", ")} px)`);
-    check(align.offCentre.length === 0, `${label}: every text line in a card is centred${align.offCentre.length ? " -> " + align.offCentre.slice(0, 6).join(", ") + (align.offCentre.length > 6 ? ` (+${align.offCentre.length - 6})` : "") : ""}`);
-    check(align.overflow.length === 0, `${label}: every drawing fits its drawing area${align.overflow.length ? " -> " + align.overflow.join(", ") : ""}`);
-    check(aws.emptyDisabled, `${label}: groups without assets cannot be selected`);
-    check(aws.all === aws.total * 2, `${label}: 'Tất cả' shows every card again`);
-    for (const theme of ["light", "dark"]) {
-      await page.locator(`#${sec}-${theme}`).screenshot({ path: `${OUT}/${sec}-${theme}.png` });
-    }
-    await page.locator(`#${sec} .aws-filter`).screenshot({ path: `${OUT}/${sec}-filter.png` });
-    // One screenshot per group and theme, filter applied.
-    for (const g of aws.groups) {
-      await page.locator(`#${sec} .aws-filter button[data-group="${g.key}"]`).click();
-      for (const theme of ["light", "dark"]) {
-        await page.locator(`#${sec}-${theme}`).screenshot({ path: `${OUT}/${sec}-${g.key}-${theme}.png` });
-      }
-    }
-    await page.locator(`#${sec} .aws-filter button[data-group=""]`).click();
-  }
-  await checkPackSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", groupList: "AWS_GROUPS", servicesOf: "awsServicesOf", groups: 30 });
-  await checkPackSection({ sec: "azure", label: "Azure", catalog: "AZURE_CATALOG", groupList: "AZURE_GROUPS", servicesOf: "azureServicesOf", groups: 19 });
-  await checkPackSection({ sec: "gcp", label: "Google Cloud", catalog: "GCP_CATALOG", groupList: "GCP_GROUPS", servicesOf: "gcpServicesOf", groups: 19 });
 
-  await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
-
-  // 7. Motion is on by default and off under prefers-reduced-motion.
+  // 5. Motion is on by default and off under prefers-reduced-motion.
   const motion = () => page.evaluate(() => {
-    const track = document.querySelector("[data-track]");
-    const flow = document.querySelector(".iso-flow");
+    const track = document.querySelector("#scene-check-host [data-track]");
+    const flow = document.querySelector("#scene-check-host .iso-flow");
     return { transition: getComputedStyle(track).transitionDuration, animation: getComputedStyle(flow).animationName };
   });
   const normal = await motion();
@@ -224,8 +199,10 @@ try {
   await page.emulateMedia({ reducedMotion: "reduce" });
   const reduced = await motion();
   check(reduced.transition === "0s" && reduced.animation === "none", `motion stops under prefers-reduced-motion (${reduced.transition}, ${reduced.animation})`);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.evaluate(() => document.getElementById("scene-check-host")?.remove());
 
-  // 8. The showcase page: each of these packs has its own tab, search and group filter, in both themes.
+  // 6. The showcase page: each cloud pack has its own tab, pagination, search and group filter, in both themes.
   async function checkShowcaseTab({ pack, label, services, servicesOf, query, found }) {
     await page.goto(`${base}/`);
     await page.locator(`.pack-tab[data-pack="${pack}"]`).click();
@@ -250,6 +227,7 @@ try {
       await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-${pack}-databases-${theme}.png` });
     }
   }
+  await checkShowcaseTab({ pack: "aws", label: "AWS", services: "AWS_SERVICES", servicesOf: "awsServicesOf", query: "keyspaces", found: "Amazon Keyspaces" });
   await checkShowcaseTab({ pack: "azure", label: "Azure", services: "AZURE_SERVICES", servicesOf: "azureServicesOf", query: "cosmos", found: "Azure Cosmos DB" });
   await checkShowcaseTab({ pack: "gcp", label: "Google Cloud", services: "GCP_SERVICES", servicesOf: "gcpServicesOf", query: "bigtable", found: "Bigtable" });
 

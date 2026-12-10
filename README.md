@@ -114,7 +114,7 @@ Type declarations (`.d.ts`) are emitted from JSDoc annotations in `src/` into `d
 npm install            # installs dev tools (playwright-core, typescript)
 npm run build:types    # emit TypeScript declarations into dist/types/
 npm test               # run core, SVG export, and subpath export tests
-npm run preview        # start showcase server at http://127.0.0.1:5178/ (and /preview/)
+npm run preview        # start showcase server at http://127.0.0.1:5178/
 npm run export:svg     # write static .svg files to dist/svg/<theme>/
 npm run check:browser  # run headless Chrome verification; screenshots saved to artifacts/
 ```
@@ -130,7 +130,7 @@ npm run check:browser  # run headless Chrome verification; screenshots saved to 
 | `src/assets/gcp` | Google Cloud service assets: reuses AWS or Azure drawings for equivalent roles, one file per group |
 | `src/assets/shared` | Shared geometry primitives and service-pack declaration kit used across providers |
 | `src/scenes` | Multi-step scene player and the sample "secure message" scene |
-| `preview` | Preview sheet rendering every asset on light and dark backgrounds |
+| `preview/fonts` | Self-hosted JetBrains Mono font files for the local showcase |
 | `scripts` | Type declaration build, SVG exporter, local preview server, headless browser checks |
 | `test` | Unit, regression, XML validity, and export tests (`node --test`) |
 | `docs/flows` | Workflow and architecture documentation |

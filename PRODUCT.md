@@ -8,7 +8,7 @@ web
 
 ## Stack
 
-Plain static HTML, CSS, and ES module JavaScript (zero runtime dependencies, no bundler), served directly by `scripts/serve.mjs` (`npm run preview`) at the repository root (`index.html`), while keeping `preview/index.html` intact for `npm run check:browser`.
+Plain static HTML, CSS, and ES module JavaScript (zero runtime dependencies, no bundler), served directly by `scripts/serve.mjs` (`npm run preview`) at the repository root (`index.html`).
 
 ## Users
 
@@ -25,14 +25,13 @@ Unlike generic flat icon packs or static PNG clip-art libraries, `@ai-rustic/iso
 
 ## Operating Context
 
-- Served locally via `npm run preview` (`http://127.0.0.1:5178/` for the showcase/catalog root and `/preview/` for the existing browser check page).
-- Language: **English default** across UI copy, descriptions, and the showcase step scene, while keeping Vietnamese keywords searchable in the background and leaving `preview/index.html` untouched.
+- Served locally via `npm run preview` (`http://127.0.0.1:5178/` for the showcase/catalog root).
+- Language: **English default** across UI copy, descriptions, and the showcase step scene, while keeping Vietnamese keywords searchable in the background.
 - Typography: `Geist` (UI & headings) paired with self-hosted `JetBrains Mono` (`preview/fonts/`) for code, IDs, tokens, and SVG labels.
 
 ## Capabilities and Constraints
 
 - **Zero runtime dependencies & no build step**: all assets render live in the browser by importing directly from `./src/index.js`.
-- **Preserve `preview/index.html`**: `scripts/check-browser.mjs` asserts specific DOM selectors and layout metrics on `/preview/`; it must remain untouched.
 - **Extensible multi-pack architecture**: AWS is only the first domain pack; the user plans to add many more asset packs/collections over time. Navigation, search, filtering, and registry code must treat every asset family as a generic **Collection/Pack** (with optional sub-groups and metadata) rather than hardcoding AWS into the top-level chrome.
 - **Current real catalog scope**:
   - **Core (`CATALOG`)**: 14 assets (`server-rack`, `bank`, 4 `character` presets, `envelope`, `envelope-scrambled`, `packet`, `padlock-locked`, `padlock-open`, `label-pill`, `label-pill-tones`, `dashed-arrow`)

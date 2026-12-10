@@ -174,7 +174,7 @@ Consistent modern radii: `8px–10px` for buttons, inputs, and segmented tracks;
 - **Do** keep `[hidden] { display: none !important; }` intact so flex/grid utilities never expose hidden controls.
 - **Do** register new asset packs in `showcase/registry.js` with concise English descriptions and optical scaling for small footprints.
 - **Do** guard CSS Grid children (`min-width: 0; max-width: 100%`) so code blocks and SVG stages never overflow narrow viewports.
-- **Do** keep `preview/index.html` and `src/scenes/` untouched so `npm run check:browser` stays green.
+- **Do** keep `src/scenes/` compatible with `npm run check:browser`.
 
 ### Don't:
 - **Don't** wrap every UI control in heavy black borders or hard cartoon offset shadows—reserve crisp dark outlines for the SVG artwork itself.

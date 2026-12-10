@@ -1042,6 +1042,14 @@ function wireEvents() {
     showToast(`Downloaded ${item.id}${suffix}.svg`);
   });
 
+  const trademarksPopover = $("#trademarks-popover");
+  const trademarksTrigger = $("#trademarks-trigger");
+  if (trademarksPopover && trademarksTrigger) {
+    trademarksPopover.addEventListener("toggle", (e) => {
+      trademarksTrigger.setAttribute("aria-expanded", String(e.newState === "open"));
+    });
+  }
+
   document.addEventListener("keydown", (e) => {
     const inField = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName ?? "");
     if ((e.key === "/" && !inField && !dialog.open) || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {

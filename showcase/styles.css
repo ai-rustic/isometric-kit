@@ -203,11 +203,6 @@ pre {
   background: var(--bg-subtle);
 }
 
-.topnav__aux {
-  margin-left: 8px;
-  color: var(--fg-subtle) !important;
-}
-
 .theme-btn {
   display: inline-flex;
   align-items: center;
@@ -1842,11 +1837,24 @@ body.show-card-grid .tile__art {
   gap: 20px;
 }
 
-.footer__links a {
+.footer__links a,
+.footer__link-btn {
   text-decoration: none;
+  color: inherit;
+  transition: color 0.14s ease;
 }
 
-.footer__links a:hover {
+.footer__link-btn {
+  padding: 0;
+  font: inherit;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+}
+
+.footer__links a:hover,
+.footer__link-btn:hover,
+.footer__link-btn[aria-expanded="true"] {
   color: var(--fg);
 }
 
@@ -1856,18 +1864,72 @@ body.show-card-grid .tile__art {
   gap: 5px;
 }
 
-.footer__legal {
-  padding-top: 0;
-  padding-bottom: 20px;
+.legal-pop {
+  width: min(440px, calc(100vw - 24px));
+  padding: 16px 18px;
+  color: var(--fg);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
 }
 
-.footer__legal p {
+.legal-pop:is(:popover-open, .\:popover-open) {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+@supports not selector(:popover-open) {
+  .legal-pop:not(.\:popover-open) {
+    display: none;
+  }
+}
+
+@supports (position-area: block-start) {
+  .legal-pop {
+    inset: auto;
+    margin: 0 0 10px 0;
+    position-area: block-start span-inline-start;
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
+  }
+}
+
+@supports not (position-area: block-start) {
+  .legal-pop {
+    margin: auto;
+  }
+}
+
+.legal-pop::backdrop {
+  background: transparent;
+}
+
+.legal-pop__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.legal-pop__title {
   margin: 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  font-size: 11.5px;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--fg);
+}
+
+.legal-pop__close {
+  width: 28px;
+  height: 28px;
+}
+
+.legal-pop p {
+  margin: 0;
+  font-size: 12.5px;
   line-height: 1.55;
-  color: var(--fg-subtle);
+  color: var(--fg-muted);
 }
 
 /* ---------- Slide-Over Inspector Drawer ---------- */

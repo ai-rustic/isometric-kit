@@ -1,5 +1,5 @@
-// Tiny static server for the preview page: node scripts/serve.mjs [port]
-// Serves the repository root so the page can import ../src as ES modules.
+// Tiny static server for the local showcase: node scripts/serve.mjs [port]
+// Serves the repository root so the page can import ./src as ES modules.
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize, resolve } from "node:path";
@@ -25,5 +25,5 @@ export function startServer(port = 0) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const server = await startServer(Number(process.argv[2] ?? 5178));
-  console.log(`Preview: http://127.0.0.1:${server.address().port}/preview/`);
+  console.log(`Showcase: http://127.0.0.1:${server.address().port}/`);
 }

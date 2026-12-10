@@ -94,4 +94,4 @@ SOFTWARE.
 
 ## JetBrains Mono (SIL Open Font License 1.1)
 
-Bundled in `preview/fonts/` for the local preview and showcase pages. License: `preview/fonts/OFL.txt`.
+Bundled in `preview/fonts/` for the local showcase page. License: `preview/fonts/OFL.txt`.

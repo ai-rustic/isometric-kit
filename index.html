@@ -32,7 +32,6 @@
         <a href="#catalog">Assets</a>
         <a href="#materials">Materials</a>
         <a href="#scenes">Scenes</a>
-        <a href="./preview/" class="topnav__aux">Test Sheet</a>
       </nav>
 
       <div class="topbar__actions">
@@ -345,16 +344,33 @@
         <span>v0.1.0 · MIT License · Zero-dependency ES modules</span>
       </div>
       <div class="footer__links">
-        <a href="./preview/">Playwright Test Sheet</a>
+        <button
+          type="button"
+          class="footer__link-btn"
+          id="trademarks-trigger"
+          popovertarget="trademarks-popover"
+          aria-expanded="false"
+          aria-controls="trademarks-popover"
+        >Trademarks</button>
         <a class="footer__top" href="#top">
           <span>Back to top</span>
           <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12.5V3.5M4.5 7 8 3.5 11.5 7"/></svg>
         </a>
       </div>
     </div>
-    <div class="container footer__legal">
+
+    <div id="trademarks-popover" popover="auto" class="legal-pop" role="region" aria-labelledby="trademarks-title">
+      <div class="legal-pop__head">
+        <h3 class="legal-pop__title" id="trademarks-title">Trademarks &amp; Notice</h3>
+        <button type="button" class="icon-btn legal-pop__close" popovertarget="trademarks-popover" popovertargetaction="hide" aria-label="Close trademarks notice">
+          <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8"/></svg>
+        </button>
+      </div>
       <p>
-        Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. All other product names, logos, and brands are property of their respective owners. All illustrations in this library are original procedural drawings; this project is not affiliated with or endorsed by Amazon, Microsoft, or any trademark holder.
+        All illustrations in this library are original procedural drawings; this project is not affiliated with or endorsed by Amazon, Microsoft, Google, or any trademark holder.
+      </p>
+      <p>
+        Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and Microsoft product names are trademarks of the Microsoft group of companies. Google, Google Cloud, and Google product names are trademarks of Google LLC. All other product names, logos, and brands are property of their respective owners.
       </p>
     </div>
   </footer>
