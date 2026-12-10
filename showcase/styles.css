@@ -1731,6 +1731,20 @@ body.show-card-grid .tile__art {
   gap: 5px;
 }
 
+.footer__legal {
+  padding-top: 0;
+  padding-bottom: 20px;
+}
+
+.footer__legal p {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--fg-subtle);
+}
+
 /* ---------- Slide-Over Inspector Drawer ---------- */
 
 .drawer {

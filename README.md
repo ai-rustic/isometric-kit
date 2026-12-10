@@ -1,22 +1,16 @@
-# isometric-kit
+# @ai-rustic/isometric-kit
 
-Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn. Có theme sáng và tối.
+Bộ asset isometric dạng SVG cho trang giải thích trực quan: khối bo góc viền đen mảnh, màu pastel, nền giấy kem, nhãn viên thuốc, nhân vật trên đế tròn và bộ minh họa 30 nhóm dịch vụ AWS. Có theme sáng và tối.
 
-Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy. Chạy được trong trình duyệt và trong Node.
+Mã là JavaScript thuần (ES module), không phụ thuộc thư viện nào khi chạy (`0 dependencies`). Chạy được trong trình duyệt và trong Node (`>= 18`).
 
-> Trạng thái: bản asset. Gói npm **chưa publish**. Cấu trúc và `exports` đã sẵn để đóng gói sau.
-
-## Bắt đầu nhanh
+## Cài đặt
 
 ```bash
-npm install            # chỉ cài công cụ kiểm tra trình duyệt (playwright-core)
-npm test               # test lõi vẽ: phép chiếu, thứ tự vẽ, xuất SVG
-npm run preview        # mở http://127.0.0.1:5178/preview/
-npm run export:svg     # ghi file .svg tĩnh vào dist/svg/<theme>/
-npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp vào artifacts/
+npm install @ai-rustic/isometric-kit
 ```
 
-## Dùng trong dự án khác
+## Cách dùng
 
 ```js
 import { toSVG, serverRack, bank, character, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";
@@ -50,17 +44,7 @@ awsLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", refersTo }
 
 Cách thêm nhóm mới: `docs/flows/aws-service-assets.md`.
 
-Bộ thứ hai "AWS theo icon": mỗi dịch vụ có icon riêng trong bộ AWS Architecture Icons được vẽ lại thành khối isometric theo hình dạng chính của icon. Bộ có 248 asset trong 29 nhóm. Tên hàm có tiền tố `awsIcon`, nên hai bộ dùng chung được.
-
-```js
-import { toSVG, awsIconLambda, awsIconEks, AWS_ICON_CATALOG, awsIconAssetSVG } from "@ai-rustic/isometric-kit";
-const svg = toSVG([awsIconLambda({ x: 0, y: 0 }), awsIconEks({ x: 120, y: 0 })]);
-awsIconLambda.meta; // { id, name: "AWS Lambda", desc, group: "compute", icon: "AWS-Lambda", set: "icon" }
-```
-
-Cách thêm nhóm mới: `docs/flows/aws-icon-assets.md`.
-
-> **Nhãn hiệu.** Tên và biểu tượng dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết. Bộ "AWS theo icon" chỉ vẽ lại hình dạng để minh họa. Repo không chứa file icon gốc, chữ "AWS", chữ "Amazon" hay logo trong hình. Dự án này không liên kết với Amazon và không được Amazon xác nhận.
+> **Nhãn hiệu.** Tên các dịch vụ AWS là nhãn hiệu của Amazon.com, Inc. hoặc công ty liên kết; mọi tên sản phẩm, dịch vụ và nhãn hiệu bên thứ ba khác (như Red Hat, Oracle, Microsoft, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes...) thuộc quyền sở hữu của chủ sở hữu tương ứng. Bộ asset trong repo này là hình minh họa tự vẽ theo chức năng, không chứa file icon gốc hay logo của các hãng. Dự án này không liên kết với và không được xác nhận bởi Amazon hay bất kỳ chủ sở hữu nhãn hiệu nào được nêu tên.
 
 Cảnh nhiều bước có nút Trước/Sau:
 
@@ -69,24 +53,52 @@ import { mountStepScene, secureMessage } from "@ai-rustic/isometric-kit";
 mountStepScene(document.querySelector("#demo"), secureMessage);
 ```
 
-Trước khi publish, dự án khác import trực tiếp từ thư mục hoặc từ Git:
-`import { ... } from "./vendor/isometric-kit/src/index.js"`.
+## Subpath exports (import gọn)
+
+Thay vì import toàn bộ gói (gồm cả 425 dịch vụ AWS), bạn có thể import đúng phần cần dùng:
+
+| Import path | Nội dung |
+|---|---|
+| `@ai-rustic/isometric-kit` | Toàn bộ thư viện (core + base assets + AWS + scenes) |
+| `@ai-rustic/isometric-kit/core` | Chỉ lõi vẽ: phép chiếu, hình khối, bảng màu, ghép cảnh |
+| `@ai-rustic/isometric-kit/assets/base` | Chỉ bộ asset cơ bản (không nạp bộ AWS) |
+| `@ai-rustic/isometric-kit/assets` | Toàn bộ asset (cơ bản + AWS) |
+| `@ai-rustic/isometric-kit/aws` | Toàn bộ 30 nhóm dịch vụ AWS |
+| `@ai-rustic/isometric-kit/aws/groups` | Danh sách `AWS_GROUPS` và `awsGroup` |
+| `@ai-rustic/isometric-kit/aws/<group>` | Chỉ một nhóm dịch vụ AWS (vd: `compute`, `networking`, `developer-tools`, ...) |
+| `@ai-rustic/isometric-kit/scenes` | Trình chạy cảnh nhiều bước (`mountStepScene`, `stepSVG`, `secureMessage`) |
+
+Ví dụ chỉ nạp lõi và nhóm Compute:
+
+```js
+import { toSVG } from "@ai-rustic/isometric-kit/core";
+import { awsEc2, awsLambda } from "@ai-rustic/isometric-kit/aws/compute";
+
+const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 120, y: 0 })], { theme: "light" });
+```
+
+## Phát triển cục bộ
+
+```bash
+npm install            # chỉ cài công cụ kiểm tra trình duyệt (playwright-core)
+npm test               # test lõi vẽ, xuất SVG và subpath exports
+npm run preview        # mở showcase tại http://127.0.0.1:5178/ (và /preview/)
+npm run export:svg     # ghi file .svg tĩnh vào dist/svg/<theme>/
+npm run check:browser  # tự kiểm tra trên Chrome headless, ảnh chụp vào artifacts/
+```
 
 ## Cấu trúc
 
 | Thư mục | Nội dung |
 |---|---|
 | `src/core` | Phép chiếu 30°, bảng màu và theme, khối bo góc, trụ, khối đa diện, cầu, bóng đổ, đặt nội dung lên mặt khối, thứ tự vẽ, ghép cảnh |
-| `src/assets` | Rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
-| `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ, bảng 30 màu nhóm, mỗi nhóm một file |
-| `src/assets/aws-icons` | Asset "AWS theo icon": dịch vụ có icon riêng, vẽ lại hình dạng chính của icon, mỗi nhóm một file |
+| `src/assets` | Asset cơ bản (`base.js`): rack máy chủ, ngân hàng, nhân vật (4 kiểu), phong bì, gói tin, ổ khóa, nhãn viên thuốc, mũi tên nét đứt, icon |
+| `src/assets/aws` | Asset dịch vụ AWS: mỗi dịch vụ một vật tự vẽ theo chức năng, bảng 30 màu nhóm, mỗi nhóm một file |
 | `src/scenes` | Trình chạy cảnh nhiều bước và cảnh mẫu “gửi thư an toàn” |
 | `preview` | Trang xem thử mọi asset trên nền sáng và tối |
 | `scripts` | Xuất SVG, máy chủ xem thử, tự kiểm tra trình duyệt |
-| `test` | Test của lõi vẽ (chạy bằng `node --test`) |
+| `test` | Test của lõi vẽ và exports (chạy bằng `node --test`) |
 | `docs/flows` | Tài liệu luồng |
-
-Điểm vào: `src/index.js`. Có thêm `./core`, `./assets`, `./scenes` trong `exports`.
 
 ## Quy ước toạ độ
 
@@ -99,6 +111,8 @@ Trước khi publish, dự án khác import trực tiếp từ thư mục hoặc
 - File SVG tĩnh không nhúng font. Máy không có JetBrains Mono sẽ dùng font monospace khác.
 - Thứ tự vẽ dựa trên hộp bao của từng vật. Hai vật có hộp bao giao nhau được xếp theo tâm, có thể sai ở ca hiếm.
 
-## Giấy phép bên thứ ba
+## Giấy phép
 
-Xem `THIRD_PARTY_NOTICES.md` (hairline, ai-iso-skill, anatomy — MIT; JetBrains Mono — OFL).
+Phát hành theo giấy phép **MIT** — xem [LICENSE](LICENSE).
+
+Thông báo giấy phép bên thứ ba: xem [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (hairline, ai-iso-skill, anatomy — MIT; JetBrains Mono — SIL OFL 1.1).

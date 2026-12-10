@@ -210,7 +210,6 @@ try {
     await page.locator(`#${sec} .aws-filter button[data-group=""]`).click();
   }
   await checkAwsSection({ sec: "aws", label: "AWS", catalog: "AWS_CATALOG", servicesOf: "awsServicesOf", swatches: true });
-  await checkAwsSection({ sec: "aws-icons", label: "AWS theo icon", catalog: "AWS_ICON_CATALOG", servicesOf: "awsIconServicesOf", swatches: false });
 
   await page.screenshot({ path: `${OUT}/preview-full.png`, fullPage: true });
 

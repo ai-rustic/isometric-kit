@@ -1,0 +1,67 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+test("package.json has required public npm metadata", () => {
+  assert.notEqual(pkg.private, true);
+  assert.equal(pkg.license, "MIT");
+  assert.equal(pkg.publishConfig?.access, "public");
+  assert.ok(pkg.repository?.url, "repository.url");
+  assert.ok(pkg.homepage, "homepage");
+  assert.ok(pkg.bugs?.url, "bugs.url");
+  assert.ok(Array.isArray(pkg.keywords) && pkg.keywords.length > 0, "keywords");
+  for (const required of ["src", "LICENSE", "THIRD_PARTY_NOTICES.md"]) {
+    assert.ok(pkg.files.includes(required), `files includes ${required}`);
+  }
+});
+
+test("core, assets/base, assets, aws, aws/groups and scenes subpaths resolve", async () => {
+  const [root, core, assets, base, aws, groups, scenes] = await Promise.all([
+    import("@ai-rustic/isometric-kit"),
+    import("@ai-rustic/isometric-kit/core"),
+    import("@ai-rustic/isometric-kit/assets"),
+    import("@ai-rustic/isometric-kit/assets/base"),
+    import("@ai-rustic/isometric-kit/aws"),
+    import("@ai-rustic/isometric-kit/aws/groups"),
+    import("@ai-rustic/isometric-kit/scenes"),
+  ]);
+
+  assert.equal(typeof root.toSVG, "function");
+  assert.equal(typeof core.toSVG, "function");
+  assert.equal(typeof assets.serverRack, "function");
+  assert.equal(typeof assets.awsEc2, "function");
+  assert.equal(typeof base.serverRack, "function");
+  assert.equal(typeof base.assetSVG, "function");
+  assert.equal("AWS_CATALOG" in base, false, "assets/base stays free of AWS exports");
+  assert.equal(typeof aws.awsEc2, "function");
+  assert.equal(groups.AWS_GROUPS.length, 30);
+  assert.equal(typeof scenes.mountStepScene, "function");
+});
+
+test("every AWS group key has a matching ./aws/<group> subpath export", async () => {
+  const { AWS_GROUPS } = await import("@ai-rustic/isometric-kit/aws/groups");
+  const { awsServicesOf } = await import("@ai-rustic/isometric-kit/aws");
+  const { toSVG } = await import("@ai-rustic/isometric-kit/core");
+
+  for (const g of AWS_GROUPS) {
+    const subpath = `./aws/${g.key}`;
+    assert.ok(subpath in pkg.exports, `missing export ${subpath}`);
+    const mod = await import(`@ai-rustic/isometric-kit/aws/${g.key}`);
+    const expected = awsServicesOf(g.key);
+    assert.ok(expected.length > 0, `group ${g.key} has services`);
+    const exportedList = Object.values(mod).find((v) => Array.isArray(v));
+    assert.deepEqual(exportedList, expected, `${subpath} exports its group list`);
+    const exportedFns = new Set(Object.values(mod));
+    for (const svc of expected) {
+      if (!svc.meta.refersTo) assert.ok(exportedFns.has(svc), `${subpath} exports ${svc.meta.id}`);
+    }
+  }
+
+  // Spot check composing core + single AWS group without importing the full pack.
+  const { awsEc2, awsLambda } = await import("@ai-rustic/isometric-kit/aws/compute");
+  const svg = toSVG([awsEc2({ x: 0, y: 0 }), awsLambda({ x: 100, y: 0 })], { theme: "light" });
+  assert.match(svg, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg"/);
+  assert.ok(svg.endsWith("</svg>"));
+});

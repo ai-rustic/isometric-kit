@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  CATALOG, assetSVG, AWS_CATALOG, awsAssetSVG, AWS_ICON_CATALOG, awsIconAssetSVG, secureMessage, stepSVG,
+  CATALOG, assetSVG, AWS_CATALOG, awsAssetSVG, secureMessage, stepSVG,
 } from "../src/index.js";
 
 /** The first XML well-formedness error in a markup string, or null. */
@@ -39,7 +39,6 @@ const steps = Object.fromEntries(secureMessage.steps.map((_, i) => [`scene step 
 for (const [label, names, draw] of [
   ["base asset", Object.keys(CATALOG), assetSVG],
   ["AWS service asset", Object.keys(AWS_CATALOG), awsAssetSVG],
-  ["AWS icon asset", Object.keys(AWS_ICON_CATALOG), awsIconAssetSVG],
   ["scene step", Object.keys(steps), (name, opts) => stepSVG(secureMessage, steps[name], opts)],
 ]) {
   test(`every ${label} exports as valid XML in both themes (COMP-959)`, () => {
