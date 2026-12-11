@@ -11,27 +11,31 @@ import { roundedBox, onFace } from "../../core/shapes.js";
 import { contacts, row } from "../shared/pins.js";
 import { box2, dot, line2 } from "../shared/parts.js";
 import { componentsOf } from "./kit.js";
-import { can, pcb, usb } from "./parts.js";
+import { can, legs, pcb, usb } from "./parts.js";
 
 const component = componentsOf("boards");
+
+/** Top of a board that stands on its header pins. The pins keep their contacts there, where both rows can be seen. */
+const RAISED = 14;
 
 /* ---------- pin layouts ---------- */
 
 // Espressif ESP32-DevKitC V4, headers J2 (left) and J3 (right), antenna at the back.
 const ESP32_HEADER = { step: [0, 2.5, 0], kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" }, size: 0.95 };
 const ESP32 = contacts([
-  row({ ...ESP32_HEADER, from: [-13, -18.5, 6.4], ids: ["3V3", "EN", null, null, "IO34", null, "IO32", null, "IO25", null, null, null, null, "GND", null, null, null, null, "5V"] }),
-  row({ ...ESP32_HEADER, from: [13, -18.5, 6.4], ids: ["GND2", "IO23", "IO22", "TX", "RX", "IO21", null, "IO19", "IO18", "IO5", null, null, "IO4", null, "IO2", null, null, null, null] }),
+  row({ ...ESP32_HEADER, from: [-13, -18.5, RAISED], ids: ["3V3", "EN", null, null, "IO34", null, "IO32", null, "IO25", null, null, null, null, "GND", null, null, null, null, "5V"] }),
+  row({ ...ESP32_HEADER, from: [13, -18.5, RAISED], ids: ["GND2", "IO23", "IO22", "TX", "RX", "IO21", null, "IO19", "IO18", "IO5", null, null, "IO4", null, "IO2", null, null, null, null] }),
 ]);
 
 /* ---------- props ---------- */
 
 function esp32Prop(ctx, c) {
-  // A dark, narrow board on two pin headers: a radio module with its antenna at the back, two buttons beside the USB socket.
-  const z = c.z, top = z + 6.4;
-  const strip = (x) => roundedBox(ctx, { x, y: c.y - 20, z, w: 3, d: 47, h: 4, r: 0.4, material: "panel" });
-  let out = strip(c.x - 14.5) + strip(c.x + 11.5);
-  out += pcb(ctx, { x: c.x - 15.5, y: c.y - 20.5, z: z + 4, w: 31, d: 48, material: "charcoal" });
+  // A dark, narrow board that stands on two rows of pins: a radio module with its antenna at the back, two buttons beside the USB socket.
+  const z = c.z, top = z + RAISED, under = top - 2.4;
+  const header = (x) => legs(ctx, { points: Array.from({ length: 19 }, (_, n) => [x, c.y - 18.5 + n * 2.5]), top: under - 2.4, bottom: z }) +
+    roundedBox(ctx, { x: x - 1.4, y: c.y - 20, z: under - 2.6, w: 2.8, d: 47, h: 2.6, r: 0.3, material: "panel" });
+  let out = header(c.x - 13) + header(c.x + 13);
+  out += pcb(ctx, { x: c.x - 15.5, y: c.y - 20.5, z: under, w: 31, d: 48, material: "charcoal" });
   out += ESP32.draw(ctx, c);
   // The radio module: its antenna end hangs over the back edge of the board.
   out += roundedBox(ctx, { x: c.x - 8.5, y: c.y - 27.5, z: top, w: 17, d: 25.5, h: 0.9, r: 0.5, material: "panel" });
@@ -53,7 +57,7 @@ function esp32Prop(ctx, c) {
 export const embeddedEsp32 = component({
   id: "esp32", name: "ESP32", desc: "Wi-Fi and Bluetooth development board", part: "Espressif ESP32-DevKitC V4",
   keywords: ["esp32", "devkitc", "wroom-32e", "wifi", "bluetooth", "espressif"],
-  pins: ESP32.pins, prop: esp32Prop, propH: 11,
+  pins: ESP32.pins, prop: esp32Prop, propH: 19,
 });
 
 /** The Boards & Microcontrollers components, in catalog order. */

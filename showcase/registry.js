@@ -34,6 +34,7 @@ const {
   padlock,
   pill,
   arrow,
+  wire,
   zone,
   badge,
   icon,
@@ -905,6 +906,29 @@ const GENERAL_ITEMS = [
     ],
     snippet: (opts) =>
       `import { toSVG, packet, arrow } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  packet({ x: 0, y: 0, s: 16 }),\n  packet({ x: 90, y: 0, s: 16, material: "green" }),\n  arrow({ from: [8, 8, 8], to: [98, 8, 8], lift: ${opts.lift ?? 14}, gap: 16${opts.flow ? ", flow: true" : ""} }),\n]);`,
+  },
+  {
+    id: "jumper-wire",
+    pack: "general",
+    subgroup: "annotations",
+    subgroupLabel: "Zones & Annotations",
+    name: "Jumper Wire",
+    desc: "Solid cable with a plug on each end, for pin connections",
+    exportName: "wire",
+    accent: "var(--iso-red-top)",
+    keywords: ["wire", "jumper", "cable", "pin", "connection", "dupont"],
+    defaults: { lift: 12, tone: "red" },
+    controls: [
+      { key: "lift", label: "Arch lift (z)", type: "range", min: -12, max: 32, step: 2 },
+      { key: "tone", label: "Colour", type: "select", options: GENERAL_MATERIAL_OPTIONS },
+    ],
+    renderItem: (opts) => [
+      packet({ x: 0, y: 0, s: 16 }),
+      packet({ x: 90, y: 0, s: 16, material: "green" }),
+      wire({ from: [8, 8, 16], to: [98, 8, 16], lift: opts.lift ?? 12, tone: opts.tone ?? "red" }),
+    ],
+    snippet: (opts) =>
+      `import { toSVG, packet, wire } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  packet({ x: 0, y: 0, s: 16 }),\n  packet({ x: 90, y: 0, s: 16, material: "green" }),\n  wire({ from: [8, 8, 16], to: [98, 8, 16], lift: ${opts.lift ?? 12}, tone: ${JSON.stringify(opts.tone ?? "red")} }),\n]);`,
   },
 ];
 

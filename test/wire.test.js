@@ -1,0 +1,44 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { wire, packet, buildScene, CATALOG } from "../src/index.js";
+
+const scene = (o, items = []) => buildScene([...items, wire(o)], { idPrefix: "t", theme: "light" });
+const part = (svg, name) => svg.match(new RegExp(`<path class="iso-wire-${name}" d="M([^"]*)"([^>]*)>`));
+const points = (d) => d.split("L").map((p) => p.split(" ").map(Number));
+const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05;
+
+test("a wire runs unbroken from one point exactly to the other, with a plug on each", () => {
+  const from = [10, 20, 14], to = [90, -15, 0];
+  const { svg, ctx } = scene({ from, to });
+  const run = points(part(svg, "core")[1]);
+  assert.ok(near(run[0], ctx.P(...from)), "starts on the first point");
+  assert.ok(near(run.at(-1), ctx.P(...to)), "ends on the second point");
+  assert.doesNotMatch(svg, /stroke-dasharray/);
+  const plugs = [...svg.matchAll(/<path class="iso-wire-plug" d="M([^"]*)"/g)].map((m) => points(m[1]));
+  assert.equal(plugs.length, 2);
+  assert.ok(near(plugs[0][0], ctx.P(...from)) && near(plugs[1][0], ctx.P(...to)), "each plug sits on its point");
+});
+
+test("a wire is drawn above the solids, in the colour of its tone", () => {
+  const { svg } = scene({ from: [8, 8, 16], to: [60, 8, 16], tone: "blue" }, [packet({ x: 0, y: 0, s: 16 })]);
+  assert.ok(svg.indexOf("iso-wire") > svg.indexOf("iso-packet"));
+  assert.match(part(svg, "core")[2], /stroke="#a9cbee"/);
+  assert.match(part(scene({ from: [0, 0, 0], to: [50, 0, 0] }).svg, "core")[2], /stroke="#ec6b5b"/, "red by default");
+});
+
+test("lift bends the wire, and the frame holds all of it", () => {
+  for (const lift of [0, 30, -20]) {
+    const { svg, width, height } = scene({ from: [0, 0, 10], to: [70, 0, 10], lift });
+    for (const [x, y] of points(part(svg, "core")[1])) assert.ok(x > 2 && y > 2 && x < width - 2 && y < height - 2, `lift ${lift}`);
+  }
+});
+
+test("a wire between two points at the same place does not break the drawing", () => {
+  assert.doesNotMatch(scene({ from: [5, 5, 5], to: [5, 5, 5], lift: 0 }).svg, /NaN|undefined|Infinity/);
+});
+
+test("a wire takes steps, an id and attributes like the arrow, and is in the General catalog", () => {
+  const it = wire({ from: [0, 0, 0], to: [9, 0, 0], steps: [2], id: "w", attrs: 'data-x="1"' });
+  assert.deepEqual([it.steps, it.id, it.attrs, it.kind, it.layer], [[2], "w", 'data-x="1"', "wire", "overlay"]);
+  assert.ok("jumper-wire" in CATALOG);
+});

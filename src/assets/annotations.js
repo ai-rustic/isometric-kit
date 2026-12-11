@@ -1,6 +1,7 @@
 /**
- * Annotations: pill labels with an icon, and dashed arrows between two world
- * points. Labels stay upright (screen space) and sit on the overlay layer.
+ * Annotations: pill labels with an icon, and two kinds of link between two
+ * world points: a dashed arrow (data or control flows this way) and a jumper
+ * wire (these two pins are connected). Labels stay upright (screen space) and sit on the overlay layer.
  */
 
 import { esc, openPath, polyPath } from "../core/context.js";
@@ -64,6 +65,18 @@ export function pill(o) {
   };
 }
 
+/** Screen points of an arch from one world point to another, `lift` high at its middle. */
+function arch(ctx, from, to, lift) {
+  const a = ctx.P(...from), b = ctx.P(...to);
+  const c = ctx.P((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2 + lift * 2);
+  const pts = [];
+  for (let k = 0; k <= 40; k++) {
+    const t = k / 40, s = 1 - t;
+    pts.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]);
+  }
+  return pts;
+}
+
 /**
  * A dashed arrow from one world point to another, optionally arched upward.
  * @param {object} o
@@ -81,14 +94,7 @@ export function arrow(o) {
   const lift = o.lift ?? 0;
   const gap = o.gap ?? 14;
   const curve = (ctx) => {
-    const a = ctx.P(...o.from), b = ctx.P(...o.to);
-    const m = [(o.from[0] + o.to[0]) / 2, (o.from[1] + o.to[1]) / 2, (o.from[2] + o.to[2]) / 2 + lift * 2];
-    const c = ctx.P(...m);
-    const pts = [];
-    for (let k = 0; k <= 40; k++) {
-      const t = k / 40, s = 1 - t;
-      pts.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]);
-    }
+    const pts = arch(ctx, o.from, o.to, lift);
     // Trim `gap` px off both ends.
     const trim = (list) => {
       let acc = 0;
@@ -126,6 +132,62 @@ export function arrow(o) {
       return (
         `<path class="iso-dash${o.flow ? " iso-flow" : ""}" d="${openPath(pts.slice(0, -2))}" ${ctx.paint({ stroke: tone, sw: 1.6, dash: "5 5" })}/>` +
         `<path d="${polyPath(head)}" ${ctx.paint({ fill: tone, stroke: tone, sw: 1 })}/>`
+      );
+    },
+  };
+}
+
+/** Length of a plug along its wire, in world units. */
+const PLUG = 6;
+
+/**
+ * A jumper wire between two world points: a solid coloured cable with a dark
+ * plug on each end. It has no direction, so it says "connected" where an arrow
+ * says "flows". Both ends sit exactly on their point; with the pins of an
+ * Embedded component: `wire({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18") })`.
+ * @param {object} o
+ * @param {number[]} o.from world [x, y, z]
+ * @param {number[]} o.to world [x, y, z]
+ * @param {number} [o.lift] arch height (world z) at the middle; negative hangs down (default 12)
+ * @param {string} [o.tone] colour family: red | blue | yellow | green | orange | purple | charcoal | … (default red)
+ * @param {"ground"|"overlay"} [o.layer] above the solids by default
+ * @param {number[]} [o.steps]
+ * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ */
+export function wire(o) {
+  const run = (ctx) => arch(ctx, o.from, o.to, o.lift ?? 12);
+  /** The part of the run that its plug covers, from the pin inwards. */
+  const plug = (pts) => {
+    let left = PLUG;
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length && left > 0; i++) {
+      const [a, b] = [pts[i - 1], pts[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      const t = len > left ? left / len : 1;
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+      left -= len;
+    }
+    return out;
+  };
+  return {
+    layer: o.layer ?? "overlay",
+    kind: "wire",
+    steps: o.steps,
+    id: o.id,
+    attrs: o.attrs,
+    bounds(ctx) {
+      const pts = run(ctx);
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      return [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5];
+    },
+    render(ctx) {
+      const pts = run(ctx);
+      const line = (name, list, stroke, sw, cap) => `<path class="iso-wire-${name}" d="${openPath(list)}" ${ctx.paint({ stroke, sw, cap, scaling: true })}/>`;
+      const plugs = [plug(pts), plug(pts.slice().reverse())];
+      return (
+        line("edge", pts, "ink", 4) +
+        line("core", pts, `${o.tone ?? "red"}-top`, 2.2) +
+        plugs.map((p) => line("rim", p, "ink", 5.6, "butt") + line("plug", p, "charcoal-top", 4, "butt")).join("")
       );
     },
   };

@@ -16,13 +16,13 @@ Success means:
 
 ### Decisions already made by the project owner
 
-1. System illustration comes first. Components carry pin positions; there is no wiring feature.
+1. System illustration comes first. Components carry pin positions. After seeing the samples, the owner added a jumper wire that links two pins (2026-12-11, §4.6).
 2. Boards follow real models. Other components are named by function and carry common part numbers as search keywords.
 3. Everything in the repository for this work is in English.
 
 ### Out of scope
 
-Coloured wires, automatic wire routing, circuit simulation, checks for correct wiring, npm publishing, and translation of the Vietnamese fields in the existing cloud packs (they are public data).
+Automatic wire routing, circuit simulation, checks for correct wiring, npm publishing, and translation of the Vietnamese fields in the existing cloud packs (they are public data).
 
 ## 2. What exists today
 
@@ -116,9 +116,19 @@ The contact is drawn symmetrically around its point. Its centre on screen is the
 
 ### 4.5 Visibility and orientation rules
 
+- Boards with two pin rows stand on those rows: the pins run straight down to the ground (owner's choice, 2026-12-11). Their contacts stay on top of the board, above each pin, because the board hides the lower ends of its far row.
 - Every key pin lies on a surface the viewer can see (top, left or right), and no part of the same component covers it. Parts with a pin header or legs on their lower edge stand on them: the legs run straight down and their ends stay visible on the ground (owner's choice, 2026-12-11).
 - A top-view pinout maps directly to the top face: source right = `+x`, source down = `+y`. No mirroring. A front view maps to the `+y` face with source right = `+x`.
 - Header pitch is at least 1.9 world units, which keeps neighbouring contacts separate. This is the pitch of an Arduino Uno scaled to the footprint.
+
+### 4.6 Two kinds of link
+
+| Link | Look | Meaning |
+|---|---|---|
+| `arrow()` | Dashed line with a head | Data or control flows this way |
+| `wire()` | Solid coloured cable with a dark plug on each end | These two pins are connected |
+
+`wire({ from, to, lift = 12, tone = "red", layer = "overlay", steps, id, attrs })` is a General asset beside `arrow()`, because it links any two world points. Both ends sit exactly on their point. `tone` is a colour family, as in `pill()`. A negative `lift` lets the wire hang, which helps it to reach a low pin without crossing the part. The wire does not choose its own route and does not check whether a connection is electrically correct.
 
 ## 5. Components
 
@@ -480,6 +490,6 @@ The three samples cover the hardest cases: a dense two-row board, an upright mod
 | Clone modules from other sellers can have another pin order | The reference part is stored in `meta.part`; evidence levels are documented |
 | Relative size is not realistic | Documented; same rule as the cloud packs |
 | Several modules are small boards with a chip | One dominant shape per component, plus the visual check |
-| Pin arrows can cross other items in a dense scene | Overlay arrows always draw on top. Routing is out of scope |
+| Arrows and wires can cross other items in a dense scene | They always draw on top. The caller places the parts and sets `lift`. Routing is out of scope |
 | `steps`, `track` and `bob` are documented options of service items, but the shared kit currently ignores them | Existing behaviour, not changed here. In a step scene, add them to the returned item: `{ ...embeddedLed(), steps: [2] }`. `pinAt` still works |
 | Data supports illustration, not circuit design | Stated in the README and the flow document |

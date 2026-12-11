@@ -7,6 +7,19 @@
 import { roundedBox, onFace } from "../../core/shapes.js";
 import { box2 } from "../shared/parts.js";
 
+/**
+ * A straight row of header pins under a raised board, from z = `top` to the
+ * ground. One path for the whole row, so a row of 20 stays light.
+ */
+export function legs(ctx, { points, top, bottom = 0, w = 1.1 }) {
+  const d = points.map(([x, y]) => {
+    const a = ctx.P(x, y, top), b = ctx.P(x, y, bottom);
+    return `M${a[0].toFixed(2)} ${a[1].toFixed(2)}L${b[0].toFixed(2)} ${b[1].toFixed(2)}`;
+  }).join("");
+  const line = (stroke, sw) => `<path class="iso-legs" d="${d}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
+  return line("ink", w + 0.5) + line("metal-top", w);
+}
+
 /** A bare circuit board lying flat. */
 export const pcb = (ctx, { x, y, z, w, d, h = 2.4, r = 1.5, material }) => roundedBox(ctx, { x, y, z, w, d, h, r, material });
 
