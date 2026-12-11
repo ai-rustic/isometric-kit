@@ -353,19 +353,12 @@
 
           <div class="codebox">
             <div class="codebox__head">
-              <h3>Install in Claude Code</h3>
-              <button type="button" class="chip-btn" data-copy-install="all" aria-label="Copy both commands">Copy both</button>
+              <h3>Install in your agent</h3>
+              <button type="button" class="chip-btn" data-copy-install="all" aria-label="Copy both commands" id="skills-copy-all">Copy both</button>
             </div>
-            <ol class="skills__commands">
-              <li>
-                <code>/plugin marketplace add <span>ai-rustic/isometric-skills</span></code>
-                <button type="button" class="icon-btn" data-copy-install="0" aria-label="Copy the first command" title="Copy"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg></button>
-              </li>
-              <li>
-                <code>/plugin install <span>isometric-skills@isometric-skills</span></code>
-                <button type="button" class="icon-btn" data-copy-install="1" aria-label="Copy the second command" title="Copy"><svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg></button>
-              </li>
-            </ol>
+            <div class="skills__agents" role="group" aria-label="Choose your agent" id="skills-agents"></div>
+            <ol class="skills__commands" id="skills-commands"></ol>
+            <p class="skills__hint" id="skills-hint" aria-live="polite"></p>
           </div>
 
           <div class="skills__actions">
@@ -373,7 +366,7 @@
               <span>View skills on GitHub</span>
               <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg>
             </a>
-            <p>Using another agent? Install by hand with the <a href="https://github.com/ai-rustic/isometric-skills#by-hand-claude-code-or-any-agent-that-reads-agent-skills" target="_blank" rel="noopener">README steps</a>.</p>
+            <p>Prefer to copy the files? Follow the <a href="https://github.com/ai-rustic/isometric-skills#by-hand-claude-code-or-any-agent-that-reads-agent-skills" target="_blank" rel="noopener">README steps</a>.</p>
           </div>
         </div>
 

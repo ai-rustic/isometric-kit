@@ -623,15 +623,56 @@ function initScenes() {
 
 /* ---------- AI Agent Skills ---------- */
 
+const SKILLS_REPO = "ai-rustic/isometric-skills";
+
+// `id` is the agent's name in the shared skills installer (npx skills). Claude Code uses its own plugin commands.
+const SKILL_AGENTS = [
+  { label: "Claude Code", commands: [`/plugin marketplace add ${SKILLS_REPO}`, "/plugin install isometric-skills@isometric-skills"], hint: "Run these inside Claude Code, one at a time." },
+  { label: "Codex", id: "codex" },
+  { label: "Cursor", id: "cursor" },
+  { label: "Copilot", id: "github-copilot" },
+  { label: "Antigravity", id: "antigravity-cli" },
+  { label: "OpenCode", id: "opencode" },
+  { label: "Other", hint: "Run this in your project folder and pick your agent from the list. Needs Node 22.20 or later." },
+].map((agent) => ({
+  commands: [`npx skills add ${SKILLS_REPO} --skill "*"${agent.id ? ` -a ${agent.id}` : ""}`],
+  hint: "Run this in your project folder. Needs Node 22.20 or later.",
+  ...agent,
+}));
+
+const COPY_SVG = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg>`;
+
 function initSkills() {
-  const commands = [...document.querySelectorAll(".skills__commands code")].map((el) => el.textContent.trim());
-  for (const btn of document.querySelectorAll("[data-copy-install]")) {
-    const which = btn.dataset.copyInstall;
-    btn.addEventListener("click", () => {
-      if (which === "all") copyText(commands.join("\n"), "Copied both install commands");
-      else copyText(commands[Number(which)], "Copied install command");
-    });
-  }
+  const picker = $("#skills-agents");
+  const list = $("#skills-commands");
+  let commands = [];
+
+  const choose = (index) => {
+    const agent = SKILL_AGENTS[index];
+    commands = agent.commands;
+    [...picker.children].forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === index)));
+    $("#skills-copy-all").hidden = commands.length < 2;
+    $("#skills-hint").textContent = agent.hint;
+    list.innerHTML = commands
+      .map((command, i) => {
+        const name = commands.length < 2 ? "Copy the command" : `Copy the ${i ? "second" : "first"} command`;
+        const words = command.split(/(?<! -a) /).map((word) => `<span>${esc(word)}</span>`).join(" ");
+        return `<li><code>${words}</code><button type="button" class="icon-btn" data-copy-install="${i}" aria-label="${name}" title="Copy">${COPY_SVG}</button></li>`;
+      })
+      .join("");
+  };
+
+  picker.innerHTML = SKILL_AGENTS.map((agent) => `<button type="button" class="chip-btn">${esc(agent.label)}</button>`).join("");
+  picker.addEventListener("click", (e) => {
+    const index = [...picker.children].indexOf(e.target.closest("button"));
+    if (index >= 0) choose(index);
+  });
+  $("#skills").addEventListener("click", (e) => {
+    const which = e.target.closest("[data-copy-install]")?.dataset.copyInstall;
+    if (which === "all") copyText(commands.join("\n"), "Copied both install commands");
+    else if (which) copyText(commands[Number(which)], "Copied install command");
+  });
+  choose(0);
 }
 
 /* ---------- Slide-Over Asset Inspector ---------- */

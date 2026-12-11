@@ -172,7 +172,11 @@ The [isometric-skills](https://github.com/ai-rustic/isometric-skills) repository
 /plugin install isometric-skills@isometric-skills
 ```
 
-Other agents can install the skills by hand; see that repository's README.
+For Codex, Cursor, GitHub Copilot, Antigravity, OpenCode and other agents, run this in your project folder and pick your agent (needs Node 22.20 or later):
+
+```bash
+npx skills add ai-rustic/isometric-skills --skill "*"
+```
 
 ## Coordinate convention
 

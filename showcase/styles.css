@@ -1857,6 +1857,24 @@ body.show-card-grid .tile__art {
   background: var(--surface);
 }
 
+.skills .codebox__head {
+  min-height: 45px;
+}
+
+.skills__agents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 12px 14px 0;
+}
+
+.skills__hint {
+  margin: 0;
+  padding: 0 14px 12px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+
 .skills__commands {
   margin: 0;
   padding: 6px 8px 6px 14px;
@@ -1877,7 +1895,7 @@ body.show-card-grid .tile__art {
   line-height: 1.5;
 }
 
-/* Wrap between words on narrow screens, never inside a repository name */
+/* Wrap between words on narrow screens, never inside a word */
 .skills__commands code span {
   white-space: nowrap;
 }

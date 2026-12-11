@@ -374,6 +374,29 @@ try {
       await page.evaluate(() => { document.querySelector("#toast").hidden = true; });
     }
 
+    // Each agent has its own install command; every one except Claude Code uses the shared skills installer.
+    const ADD = 'npx skills add ai-rustic/isometric-skills --skill "*"';
+    const picker = page.getByRole("group", { name: "Choose your agent" });
+    const agents = { Codex: `${ADD} -a codex`, Cursor: `${ADD} -a cursor`, Copilot: `${ADD} -a github-copilot`, Antigravity: `${ADD} -a antigravity-cli`, OpenCode: `${ADD} -a opencode`, Other: ADD };
+    check((await picker.getByRole("button").allTextContents()).join() === ["Claude Code", ...Object.keys(agents)].join(), "skills: the visitor can choose between Claude Code and the other agents");
+    for (const [label, want] of Object.entries(agents)) {
+      if (!(await picker.count())) break;
+      const choice = picker.getByRole("button", { name: label });
+      await choice.focus();
+      await page.keyboard.press("Enter");
+      await page.evaluate(() => navigator.clipboard.writeText(""));
+      await page.getByRole("button", { name: "Copy the command" }).click();
+      check((await choice.getAttribute("aria-pressed")) === "true" && (await clipboard()) === want, `skills: choosing ${label} gives its own install command`);
+      check(!(await page.getByRole("button", { name: "Copy both commands" }).isVisible()), `skills: ${label} needs one command, so there is no Copy both`);
+      if (label !== "Copilot") continue; // the longest command
+      await page.setViewportSize({ width: 375, height: 1300 });
+      check(await page.evaluate(() => { const box = document.querySelector("#skills .codebox"); return box.scrollWidth <= box.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), "skills: the longest command fits a phone");
+      await page.locator("#skills").screenshot({ path: `${OUT}/skills-copilot-375.png` });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      await page.locator("#skills").screenshot({ path: `${OUT}/skills-copilot-1440.png` });
+    }
+    if (await picker.count()) await picker.getByRole("button", { name: "Claude Code" }).click();
+
     for (const theme of ["light", "dark"]) {
       if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
       for (const width of [375, 768, 830, 1440]) {
