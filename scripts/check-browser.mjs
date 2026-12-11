@@ -331,6 +331,68 @@ try {
   await open("aws", "keyspaces");
   check(!(await page.locator("#inspector-pins-wrap").isVisible()), "showcase: cloud services show no pin section");
 
+  // 8. The AI agent skills section: ways in, links, copy buttons, and layout at three widths in both themes.
+  const REPO = "https://github.com/ai-rustic/isometric-skills";
+  const INSTALL = ["/plugin marketplace add ai-rustic/isometric-skills", "/plugin install isometric-skills@isometric-skills"];
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  const skillsInView = () => page.waitForFunction(() => {
+    const top = document.querySelector("#skills")?.getBoundingClientRect().top;
+    return top !== undefined && top >= -2 && top < innerHeight / 2;
+  }, null, { timeout: 3000 }).then(() => true, () => false);
+  await page.goto(`${base}/`);
+  const order = await page.evaluate(() => [...document.querySelectorAll("main > section")].map((s) => s.id).slice(-2).join());
+  check(order === "scenes,skills", `skills: the section comes after Scenes and before the footer (${order})`);
+  if (order === "scenes,skills") {
+    await page.locator('.topnav a[href="#skills"]').click();
+    check(await skillsInView(), "skills: the navigation item leads to the section");
+
+    await page.goto(`${base}/`);
+    check(!(await page.locator('#empty-state a[href="#skills"]').isVisible()), "skills: the no-results link is hidden while assets are listed");
+    await page.locator("#search-input").fill("zzz-no-such-asset");
+    const ask = page.locator('#empty-state a[href="#skills"]');
+    await ask.waitFor({ state: "visible" });
+    check((await page.locator("#empty-state .btn--primary").allTextContents()).join() === "Reset filters", "skills: Reset filters stays the only primary button when nothing matches");
+    await page.locator("#empty-state").screenshot({ path: `${OUT}/skills-no-results.png` });
+    await ask.click();
+    check(await skillsInView(), "skills: the no-results link leads to the section");
+
+    const links = await page.evaluate((repo) => [...document.querySelectorAll(`a[href^="${repo}"]`)].map((a) => ({
+      place: a.closest("footer") ? "footer" : a.closest("#skills") ? "section" : "other", href: a.href, safe: a.target !== "_blank" || a.relList.contains("noopener"),
+    })), REPO);
+    check(links.some((l) => l.place === "footer" && l.href === REPO) && links.some((l) => l.place === "section" && l.href === REPO), "skills: the section and the footer link to the skill repository");
+    check(links.every((l) => l.safe), "skills: links that open a new tab use rel=noopener");
+    check((await page.locator('a[href*="ai-rustic/isometric-kit"]').count()) === 0, "skills: no link to the private isometric-kit repository");
+
+    for (const [name, want] of [["Copy both commands", INSTALL.join("\n")], ["Copy the first command", INSTALL[0]], ["Copy the second command", INSTALL[1]]]) {
+      await page.evaluate(() => navigator.clipboard.writeText(""));
+      const button = page.getByRole("button", { name });
+      await button.focus();
+      await page.keyboard.press("Enter");
+      await page.waitForFunction(() => !document.querySelector("#toast").hidden);
+      check((await clipboard()) === want, `skills: '${name}' works from the keyboard and copies the exact text`);
+      check((await page.locator("#toast").textContent()).startsWith("Copied"), `skills: '${name}' confirms the copy`);
+      await page.evaluate(() => { document.querySelector("#toast").hidden = true; });
+    }
+
+    for (const theme of ["light", "dark"]) {
+      if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
+      for (const width of [375, 768, 830, 1440]) {
+        await page.setViewportSize({ width, height: 1300 }); // tall enough to keep the sticky top bar out of the screenshot
+        await page.evaluate(() => { document.activeElement?.blur(); document.querySelector("#skills").scrollIntoView({ block: "end", behavior: "instant" }); });
+        await page.waitForFunction(() => [...document.querySelectorAll("#skills img")].some((i) => i.getClientRects().length && i.complete && i.naturalWidth > 0)).catch(() => {});
+        const fit = await page.evaluate(() => {
+          const images = [...document.querySelectorAll("#skills img")].filter((i) => i.getClientRects().length);
+          const cut = [...document.querySelectorAll("#skills *")].filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); });
+          return { page: document.documentElement.scrollWidth <= innerWidth, cut: cut.length, shown: images.map((i) => (i.naturalWidth > 0 ? i.getAttribute("src") : "broken")).join() };
+        });
+        check(fit.page && fit.cut === 0, `skills: nothing overflows at ${width}px in the ${theme} theme`);
+        check(fit.shown.endsWith(`.${theme}.svg`) && !fit.shown.includes(","), `skills: the ${theme} drawing shows at ${width}px (${fit.shown})`);
+        await page.locator("#skills").screenshot({ path: `${OUT}/skills-${theme}-${width}.png` });
+      }
+    }
+    await page.setViewportSize({ width: 1400, height: 1000 });
+  }
+
   check(problems.length === 0, `console is clean${problems.length ? " -> " + problems.join(" | ") : ""}`);
 } finally {
   await browser.close();

@@ -621,6 +621,19 @@ function initScenes() {
   $("#scene-copy-code").onclick = () => copyText(scene.snippet, "Copied Event-Driven scene snippet");
 }
 
+/* ---------- AI Agent Skills ---------- */
+
+function initSkills() {
+  const commands = [...document.querySelectorAll(".skills__commands code")].map((el) => el.textContent.trim());
+  for (const btn of document.querySelectorAll("[data-copy-install]")) {
+    const which = btn.dataset.copyInstall;
+    btn.addEventListener("click", () => {
+      if (which === "all") copyText(commands.join("\n"), "Copied both install commands");
+      else copyText(commands[Number(which)], "Copied install command");
+    });
+  }
+}
+
 /* ---------- Slide-Over Asset Inspector ---------- */
 
 const dialog = $("#inspector");
@@ -1096,6 +1109,7 @@ function wireEvents() {
 applyTheme(state.theme);
 initHero();
 initScenes();
+initSkills();
 wireEvents();
 const initialAssetId = restoreFromHash();
 renderCatalog();

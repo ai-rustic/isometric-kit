@@ -163,6 +163,17 @@ npm run check:browser  # run headless Chrome verification; screenshots saved to 
 | `test` | Unit, regression, XML validity, and export tests (`node --test`) |
 | `docs/flows` | Workflow and architecture documentation |
 
+## Missing an asset?
+
+The [isometric-skills](https://github.com/ai-rustic/isometric-skills) repository teaches an AI coding agent to draw new isometric objects in the same style and to check them in a browser. In Claude Code, run these commands one at a time:
+
+```text
+/plugin marketplace add ai-rustic/isometric-skills
+/plugin install isometric-skills@isometric-skills
+```
+
+Other agents can install the skills by hand; see that repository's README.
+
 ## Coordinate convention
 
 - `+x` points down-right, `+y` points down-left, `+z` points up.
