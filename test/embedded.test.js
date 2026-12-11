@@ -23,8 +23,14 @@ const CATALOG = {
     ["light-sensor", "Light Sensor"], ["gas-sensor", "Gas Sensor"], ["soil-moisture-sensor", "Soil Moisture Sensor"],
     ["accelerometer-imu", "Accelerometer / IMU"], ["camera-module", "Camera Module"],
   ],
-  actuators: [],
-  "displays-controls": [["led", "LED"]],
+  actuators: [
+    ["servo-motor", "Servo Motor"], ["dc-motor", "DC Motor"], ["stepper-motor", "Stepper Motor"], ["motor-driver", "Motor Driver"],
+    ["relay-module", "Relay Module"], ["water-pump", "Water Pump"],
+  ],
+  "displays-controls": [
+    ["led", "LED"], ["led-strip", "LED Strip"], ["oled-display", "OLED Display"], ["lcd-display", "LCD Display"], ["push-button", "Push Button"],
+    ["potentiometer", "Potentiometer"], ["keypad", "Keypad"], ["buzzer", "Buzzer"],
+  ],
   connectivity: [],
   power: [],
   "basic-components": [],

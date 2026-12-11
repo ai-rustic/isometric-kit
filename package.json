@@ -366,6 +366,10 @@
       "types": "./dist/types/assets/embedded/sensors.d.ts",
       "default": "./src/assets/embedded/sensors.js"
     },
+    "./embedded/actuators": {
+      "types": "./dist/types/assets/embedded/actuators.d.ts",
+      "default": "./src/assets/embedded/actuators.js"
+    },
     "./embedded/displays-controls": {
       "types": "./dist/types/assets/embedded/displays-controls.d.ts",
       "default": "./src/assets/embedded/displays-controls.js"

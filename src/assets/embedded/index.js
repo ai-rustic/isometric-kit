@@ -18,12 +18,14 @@ import { servicePack } from "../shared/service-kit.js";
 import { EMBEDDED_GROUPS, embeddedGroup } from "./groups.js";
 import { EMBEDDED_BOARDS_COMPONENTS } from "./boards.js";
 import { EMBEDDED_SENSORS_COMPONENTS } from "./sensors.js";
+import { EMBEDDED_ACTUATORS_COMPONENTS } from "./actuators.js";
 import { EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS } from "./displays-controls.js";
 
 export { EMBEDDED_GROUPS, embeddedGroup } from "./groups.js";
 export { pinAt } from "../shared/pins.js";
 export * from "./boards.js";
 export * from "./sensors.js";
+export * from "./actuators.js";
 export * from "./displays-controls.js";
 
 const pack = servicePack({
@@ -31,6 +33,7 @@ const pack = servicePack({
   lists: {
     boards: EMBEDDED_BOARDS_COMPONENTS,
     sensors: EMBEDDED_SENSORS_COMPONENTS,
+    actuators: EMBEDDED_ACTUATORS_COMPONENTS,
     "displays-controls": EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS,
   },
 });
