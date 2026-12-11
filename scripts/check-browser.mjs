@@ -234,33 +234,73 @@ try {
   await page.evaluate(() => document.getElementById("scene-check-host")?.remove());
 
   // 6. The showcase page: each cloud pack has its own tab, pagination, search and group filter, in both themes.
-  async function checkShowcaseTab({ pack, label, services, servicesOf, query, found }) {
+  async function checkShowcaseTab({ pack, label, services, servicesOf, query, found, group = "databases" }) {
     await page.goto(`${base}/`);
     await page.locator(`.pack-tab[data-pack="${pack}"]`).click();
     const tiles = () => page.locator("#specimen-grid .tile").count();
-    const want = await page.evaluate(async ([services, servicesOf]) => {
+    const want = await page.evaluate(async ([services, servicesOf, group]) => {
       const kit = await import("/src/index.js");
-      return { all: kit[services].length, databases: kit[servicesOf]("databases").length };
-    }, [services, servicesOf]);
+      return { all: kit[services].length, inGroup: kit[servicesOf](group).length };
+    }, [services, servicesOf, group]);
     const pageCount = Math.min(48, want.all);
     const resultsText = (await page.locator("#results-count").textContent())?.trim() ?? "";
-    check((await tiles()) === pageCount && resultsText.includes(`of ${want.all}`), `showcase: the ${label} tab paginates every ${label} asset (${await tiles()} shown, ${resultsText})`);
+    check((await tiles()) === pageCount && (resultsText.includes(`of ${want.all}`) || resultsText.startsWith(`${want.all} of`)), `showcase: the ${label} tab paginates every ${label} asset (${await tiles()} shown, ${resultsText})`);
     await page.locator("#search-input").fill(query);
     await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1).catch(() => {});
     check((await page.locator("#specimen-grid .tile__name").allTextContents()).join() === found, `showcase: searching '${query}' in the ${label} tab finds ${found} only`);
     await page.locator("#search-clear").click();
     await page.locator("#group-filter-trigger").click();
-    await page.locator('#group-pop-grid [data-subgroup="databases"]').click();
-    check((await tiles()) === want.databases, `showcase: the Databases filter shows only its ${label} assets (${await tiles()} of ${want.databases})`);
+    await page.locator(`#group-pop-grid [data-subgroup="${group}"]`).click();
+    check((await tiles()) === want.inGroup, `showcase: the ${group} filter shows only its ${label} assets (${await tiles()} of ${want.inGroup})`);
     for (const theme of ["light", "dark"]) {
       if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
       check((await page.locator("html").getAttribute("data-iso-theme")) === theme, `showcase: the ${theme} theme is on for ${label}`);
-      await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-${pack}-databases-${theme}.png` });
+      await page.locator("#catalog").screenshot({ path: `${OUT}/showcase-${pack}-${group}-${theme}.png` });
     }
   }
   await checkShowcaseTab({ pack: "aws", label: "AWS", services: "AWS_SERVICES", servicesOf: "awsServicesOf", query: "keyspaces", found: "Amazon Keyspaces" });
   await checkShowcaseTab({ pack: "azure", label: "Azure", services: "AZURE_SERVICES", servicesOf: "azureServicesOf", query: "cosmos", found: "Azure Cosmos DB" });
   await checkShowcaseTab({ pack: "gcp", label: "Google Cloud", services: "GCP_SERVICES", servicesOf: "gcpServicesOf", query: "bigtable", found: "Bigtable" });
+  await checkShowcaseTab({ pack: "embedded", label: "Embedded", services: "EMBEDDED_COMPONENTS", servicesOf: "embeddedComponentsOf", query: "hc-sr04", found: "Ultrasonic Sensor", group: "sensors" });
+
+  // 7. Embedded components: search by pin, the pin table, and pin dots that never reach the exported SVG.
+  await page.goto(`${base}/`);
+  await page.locator('.pack-tab[data-pack="embedded"]').click();
+  const names = async (query) => { await page.locator("#search-input").fill(query); await page.waitForTimeout(250); return (await page.locator("#specimen-grid .tile__name").allTextContents()).join(); };
+  check((await names("r/w")) === "LCD Display", "showcase: an Embedded component is found by a pin name such as R/W");
+  check((await names("cloud")) === "", "showcase: Embedded components do not match 'cloud'");
+  const open = async (pack, query) => {
+    await page.goto(`${base}/`);
+    await page.locator(`.pack-tab[data-pack="${pack}"]`).click();
+    await page.locator("#search-input").fill(query);
+    await page.waitForFunction(() => document.querySelectorAll("#specimen-grid .tile").length === 1);
+    await page.locator("#specimen-grid .tile").click();
+    await page.waitForSelector("#inspector-stage svg");
+  };
+  await open("embedded", "devkitc");
+  const pinCount = await page.evaluate(async () => (await import("/src/index.js")).embeddedEsp32.meta.pins.length);
+  const firstRow = (await page.locator("#inspector-pins tbody tr").first().innerText()).split(/\s+/).join(" ");
+  check((await page.locator("#inspector-pins tbody tr").count()) === pinCount && firstRow.startsWith("3V3 power -13, -18.5, 0"), `showcase: the inspector lists all ${pinCount} key pins (first: ${firstRow})`);
+  check((await page.locator("#inspector-stage .pin-dot").count()) === 0, "showcase: pin dots are off at first");
+  await page.locator("#inspector-pins-toggle").click();
+  check((await page.locator("#inspector-stage .pin-dot").count()) === pinCount * 2, "showcase: Show pins marks every key pin in both previews");
+  for (const theme of ["light", "dark"]) {
+    if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.evaluate(() => document.getElementById("global-theme-toggle").click());
+    await page.screenshot({ path: `${OUT}/inspector-pins-${theme}.png` });
+  }
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.locator("#inspector-copy-svg").click();
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  check(copied.startsWith("<svg") && !copied.includes("pin-dot"), "showcase: the copied SVG has no pin dots while they are shown");
+  await page.setViewportSize({ width: 390, height: 844 });
+  check(await page.evaluate(() => { const d = document.querySelector("#inspector-pins").closest(".drawer__body"); return d.scrollWidth <= d.clientWidth + 1; }), "showcase: the pin table fits a phone");
+  await page.locator("#inspector-pins").scrollIntoViewIfNeeded();
+  await page.screenshot({ path: `${OUT}/inspector-pins-phone.png` });
+  await page.setViewportSize({ width: 1400, height: 1000 });
+  await open("embedded", "solderless");
+  check((await page.locator("#inspector-pins-wrap").innerText()).includes("No electrical pins") && !(await page.locator("#inspector-pins-toggle").isVisible()), "showcase: the breadboard says it has no electrical pins");
+  await open("aws", "keyspaces");
+  check(!(await page.locator("#inspector-pins-wrap").isVisible()), "showcase: cloud services show no pin section");
 
   check(problems.length === 0, `console is clean${problems.length ? " -> " + problems.join(" | ") : ""}`);
 } finally {

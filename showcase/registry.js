@@ -20,6 +20,9 @@ const {
   GCP_GROUPS,
   GCP_CATALOG,
   gcpServicesOf,
+  EMBEDDED_GROUPS,
+  EMBEDDED_CATALOG,
+  embeddedComponentsOf,
   ICONS,
   MATERIALS,
   THEMES,
@@ -933,10 +936,12 @@ const GENERAL_ITEMS = [
 ];
 
 /**
- * Showcase items of a cloud service pack, built from its live catalog and groups.
- * `descOf(meta)` gives the English description.
+ * Showcase items of a pack built with the shared kit, from its live catalog
+ * and groups. `descOf(meta)` gives the English description, `domain` is a
+ * search word that fits the whole pack. Hardware packs also give the real part
+ * and the pins of each item.
  */
-function serviceItems({ pack, catalog, groups, descOf }) {
+function serviceItems({ pack, catalog, groups, descOf, domain = "cloud" }) {
   const groupMap = new Map(groups.map((g) => [g.key, g]));
   return Object.entries(catalog).map(([catalogName, factory]) => {
     const m = factory.meta;
@@ -953,6 +958,8 @@ function serviceItems({ pack, catalog, groups, descOf }) {
       desc: descEn,
       refersTo: m.refersTo,
       source: m.source ?? null,
+      part: m.part ?? null,
+      pins: m.pins ?? null,
       exportName,
       accent: `var(--iso-${group.material}-top)`,
       padding: 14,
@@ -968,7 +975,10 @@ function serviceItems({ pack, catalog, groups, descOf }) {
         group?.code ?? "",
         exportName,
         pack,
-        "cloud",
+        domain,
+        m.part ?? "",
+        ...(m.keywords ?? []),
+        ...(m.pins ?? []).map((p) => p.id),
       ],
       defaults: { label: "" },
       controls: [
@@ -994,6 +1004,7 @@ function serviceItems({ pack, catalog, groups, descOf }) {
 const AWS_ITEMS = serviceItems({ pack: "aws", catalog: AWS_CATALOG, groups: AWS_GROUPS, descOf: (m) => AWS_DESC_EN[m.id] ?? m.desc });
 const AZURE_ITEMS = serviceItems({ pack: "azure", catalog: AZURE_CATALOG, groups: AZURE_GROUPS, descOf: (m) => m.descEn });
 const GCP_ITEMS = serviceItems({ pack: "gcp", catalog: GCP_CATALOG, groups: GCP_GROUPS, descOf: (m) => m.descEn });
+const EMBEDDED_ITEMS = serviceItems({ pack: "embedded", catalog: EMBEDDED_CATALOG, groups: EMBEDDED_GROUPS, descOf: (m) => m.desc, domain: "electronics" });
 
 /** Render a standalone 16x16 line icon SVG using the kit's `icon()` helper. */
 export function iconStandaloneSVG(name, { size = 44, theme = null } = {}) {
@@ -1052,15 +1063,15 @@ const ICON_ITEMS = Object.keys(ICONS).map((name) => {
   };
 });
 
-/** Pack descriptor of a cloud service pack: tab, group filter and palette text. */
-function servicePackEntry({ id, label, items, groups, servicesOf, accent, paletteNote }) {
+/** Pack descriptor of a pack built with the shared kit: tab, group filter and palette text. */
+function servicePackEntry({ id, label, items, groups, servicesOf, accent, paletteNote, noun = "service" }) {
   const groupCatalog = groups.map((g) => ({ ...g, count: servicesOf(g.key).length }));
   const populated = groupCatalog.filter((g) => g.count > 0);
   return {
     id,
     label,
     shortLabel: label,
-    description: `Procedural 30° ${label} service illustrations across ${populated.length} of ${groupCatalog.length} color-coded groups.`,
+    description: `Procedural 30° ${label} ${noun} illustrations across ${populated.length} of ${groupCatalog.length} color-coded groups.`,
     accent,
     hasGroupPalette: true,
     paletteToggleLabel: `${groupCatalog.length}-group palette`,
@@ -1098,6 +1109,7 @@ export const PACKS = [
     paletteNote: " Groups with an AWS counterpart share its material." }),
   servicePackEntry({ id: "gcp", label: "Google Cloud", items: GCP_ITEMS, groups: GCP_GROUPS, servicesOf: gcpServicesOf, accent: "var(--iso-aws-migration-top)",
     paletteNote: " Each group shares the material of its AWS counterpart." }),
+  servicePackEntry({ id: "embedded", label: "Embedded", items: EMBEDDED_ITEMS, groups: EMBEDDED_GROUPS, servicesOf: embeddedComponentsOf, accent: "var(--iso-aws-healthcare-top)", noun: "component" }),
   {
     id: "icons",
     label: "Icons",
@@ -1602,6 +1614,7 @@ export const MATERIAL_GROUPS = [
   groupPalette("aws", "AWS Group Palette", AWS_GROUPS),
   groupPalette("azure", "Azure Group Palette", AZURE_GROUPS),
   groupPalette("gcp", "Google Cloud Group Palette", GCP_GROUPS),
+  groupPalette("embedded", "Embedded Group Palette", EMBEDDED_GROUPS),
 ];
 
 /** Render a live isometric 3D cube swatch showing top/left/right faces of a material. */
@@ -1616,14 +1629,33 @@ export function materialCubeSVG(material, idPrefix) {
   );
 }
 
-/** Render an asset item to SVG (either CSS-variable themed or static hex). */
-export function renderAssetSVG(item, opts = {}, sceneOpts = {}) {
+/** Dot colour per pin kind. */
+export const PIN_TONES = { power: "red-top", ground: "ink", signal: "aws-migration-top", passive: "metal-right" };
+
+/**
+ * A dot on every key pin of a scene item, for the inspector preview only. A
+ * hollow dot is a pin hidden below its own part.
+ */
+function pinDots(sceneItem) {
+  return {
+    layer: "overlay",
+    bounds: (ctx) => { const [x, y] = ctx.P(...kit.pinAt(sceneItem, sceneItem.pins[0].id)); return [x, y, x, y]; },
+    render: (ctx) => sceneItem.pins.map((p) => {
+      const [x, y] = ctx.P(...kit.pinAt(sceneItem, p.id)), tone = PIN_TONES[p.kind];
+      return `<circle class="pin-dot" cx="${x.toFixed(2)}" cy="${y.toFixed(2)}" r="1.5" ${ctx.paint(p.under ? { stroke: tone, sw: 1.2 } : { fill: tone, stroke: "paper", sw: 0.8 })}><title>${kit.esc(p.id)}</title></circle>`;
+    }).join(""),
+  };
+}
+
+/** Render an asset item to SVG (either CSS-variable themed or static hex). `showPins` marks its pins. */
+export function renderAssetSVG(item, opts = {}, { showPins = false, ...sceneOpts } = {}) {
   if (item.isIcon && !sceneOpts.asPill) {
     return iconStandaloneSVG(item.iconKey, { size: sceneOpts.iconSize ?? 44, theme: sceneOpts.theme ?? null });
   }
   const merged = { ...(item.defaults ?? {}), ...opts };
-  const built = item.renderItem(merged);
-  return toSVG(built, {
+  const built = [item.renderItem(merged)].flat();
+  const withPins = showPins && built.find((it) => it.pins?.length);
+  return toSVG(withPins ? [...built, pinDots(withPins)] : built, {
     padding: item.padding ?? 18,
     title: item.name,
     ...sceneOpts,

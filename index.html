@@ -252,6 +252,7 @@
             <button type="button" role="tab" data-mat-group="aws" aria-selected="false">AWS Palette (30)</button>
             <button type="button" role="tab" data-mat-group="azure" aria-selected="false">Azure Palette (19)</button>
             <button type="button" role="tab" data-mat-group="gcp" aria-selected="false">Google Cloud Palette (19)</button>
+            <button type="button" role="tab" data-mat-group="embedded" aria-selected="false">Embedded Palette (7)</button>
           </div>
         </div>
 
@@ -421,6 +422,18 @@
           <span>Export <code id="inspector-export"></code></span>
           <span>Size <code id="inspector-dims"></code></span>
         </div>
+
+        <section class="drawer__section" id="inspector-pins-wrap" hidden>
+          <div class="drawer__subhead">
+            <h3>Pins</h3>
+            <button type="button" class="chip-btn" id="inspector-pins-toggle" aria-pressed="false">Show pins</button>
+          </div>
+          <p class="pin-intro" id="inspector-pins-note"></p>
+          <table class="pin-table" id="inspector-pins">
+            <thead><tr><th scope="col">Pin</th><th scope="col">Kind</th><th scope="col">Position (x, y, z)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
 
         <section class="drawer__section" id="inspector-controls-wrap" hidden>
           <div class="drawer__subhead">
