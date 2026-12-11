@@ -3,6 +3,7 @@
 // kinds: only the pins that are not `signal`
 // view:  "top"   two-sided part, left side first, both sides top to bottom as in a top view
 //        "front" pins listed left to right as the viewer sees them
+// facing: one pin of each side that lie across from each other, read in a photo or drawing of the part
 export const EMBEDDED_PINS = {
   "arduino-uno": {
     view: "top",
@@ -36,6 +37,7 @@ export const EMBEDDED_PINS = {
     kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" },
   },
   "stm32-blue-pill": {
+    facing: ["C13", "GND2"],
     view: "top",
     rows: [["C13", "A0", "A4", "A5", "A6", "A7", "RESET", "3V3", "GND"], ["GND2", "5V", "B7", "B6", "A10", "A9"]],
     kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" },
@@ -68,7 +70,7 @@ export const EMBEDDED_PINS = {
     rows: [["OUT1", "OUT2"], ["12V", "GND", "5V"], ["ENA", "IN1", "IN2", "IN3", "IN4", "ENB"], ["OUT3", "OUT4"]],
     kinds: { "12V": "power", "5V": "power", GND: "ground", OUT1: "passive", OUT2: "passive", OUT3: "passive", OUT4: "passive" },
   },
-  "relay-module": { rows: [["IN", "GND", "VCC"], ["NO", "COM", "NC"]], kinds: { VCC: "power", GND: "ground", NO: "passive", COM: "passive", NC: "passive" } },
+  "relay-module": { facing: ["VCC", "NO"], rows: [["VCC", "GND", "IN"], ["NO", "COM", "NC"]], kinds: { VCC: "power", GND: "ground", NO: "passive", COM: "passive", NC: "passive" } },
   "water-pump": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
   led: { rows: [["Anode", "Cathode"]], kinds: { Anode: "passive", Cathode: "passive" } },
   "led-strip": { rows: [["5V", "DIN", "GND"]], kinds: { "5V": "power", GND: "ground" } },
@@ -100,10 +102,11 @@ export const EMBEDDED_PINS = {
   "li-ion-battery": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
   "aa-battery-holder": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
   "charger-module": {
+    facing: ["IN+", "OUT+"],
     rows: [["IN+", "IN-"], ["OUT+", "B+", "B-", "OUT-"]],
     kinds: { "IN+": "power", "IN-": "ground", "OUT+": "power", "B+": "power", "B-": "ground", "OUT-": "ground" },
   },
-  "buck-converter": { rows: [["IN+", "IN-"], ["OUT+", "OUT-"]], kinds: { "IN+": "power", "IN-": "ground", "OUT+": "power", "OUT-": "ground" } },
+  "buck-converter": { facing: ["IN+", "OUT+"], rows: [["IN+", "IN-"], ["OUT+", "OUT-"]], kinds: { "IN+": "power", "IN-": "ground", "OUT+": "power", "OUT-": "ground" } },
   "power-adapter": { rows: [["+"], ["-"]], kinds: { "+": "power", "-": "ground" } },
   "solar-panel": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
   breadboard: { rows: [], kinds: {} },

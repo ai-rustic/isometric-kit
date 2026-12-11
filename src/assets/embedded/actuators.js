@@ -32,8 +32,9 @@ const DRIVER = contacts([
   row({ ids: ["ENA", "IN1", "IN2", "IN3", "IN4", "ENB"], from: [4, 22.6, 9.4], step: [3.2, 0, 0], look: "round", size: 0.95 }),
   row({ ids: ["OUT3", "OUT4"], from: [22.2, -4.3, DRIVER_Z], step: [0, 5.4, 0], kind: "passive", look: "round" }),
 ]);
+// VCC and NO lie on the same long edge of the board, IN and NC on the other.
 const RELAY = contacts([
-  row({ ids: ["IN", "GND", "VCC"], from: [-24, -4.6, 9.4], step: [0, 4.6, 0], kinds: RAILS, look: "round", size: 1.1 }),
+  row({ ids: ["VCC", "GND", "IN"], from: [-24, -4.6, 9.4], step: [0, 4.6, 0], kinds: RAILS, look: "round", size: 1.1 }),
   row({ ids: ["NO", "COM", "NC"], from: [22.4, -5.4, 10], step: [0, 5.4, 0], kind: "passive", look: "round" }),
 ]);
 const PUMP = contacts([row({ ids: ["+", "-"], from: [5, 26.5, 1], step: [7, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);

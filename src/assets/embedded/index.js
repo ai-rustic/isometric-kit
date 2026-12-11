@@ -2,7 +2,7 @@
  * Embedded assets: boards, sensors, motors, displays, radios, power and basic
  * electronic parts. One file per group (`<group>.js`); this file collects them
  * into one registry. Every component lists its key pins; `pinAt(item, id)`
- * gives the world point of a pin, so an `arrow()` can end exactly on it.
+ * gives the world point of a pin, so a `wire()` ends exactly on it.
  *
  * Trademark notice: Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a
  * trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or

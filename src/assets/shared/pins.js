@@ -100,7 +100,7 @@ export function contacts(rows) {
 /**
  * World point of a pin of a placed item, at rest: a `track` displacement of a
  * step scene is not included.
- * @param {{ box: { x: number, y: number, z: number, w: number, d: number }, pins?: readonly Pin[] }} item
+ * @param {{ box: { x: number, y: number, z: number, w: number, d: number }, pins?: readonly Pin[], [key: string]: any }} item a placed item, or a copy of it with more keys such as `steps`
  * @param {string} id
  * @returns {[number, number, number]}
  */

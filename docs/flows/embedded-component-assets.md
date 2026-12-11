@@ -74,6 +74,7 @@ A jumper wire has male or female ends: male–female, male–male or female–fe
 - Pin data supports illustration. It is not a wiring reference. Modules from other sellers can have another pin order.
 - Scale between components is not realistic. An LED appears about as large as a board.
 - A wire does not choose its own route and does not check whether a connection is electrically correct.
+- The LCD and OLED stand on their pins, with the picture the right way up. On the real modules the pin row is on the top edge. The pin order is the one seen from the front of the real module.
 - One drawing stands for RS-485 and CAN. Its pin names follow the RS-485 part.
 - The P2N2222A transistor runs collector, base, emitter. Other parts sold as 2N2222 can run the other way round.
 - In a step scene, add `steps` or `track` to the returned item. The shared kit does not pass these options on.

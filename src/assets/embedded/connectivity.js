@@ -113,11 +113,10 @@ function rfidProp(ctx, c) {
   out += pcb(ctx, { x: x - 27, y: y - 20, z: low, w: 54, d: 38, material: "aws-migration" });
   out += onFace(ctx, "top", x, y, top, [0, 2.2, 4.4].map((k) => `<rect x="${-24 + k}" y="${-17 + k}" width="${34 - 2 * k}" height="${32 - 2 * k}" rx="3" ${ctx.paint({ stroke: "yellow-top", sw: 1.1 })}/>`).join("") + dot(ctx, 22.6, 14, 1.2, "red-top") + box2(ctx, 13, 9, 2.4, 3.6, "metal-top"));
   out += ic(ctx, { x: x + 14.4, y: y - 5, z: top, w: 8, d: 9, n: 4 }) + roundedBox(ctx, { x: x + 14, y: y - 16, z: top, w: 9, d: 4, h: 2.4, r: 2, material: "metal" });
-  // The card, floating over the loop, with the arcs between the two.
+  // The card, floating over the loop, with the arcs above it.
   const cx = x - 7, cy = y - 1;
-  out += radio(ctx, [cx, cy, top + 1], { n: 2, r0: 8, step: 5 });
   out += roundedBox(ctx, { x: cx - 17, y: cy - 11, z: z + 31, w: 34, d: 22, h: 1.6, r: 2.6, material: "paperwhite" });
-  return out + onFace(ctx, "top", cx - 17, cy - 11, z + 32.6, `<path d="M0 4.4H34V8.8H0Z" ${ctx.paint({ fill: "aws-iot-top" })}/>` + box2(ctx, 4, 11.6, 6.4, 5, "yellow-top", { rx: 1, sw: 0.8 }) + line2(ctx, "M15 13H29M15 16.4H25", "ink", 1, 0.45) + `<rect width="34" height="22" rx="2.6" ${ctx.paint({ stroke: "ink" })}/>`);
+  return out + onFace(ctx, "top", cx - 17, cy - 11, z + 32.6, `<path d="M0 4.4H34V8.8H0Z" ${ctx.paint({ fill: "aws-iot-top" })}/>` + box2(ctx, 4, 11.6, 6.4, 5, "yellow-top", { rx: 1, sw: 0.8 }) + line2(ctx, "M15 13H29M15 16.4H25", "ink", 1, 0.45) + `<rect width="34" height="22" rx="2.6" ${ctx.paint({ stroke: "ink" })}/>`) + radio(ctx, [cx, cy - 4, z + 34], { n: 2, r0: 9, step: 5.6 });
 }
 
 function busProp(ctx, c) {
@@ -159,7 +158,7 @@ export const embeddedGpsModule = component({
 export const embeddedRfidReader = component({
   id: "rfid-reader", name: "RFID Reader", desc: "Reads contactless cards and tags", part: "RFID-RC522 (NXP MFRC522)",
   keywords: ["rfid", "rc522", "mfrc522", "nfc", "card"],
-  pins: RFID.pins, prop: rfidProp, propH: 33,
+  pins: RFID.pins, prop: rfidProp, propH: 44,
 });
 export const embeddedRs485CanTransceiver = component({
   id: "rs485-can-transceiver", name: "RS-485 / CAN Transceiver", desc: "Links devices over a long two-wire bus", part: "SN75176B (RS-485)",

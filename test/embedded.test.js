@@ -214,3 +214,12 @@ test("everything written for the Embedded pack is in English", () => {
   for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, root), "utf8"), vietnamese, f);
   for (const { meta } of EMBEDDED_COMPONENTS) assert.doesNotMatch(JSON.stringify(meta), vietnamese, meta.id);
 });
+
+test("pins that face each other on the real part face each other here", () => {
+  for (const make of EMBEDDED_COMPONENTS) {
+    const { facing } = EMBEDDED_PINS[idOf(make)];
+    if (!facing) continue;
+    const [a, b] = facing.map((id) => make.meta.pins.find((p) => p.id === id).at);
+    assert.ok(Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) < 1.5, `${idOf(make)}: ${facing.join(" and ")} are not across from each other`);
+  }
+});

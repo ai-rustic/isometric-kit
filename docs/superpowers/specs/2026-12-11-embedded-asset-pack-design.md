@@ -256,7 +256,7 @@ The Pi 5 header follows pin numbers 1–39 and 2–40. In every table of this se
 | DC Motor | TT gear motor, 3–6 V | `M+` x, `M-` x | P [19] |
 | Stepper Motor | NEMA 17 bipolar, Pololu 2267; 17HS4401 | `A+` x, `A-` x, `B+` x, `B-` x (black, green, red, blue) | N [20]: the source gives the coil pairs, not the signs |
 | Motor Driver | L298N module | `OUT1` x, `OUT2` x / `12V` p, `GND` g, `5V` p, `ENA`, `IN1`, `IN2`, `IN3`, `IN4`, `ENB` / `OUT3` x, `OUT4` x | V [21] |
-| Relay Module | 1-channel, 5 V, SRD-05VDC-SL-C | `IN`, `GND` g, `VCC` p / `NO` x, `COM` x, `NC` x | V [22] |
+| Relay Module | 1-channel, 5 V, SRD-05VDC-SL-C | `VCC` p, `GND` g, `IN` / `NO` x, `COM` x, `NC` x | V [22]; the photo shows `VCC` and `NO` on the same long edge |
 | Water Pump | Submersible 3 V DC pump | `+` p, `-` g | P [23] |
 
 ### 6.4 Displays & Controls
