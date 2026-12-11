@@ -2110,6 +2110,35 @@ body.show-card-grid .tile__art {
   font-variant-numeric: tabular-nums;
 }
 
+.pin-intro {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: var(--fg-muted);
+}
+.pin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+.pin-table th,
+.pin-table td {
+  padding: 6px 8px 6px 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: baseline;
+}
+.pin-table th {
+  font-weight: 500;
+  color: var(--fg-muted);
+}
+.pin-table .swatch-dot {
+  display: inline-block;
+  margin-right: 6px;
+}
+.pin-note {
+  margin-left: 8px;
+  color: var(--fg-muted);
+}
 .drawer__subhead {
   display: flex;
   align-items: center;

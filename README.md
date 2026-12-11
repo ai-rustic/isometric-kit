@@ -1,6 +1,6 @@
 # @ai-rustic/isometric-kit
 
-Procedural 30° isometric SVG asset library for visual explainers and architecture diagrams: rounded solids with crisp thin ink outlines, pastel materials, warm cream paper ground, pill labels, characters on circular pedestals, and cloud architecture illustrations for AWS (30 groups), Azure (19 groups), and Google Cloud (19 groups). Supports both light and dark themes.
+Procedural 30° isometric SVG asset library for visual explainers and architecture diagrams: rounded solids with crisp thin ink outlines, pastel materials, warm cream paper ground, pill labels, characters on circular pedestals, and cloud architecture illustrations for AWS (30 groups), Azure (19 groups), and Google Cloud (19 groups), and 48 electronic components (boards, sensors, motors, displays, radios, power) whose pins you can wire together. Supports both light and dark themes.
 
 Written in pure JavaScript (ES modules) with `0` runtime dependencies and bundled TypeScript declarations (`.d.ts`) for every subpath export. Runs in both browsers and Node.js (`>= 18`).
 
@@ -61,9 +61,33 @@ const svg = toSVG([gcpCloudRun({ x: 0, y: 0 }), gcpModelGarden({ x: 120, y: 0 })
 gcpCloudRun.meta.source; // { level: "reuse", from: "aws/compute/app-runner", name: "AWS App Runner" }
 ```
 
-To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](docs/flows/azure-service-assets.md), and [docs/flows/gcp-service-assets.md](docs/flows/gcp-service-assets.md).
+Embedded components list their key pins. `pinAt(item, id)` gives the world point of a pin, so a wire ends exactly on it. `wire()` links two pins; the dashed `arrow()` shows which way data flows.
 
-> **Trademarks.** Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. All other third-party product names, services, and trademarks (such as Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes, etc.) are the property of their respective owners. The assets in this repository are original procedural illustrations depicting functionality and contain no official vendor icons or logos. This project is not affiliated with or endorsed by Amazon, Microsoft, Google, or any trademark owner mentioned.
+```js
+import { toSVG, embeddedUltrasonicSensor, embeddedEsp32, cloud, wire, arrow, pinAt } from "@ai-rustic/isometric-kit";
+
+const board = embeddedEsp32({ x: 0, y: 0 });
+const sensor = embeddedUltrasonicSensor({ x: 96, y: -6 });
+
+const svg = toSVG([
+  board,
+  sensor,
+  cloud({ x: -18, y: -118 }),
+  wire({ from: pinAt(board, "5V"), to: pinAt(sensor, "Vcc"), tone: "red", lift: -14 }),
+  wire({ from: pinAt(board, "IO5"), to: pinAt(sensor, "Trig"), tone: "blue", lift: -6 }),
+  wire({ from: pinAt(board, "IO18"), to: pinAt(sensor, "Echo"), tone: "yellow", lift: 1 }),
+  wire({ from: pinAt(board, "GND2"), to: pinAt(sensor, "GND"), tone: "purple", lift: 2 }),
+  arrow({ from: [28, 2, 22], to: [22, -62, 22], lift: 10, gap: 6, layer: "overlay" }),
+], { grid: true, background: true });
+
+embeddedEsp32.meta.pins; // [{ id: "3V3", kind: "power", at: [x, y, z], under: true }, ...]
+```
+
+Jumper wires come in three types: `ends: "male-female"`, `"male-male"` and `"female-female"` (default). A pin with `under: true` lies below its own board; give a wire to it `layer: "ground"`. Pin data supports illustration; it is not a wiring reference. `wire()` does not check whether a connection is electrically correct.
+
+To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](docs/flows/azure-service-assets.md), [docs/flows/gcp-service-assets.md](docs/flows/gcp-service-assets.md), and [docs/flows/embedded-component-assets.md](docs/flows/embedded-component-assets.md). The last one also explains how to add another domain.
+
+> **Trademarks.** Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or trademarks of Espressif Systems (Shanghai) Co., Ltd. STM32 is a name or trademark of STMicroelectronics or its affiliates. All other third-party product names, services, and trademarks (such as Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes, etc.) are the property of their respective owners. The assets in this repository are original procedural illustrations depicting functionality and contain no official vendor icons or logos. This project is not affiliated with or endorsed by Amazon, Microsoft, Google, Arduino, Raspberry Pi, Espressif, STMicroelectronics, or any trademark owner mentioned.
 
 Multi-step interactive scene with Back/Next controls:
 
@@ -75,15 +99,15 @@ mountStepScene(document.querySelector("#demo"), secureMessage);
 
 ## Subpath exports (tree-shakeable imports)
 
-Instead of importing the full package (all 425 AWS services, 188 Azure services, and 225 Google Cloud services), import only what you need:
+Instead of importing the full package (all 425 AWS services, 188 Azure services, 225 Google Cloud services, and 48 Embedded components), import only what you need:
 
 | Import path | Contents |
 |---|---|
-| `@ai-rustic/isometric-kit` | Full library (core + General assets + AWS + Azure + Google Cloud + scenes) |
+| `@ai-rustic/isometric-kit` | Full library (core + General assets + AWS + Azure + Google Cloud + Embedded + scenes) |
 | `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder |
 | `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
 | `@ai-rustic/isometric-kit/assets/base` | Alias of `@ai-rustic/isometric-kit/general` |
-| `@ai-rustic/isometric-kit/assets` | All assets (General + AWS + Azure + Google Cloud) |
+| `@ai-rustic/isometric-kit/assets` | All assets (General + AWS + Azure + Google Cloud + Embedded) |
 | `@ai-rustic/isometric-kit/aws` | All 30 AWS service groups |
 | `@ai-rustic/isometric-kit/aws/groups` | `AWS_GROUPS` list and `awsGroup` lookup |
 | `@ai-rustic/isometric-kit/aws/<group>` | Single AWS service group (e.g., `compute`, `networking`, `developer-tools`, …) |
@@ -93,6 +117,9 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | `@ai-rustic/isometric-kit/gcp` | All 19 Google Cloud service groups |
 | `@ai-rustic/isometric-kit/gcp/groups` | `GCP_GROUPS` list and `gcpGroup` lookup |
 | `@ai-rustic/isometric-kit/gcp/<group>` | Single Google Cloud service group (e.g., `compute`, `serverless`, `data-analytics`, …) |
+| `@ai-rustic/isometric-kit/embedded` | All 7 Embedded component groups and `pinAt` |
+| `@ai-rustic/isometric-kit/embedded/groups` | `EMBEDDED_GROUPS` list and `embeddedGroup` lookup |
+| `@ai-rustic/isometric-kit/embedded/<group>` | Single Embedded group (e.g., `boards`, `sensors`, `displays-controls`, …) |
 | `@ai-rustic/isometric-kit/scenes` | Step scene player (`mountStepScene`, `stepSVG`, `secureMessage`) |
 
 Example importing only the core engine and the AWS Compute group:
@@ -124,14 +151,15 @@ npm run check:browser  # run headless Chrome verification; screenshots saved to 
 | Directory | Contents |
 |---|---|
 | `src/core` | 30° projection, palette and themes, rounded boxes, cylinders, polyhedra, spheres, ground shadows, face transforms, depth sorting, scene builder |
-| `src/assets` | General assets (`general.js` / `base.js`): servers, containers, cloud, bank, gateway, firewall, DNS, CDN, database, storage, cache, queue, monitor, laptop, browser, mobile, terminal, characters (4 presets), envelopes, packets, padlocks, key, shield, file, floor zones, pill labels, step badges, dashed arrows, and 22 line icons |
+| `src/assets` | General assets (`general.js` / `base.js`): servers, containers, cloud, bank, gateway, firewall, DNS, CDN, database, storage, cache, queue, monitor, laptop, browser, mobile, terminal, characters (4 presets), envelopes, packets, padlocks, key, shield, file, floor zones, pill labels, step badges, dashed arrows, jumper wires, and 22 line icons |
 | `src/assets/aws` | AWS service assets: custom procedural illustrations by function, 30-group palette, one file per group |
 | `src/assets/azure` | Azure service assets: reuses AWS drawings for equivalent roles, one file per group |
 | `src/assets/gcp` | Google Cloud service assets: reuses AWS or Azure drawings for equivalent roles, one file per group |
-| `src/assets/shared` | Shared geometry primitives and service-pack declaration kit used across providers |
+| `src/assets/embedded` | Embedded components: boards, sensors, actuators, displays, radios, power and basic parts with pin data, one file per group |
+| `src/assets/shared` | Shared geometry primitives, pin layouts, and the pack declaration kit used across packs |
 | `src/scenes` | Multi-step scene player and the sample "secure message" scene |
 | `preview/fonts` | Self-hosted JetBrains Mono font files for the local showcase |
-| `scripts` | Type declaration build, SVG exporter, local preview server, headless browser checks |
+| `scripts` | Type declaration build, SVG exporter, contact sheets for drawing reviews, local preview server, headless browser checks |
 | `test` | Unit, regression, XML validity, and export tests (`node --test`) |
 | `docs/flows` | Workflow and architecture documentation |
 

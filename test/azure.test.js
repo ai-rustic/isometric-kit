@@ -4,6 +4,7 @@ import {
   AZURE_GROUPS, AZURE_SERVICES, AZURE_CATALOG, AWS_CATALOG, AWS_GROUPS, GROUP_MATERIALS, EXTRA_GROUP_MATERIALS,
   azureAssetSVG, azureServicesOf, azureGroup, azureVirtualMachines, awsEc2, palette, toSVG, themeCSS,
 } from "../src/index.js";
+import { drawing } from "./helpers/drawing.js";
 import { colourDistance } from "./helpers/colour.js";
 
 // The Azure catalog of COMP-963, by group, in order. Sources, read 10/12/2026:
@@ -96,9 +97,6 @@ const CATALOG = {
     "Azure App Service", "Static Web Apps", "Azure SignalR Service", "Azure Web PubSub",
   ],
 };
-
-/** The drawing alone: no item id, no pack attributes, no item class. */
-const drawing = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/<g class="iso-item[^>]*>/, "<g>");
 
 test("there are 19 groups, numbered 1..19, each with its own colour", () => {
   assert.deepEqual(AZURE_GROUPS.map((g) => g.no), AZURE_GROUPS.map((_, i) => i + 1));

@@ -11,6 +11,7 @@ import {
   MATERIAL_GROUPS,
   materialCubeSVG,
   renderAssetSVG,
+  PIN_TONES,
   buildHeroDioramaSVG,
   HERO_FLOW_STEPS,
   buildEventSceneSVG,
@@ -40,6 +41,7 @@ const state = {
     grid: true,
     zoom: 1,
     svgMode: "tokens",
+    showPins: false,
   },
 };
 
@@ -626,6 +628,7 @@ const dialog = $("#inspector");
 function openInspector(item) {
   state.inspector.item = item;
   state.inspector.opts = { ...(item.defaults ?? {}) };
+  state.inspector.showPins = false;
   renderInspector();
   if (!dialog.open) dialog.showModal();
   syncHash();
@@ -678,12 +681,13 @@ function renderInspector() {
   }
 
   renderInspectorStage();
+  renderInspectorPins();
   renderInspectorControls();
   $("#inspector-js-code").textContent = item.snippet(opts);
 }
 
 function renderInspectorStage() {
-  const { item, opts, previewTheme, grid, zoom } = state.inspector;
+  const { item, opts, previewTheme, grid, zoom, showPins } = state.inspector;
   if (!item) return;
   const stage = $("#inspector-stage");
   const isDual = previewTheme === "dual";
@@ -694,6 +698,7 @@ function renderInspectorStage() {
     grid: !item.isIcon && grid,
     background: false,
     asPill: item.isIcon,
+    showPins,
   });
 
   const makePane = (themeKey, label) => {
@@ -711,6 +716,22 @@ function renderInspectorStage() {
     const h = firstSvg.getAttribute("height") ?? "?";
     $("#inspector-dims").textContent = `${w} × ${h} px`;
   }
+}
+
+/** The pin table of a hardware component. The dots it switches on belong to the preview, never to the exported SVG. */
+function renderInspectorPins() {
+  const { item, showPins } = state.inspector;
+  const wrap = $("#inspector-pins-wrap"), toggle = $("#inspector-pins-toggle");
+  wrap.hidden = !item.pins;
+  if (!item.pins) return;
+  const any = item.pins.length > 0;
+  toggle.hidden = !any;
+  toggle.setAttribute("aria-pressed", String(showPins));
+  $("#inspector-pins-note").textContent = any ? `Pins follow the ${item.part}.` : "No electrical pins: it joins the pins of other parts.";
+  $("#inspector-pins").hidden = !any;
+  $("#inspector-pins tbody").innerHTML = item.pins
+    .map((p) => `<tr><td><code>${esc(p.id)}</code></td><td><i class="swatch-dot" style="background:var(--iso-${PIN_TONES[p.kind]})"></i>${esc(p.kind)}</td><td><code>${p.at.map((n) => Math.round(n * 100) / 100).join(", ")}</code>${p.under ? '<span class="pin-note">under the part</span>' : ""}</td></tr>`)
+    .join("");
 }
 
 function renderInspectorControls() {
@@ -978,6 +999,10 @@ function wireEvents() {
     renderInspector();
   });
 
+  $("#inspector-pins-toggle").addEventListener("click", () => {
+    state.inspector.showPins = !state.inspector.showPins;
+    renderInspector();
+  });
   $("#inspector-grid-btn").addEventListener("click", () => {
     state.inspector.grid = !state.inspector.grid;
     renderInspector();

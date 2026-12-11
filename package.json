@@ -1,7 +1,7 @@
 {
   "name": "@ai-rustic/isometric-kit",
   "version": "0.1.0",
-  "description": "Zero-dependency procedural 30° isometric SVG asset library with rounded solids, light/dark CSS tokens, AWS, Azure and Google Cloud architecture illustrations, and interactive step scenes.",
+  "description": "Zero-dependency procedural 30° isometric SVG asset library with rounded solids, light/dark CSS tokens, AWS, Azure and Google Cloud architecture illustrations, embedded electronics components with pins and jumper wires, and interactive step scenes.",
   "license": "MIT",
   "author": "ai-rustic",
   "homepage": "https://github.com/ai-rustic/isometric-kit#readme",
@@ -21,6 +21,11 @@
     "azure",
     "gcp",
     "google-cloud",
+    "embedded",
+    "electronics",
+    "arduino",
+    "esp32",
+    "raspberry-pi",
     "explainer",
     "illustrations",
     "esm",
@@ -349,6 +354,42 @@
     "./gcp/storage": {
       "types": "./dist/types/assets/gcp/storage.d.ts",
       "default": "./src/assets/gcp/storage.js"
+    },
+    "./embedded": {
+      "types": "./dist/types/assets/embedded/index.d.ts",
+      "default": "./src/assets/embedded/index.js"
+    },
+    "./embedded/groups": {
+      "types": "./dist/types/assets/embedded/groups.d.ts",
+      "default": "./src/assets/embedded/groups.js"
+    },
+    "./embedded/boards": {
+      "types": "./dist/types/assets/embedded/boards.d.ts",
+      "default": "./src/assets/embedded/boards.js"
+    },
+    "./embedded/sensors": {
+      "types": "./dist/types/assets/embedded/sensors.d.ts",
+      "default": "./src/assets/embedded/sensors.js"
+    },
+    "./embedded/actuators": {
+      "types": "./dist/types/assets/embedded/actuators.d.ts",
+      "default": "./src/assets/embedded/actuators.js"
+    },
+    "./embedded/displays-controls": {
+      "types": "./dist/types/assets/embedded/displays-controls.d.ts",
+      "default": "./src/assets/embedded/displays-controls.js"
+    },
+    "./embedded/connectivity": {
+      "types": "./dist/types/assets/embedded/connectivity.d.ts",
+      "default": "./src/assets/embedded/connectivity.js"
+    },
+    "./embedded/power": {
+      "types": "./dist/types/assets/embedded/power.d.ts",
+      "default": "./src/assets/embedded/power.js"
+    },
+    "./embedded/basic-components": {
+      "types": "./dist/types/assets/embedded/basic-components.d.ts",
+      "default": "./src/assets/embedded/basic-components.js"
     },
     "./scenes": {
       "types": "./dist/types/scenes/index.d.ts",

@@ -1,6 +1,7 @@
 /**
- * Annotations: pill labels with an icon, and dashed arrows between two world
- * points. Labels stay upright (screen space) and sit on the overlay layer.
+ * Annotations: pill labels with an icon, and two kinds of link between two
+ * world points: a dashed arrow (data or control flows this way) and a jumper
+ * wire (these two pins are connected). Labels stay upright (screen space) and sit on the overlay layer.
  */
 
 import { esc, openPath, polyPath } from "../core/context.js";
@@ -64,6 +65,18 @@ export function pill(o) {
   };
 }
 
+/** Screen points of an arch from one world point to another, `lift` high at its middle. */
+function arch(ctx, from, to, lift) {
+  const a = ctx.P(...from), b = ctx.P(...to);
+  const c = ctx.P((from[0] + to[0]) / 2, (from[1] + to[1]) / 2, (from[2] + to[2]) / 2 + lift * 2);
+  const pts = [];
+  for (let k = 0; k <= 40; k++) {
+    const t = k / 40, s = 1 - t;
+    pts.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]);
+  }
+  return pts;
+}
+
 /**
  * A dashed arrow from one world point to another, optionally arched upward.
  * @param {object} o
@@ -81,14 +94,7 @@ export function arrow(o) {
   const lift = o.lift ?? 0;
   const gap = o.gap ?? 14;
   const curve = (ctx) => {
-    const a = ctx.P(...o.from), b = ctx.P(...o.to);
-    const m = [(o.from[0] + o.to[0]) / 2, (o.from[1] + o.to[1]) / 2, (o.from[2] + o.to[2]) / 2 + lift * 2];
-    const c = ctx.P(...m);
-    const pts = [];
-    for (let k = 0; k <= 40; k++) {
-      const t = k / 40, s = 1 - t;
-      pts.push([s * s * a[0] + 2 * s * t * c[0] + t * t * b[0], s * s * a[1] + 2 * s * t * c[1] + t * t * b[1]]);
-    }
+    const pts = arch(ctx, o.from, o.to, lift);
     // Trim `gap` px off both ends.
     const trim = (list) => {
       let acc = 0;
@@ -126,6 +132,85 @@ export function arrow(o) {
       return (
         `<path class="iso-dash${o.flow ? " iso-flow" : ""}" d="${openPath(pts.slice(0, -2))}" ${ctx.paint({ stroke: tone, sw: 1.6, dash: "5 5" })}/>` +
         `<path d="${polyPath(head)}" ${ctx.paint({ fill: tone, stroke: tone, sw: 1 })}/>`
+      );
+    },
+  };
+}
+
+/** The part of a screen path between two distances from its start. */
+function cut(pts, from, to) {
+  const out = [];
+  let at = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const point = (d) => { const t = len ? (d - at) / len : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    if (!out.length && at + len >= from) out.push(point(from));
+    if (out.length) {
+      if (at + len >= to) return [...out, point(to)];
+      out.push(b);
+    }
+    at += len;
+  }
+  return out.length ? out : [pts[0], pts[0]];
+}
+
+/** Ends of a jumper wire, in the order from, to. */
+const WIRE_ENDS = Object.freeze(["female-female", "male-male", "male-female", "female-male"]);
+/** Lengths along the wire: the metal pin of a male end, and the dark housing of either end. */
+const PIN = 6, HOUSING = 8;
+
+/**
+ * A jumper wire between two world points: a solid coloured cable with a dark
+ * plug on each end. It has no direction, so it says "connected" where an arrow
+ * says "flows". A male end shows a golden pin, for a breadboard or a socket; a
+ * female end is a socket that slips over a pin. Both ends sit exactly on their
+ * point; with the pins of an Embedded component:
+ * `wire({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18") })`.
+ * @param {object} o
+ * @param {number[]} o.from world [x, y, z]
+ * @param {number[]} o.to world [x, y, z]
+ * @param {"female-female"|"male-male"|"male-female"|"female-male"} [o.ends] the ends at `from` and `to` (default female-female)
+ * @param {number} [o.lift] arch height (world z) at the middle; negative hangs down (default 12)
+ * @param {string} [o.tone] colour family: red | blue | yellow | green | orange | purple | charcoal | … (default red)
+ * @param {"ground"|"overlay"} [o.layer] above the solids by default; "ground" runs below them, e.g. to a pin under a board
+ * @param {number[]} [o.steps]
+ * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ */
+export function wire(o) {
+  const ends = o.ends ?? "female-female";
+  if (!WIRE_ENDS.includes(ends)) throw new Error(`Unknown wire ends "${ends}". Use one of: ${WIRE_ENDS.join(", ")}`);
+  const run = (ctx) => arch(ctx, o.from, o.to, o.lift ?? 12);
+  return {
+    layer: o.layer ?? "overlay",
+    kind: "wire",
+    steps: o.steps,
+    id: o.id,
+    attrs: o.attrs,
+    bounds(ctx) {
+      const pts = run(ctx);
+      const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
+      return [Math.min(...xs) - 5, Math.min(...ys) - 5, Math.max(...xs) + 5, Math.max(...ys) + 5];
+    },
+    render(ctx) {
+      const pts = run(ctx);
+      const length = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+      const k = Math.min(1, (length * 0.45) / (PIN + HOUSING)); // a short wire gets short plugs
+      const line = (name, list, stroke, sw) => `<path class="iso-wire-${name}" d="${openPath(list)}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
+      const end = (path, male) => {
+        const at = male ? PIN * k : 0, housing = cut(path, at, at + HOUSING * k);
+        const body = line("rim", housing, "ink", 6) + line("plug", housing, "charcoal-top", 4.4);
+        return male
+          ? line("tip", cut(path, 0, at), "ink", 3.2) + line("pin", cut(path, 0, at), "yellow-top", 1.8) + body
+          : body + line("socket", cut(path, 0, 2 * k), "metal-top", 4.4);
+      };
+      const bare = ends.split("-").map((e) => (e === "male" ? PIN * k : 0));
+      const cable = cut(pts, bare[0], length - bare[1]);
+      return (
+        line("edge", cable, "ink", 4) +
+        line("core", cable, `${o.tone ?? "red"}-top`, 2.2) +
+        end(pts, bare[0] > 0) +
+        end(pts.slice().reverse(), bare[1] > 0)
       );
     },
   };

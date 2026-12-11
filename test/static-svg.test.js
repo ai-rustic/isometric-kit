@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  CATALOG, assetSVG, AWS_CATALOG, awsAssetSVG, AZURE_CATALOG, azureAssetSVG, GCP_CATALOG, gcpAssetSVG, secureMessage, stepSVG,
+  CATALOG, assetSVG, AWS_CATALOG, awsAssetSVG, AZURE_CATALOG, azureAssetSVG, GCP_CATALOG, gcpAssetSVG, EMBEDDED_CATALOG, embeddedAssetSVG, secureMessage, stepSVG,
 } from "../src/index.js";
 
 /** The first XML well-formedness error in a markup string, or null. */
@@ -41,6 +41,7 @@ for (const [label, names, draw] of [
   ["AWS service asset", Object.keys(AWS_CATALOG), awsAssetSVG],
   ["Azure service asset", Object.keys(AZURE_CATALOG), azureAssetSVG],
   ["Google Cloud service asset", Object.keys(GCP_CATALOG), gcpAssetSVG],
+  ["Embedded component asset", Object.keys(EMBEDDED_CATALOG), embeddedAssetSVG],
   ["scene step", Object.keys(steps), (name, opts) => stepSVG(secureMessage, steps[name], opts)],
 ]) {
   test(`every ${label} exports as valid XML in both themes (COMP-959)`, () => {

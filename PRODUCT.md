@@ -36,6 +36,7 @@ Unlike generic flat icon packs or static PNG clip-art libraries, `@ai-rustic/iso
 - **Current real catalog scope**:
   - **Core (`CATALOG`)**: 14 assets (`server-rack`, `bank`, 4 `character` presets, `envelope`, `envelope-scrambled`, `packet`, `padlock-locked`, `padlock-open`, `label-pill`, `label-pill-tones`, `dashed-arrow`)
   - **AWS (`AWS_CATALOG`)**: dynamically loaded from `src/assets/aws/index.js` (currently 69 services across Compute, Containers, Storage, and Databases out of 30 defined `AWS_GROUPS` color materials)
+  - **Embedded (`EMBEDDED_CATALOG`)**: 48 electronic components in 7 groups, each with a real reference part and its key pins; the first pack outside the cloud domain
   - **Line Icons (`ICONS`)**: 14 stroke/fill 16×16 glyphs for pill labels
   - **Materials & Tokens**: 15 core `MATERIALS` + 30 `GROUP_MATERIALS` (each deriving `top`, `left`, `right` shades in both light and dark themes)
   - **Step Scenes**: 1 interactive multi-step scene (`secureMessage` via `mountStepScene`), extensible to future scenes

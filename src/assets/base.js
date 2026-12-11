@@ -9,7 +9,7 @@ import { serverRack } from "./server-rack.js";
 import { bank } from "./bank.js";
 import { character, CHARACTER_PRESETS } from "./character.js";
 import { envelope, packet, padlock } from "./message.js";
-import { pill, arrow, pillWidth, zone, badge } from "./annotations.js";
+import { pill, arrow, wire, pillWidth, zone, badge } from "./annotations.js";
 import { icon, ICONS } from "./icons.js";
 import { server, container, cloud, gateway, firewall, dns, cdn } from "./infra.js";
 import { database, storage, cache, queue, monitor } from "./data.js";
@@ -26,6 +26,7 @@ export {
   padlock,
   pill,
   arrow,
+  wire,
   pillWidth,
   zone,
   badge,
@@ -105,6 +106,9 @@ export const CATALOG = {
     packet({ x: 90, y: 0, s: 16, material: "green" }),
     arrow({ from: [8, 8, 8], to: [98, 8, 8], lift: 14, gap: 16 }),
   ],
+  "jumper-wire-male-female": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "male-female", tone: "green" }),
+  "jumper-wire-male-male": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "male-male", tone: "blue" }),
+  "jumper-wire-female-female": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "female-female", tone: "red" }),
 };
 
 /** Alias of `CATALOG` for the General pack. */

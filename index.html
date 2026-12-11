@@ -252,6 +252,7 @@
             <button type="button" role="tab" data-mat-group="aws" aria-selected="false">AWS Palette (30)</button>
             <button type="button" role="tab" data-mat-group="azure" aria-selected="false">Azure Palette (19)</button>
             <button type="button" role="tab" data-mat-group="gcp" aria-selected="false">Google Cloud Palette (19)</button>
+            <button type="button" role="tab" data-mat-group="embedded" aria-selected="false">Embedded Palette (7)</button>
           </div>
         </div>
 
@@ -367,10 +368,10 @@
         </button>
       </div>
       <p>
-        All illustrations in this library are original procedural drawings; this project is not affiliated with or endorsed by Amazon, Microsoft, Google, or any trademark holder.
+        All illustrations in this library are original procedural drawings; this project is not affiliated with or endorsed by Amazon, Microsoft, Google, Arduino, Raspberry Pi, Espressif, STMicroelectronics, or any trademark holder.
       </p>
       <p>
-        Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and Microsoft product names are trademarks of the Microsoft group of companies. Google, Google Cloud, and Google product names are trademarks of Google LLC. All other product names, logos, and brands are property of their respective owners.
+        Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and Microsoft product names are trademarks of the Microsoft group of companies. Google, Google Cloud, and Google product names are trademarks of Google LLC. Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or trademarks of Espressif Systems (Shanghai) Co., Ltd. STM32 is a name or trademark of STMicroelectronics or its affiliates. All other product names, logos, and brands are property of their respective owners.
       </p>
     </div>
   </footer>
@@ -421,6 +422,18 @@
           <span>Export <code id="inspector-export"></code></span>
           <span>Size <code id="inspector-dims"></code></span>
         </div>
+
+        <section class="drawer__section" id="inspector-pins-wrap" hidden>
+          <div class="drawer__subhead">
+            <h3>Pins</h3>
+            <button type="button" class="chip-btn" id="inspector-pins-toggle" aria-pressed="false">Show pins</button>
+          </div>
+          <p class="pin-intro" id="inspector-pins-note"></p>
+          <table class="pin-table" id="inspector-pins">
+            <thead><tr><th scope="col">Pin</th><th scope="col">Kind</th><th scope="col">Position (x, y, z)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </section>
 
         <section class="drawer__section" id="inspector-controls-wrap" hidden>
           <div class="drawer__subhead">
