@@ -4,6 +4,7 @@ import {
   GCP_GROUPS, GCP_SERVICES, GCP_CATALOG, AWS_CATALOG, AZURE_CATALOG, GROUP_MATERIALS,
   gcpAssetSVG, gcpServicesOf, gcpGroup, gcpComputeEngine, awsEc2, azureVirtualMachines, toSVG, themeCSS,
 } from "../src/index.js";
+import { drawing } from "./helpers/drawing.js";
 
 // The Google Cloud catalog of COMP-964, by group, in order. Sources, read 10/12/2026:
 // cloud.google.com/products and docs.cloud.google.com/docs/product-list, without the services whose
@@ -105,9 +106,6 @@ const CATALOG = {
     "Cloud FTP",
   ],
 };
-
-/** The drawing alone: no item id, no pack attributes, no item class. */
-const drawing = (make) => toSVG(make({ id: "x" }), { idPrefix: "t", theme: "light" }).replace(/<g class="iso-item[^>]*>/, "<g>");
 
 test("there are 19 groups, numbered 1..19, each with its own colour", () => {
   assert.deepEqual(GCP_GROUPS.map((g) => g.no), GCP_GROUPS.map((_, i) => i + 1));

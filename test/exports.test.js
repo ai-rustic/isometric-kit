@@ -63,6 +63,9 @@ test("core, general, assets/base, assets, aws, aws/groups and scenes subpaths re
   for (const [name, mod] of [["assets/base", base], ["aws", aws], ["azure", await import("@ai-rustic/isometric-kit/azure")]]) {
     assert.equal("GCP_CATALOG" in mod, false, `${name} stays free of Google Cloud exports`);
   }
+  for (const name of ["general", "aws", "azure", "gcp"]) {
+    assert.equal("EMBEDDED_CATALOG" in await import(`@ai-rustic/isometric-kit/${name}`), false, `${name} stays free of Embedded exports`);
+  }
   assert.equal(typeof aws.awsEc2, "function");
   assert.equal(groups.AWS_GROUPS.length, 30);
   assert.equal(typeof scenes.mountStepScene, "function");
@@ -123,5 +126,21 @@ test("every Google Cloud group key has a matching ./gcp/<group> subpath export",
     assert.deepEqual(Object.values(mod).find((v) => Array.isArray(v)), expected, `${subpath} exports its group list`);
     const named = new Map(Object.entries(mod).map(([name, v]) => [v, name]));
     for (const svc of expected) assert.match(named.get(svc) ?? "", /^gcp[A-Z]/, `${subpath} exports ${svc.meta.id}`);
+  }
+});
+
+test("every Embedded group with components has a matching ./embedded/<group> subpath export", async () => {
+  const { EMBEDDED_GROUPS } = await import("@ai-rustic/isometric-kit/embedded/groups");
+  const { embeddedComponentsOf, pinAt } = await import("@ai-rustic/isometric-kit/embedded");
+  assert.equal(typeof pinAt, "function");
+  for (const g of EMBEDDED_GROUPS) {
+    const expected = embeddedComponentsOf(g.key);
+    if (!expected.length) continue;
+    const subpath = `./embedded/${g.key}`;
+    assert.ok(subpath in pkg.exports, `missing export ${subpath}`);
+    const mod = await import(`@ai-rustic/isometric-kit/embedded/${g.key}`);
+    assert.deepEqual(mod[`EMBEDDED_${g.key.toUpperCase().replaceAll("-", "_")}_COMPONENTS`], expected, `${subpath} exports its group list`);
+    const named = new Map(Object.entries(mod).map(([name, v]) => [v, name]));
+    for (const make of expected) assert.match(named.get(make) ?? "", /^embedded[A-Z]/, `${subpath} exports ${make.meta.id}`);
   }
 });

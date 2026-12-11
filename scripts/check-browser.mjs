@@ -87,6 +87,7 @@ try {
       { label: "aws", catalog: kit.AWS_CATALOG, draw: kit.awsAssetSVG, allowLabels: false },
       { label: "azure", catalog: kit.AZURE_CATALOG, draw: kit.azureAssetSVG, allowLabels: false },
       { label: "gcp", catalog: kit.GCP_CATALOG, draw: kit.gcpAssetSVG, allowLabels: false },
+      { label: "embedded", catalog: kit.EMBEDDED_CATALOG, draw: kit.embeddedAssetSVG, allowLabels: false },
     ];
 
     for (const pack of packs) {
@@ -105,7 +106,34 @@ try {
   });
   check(drawingAudit.clipped.length === 0, `no drawing is clipped by its frame${drawingAudit.clipped.length ? " -> " + drawingAudit.clipped.slice(0, 6).join("; ") : ""}`);
   check(drawingAudit.overflow.length === 0, `label text fits its pill${drawingAudit.overflow.length ? " -> " + drawingAudit.overflow.join(", ") : ""}`);
-  check(drawingAudit.serviceLabels.length === 0, `cloud service drawings carry no embedded labels${drawingAudit.serviceLabels.length ? " -> " + drawingAudit.serviceLabels.join(", ") : ""}`);
+  check(drawingAudit.serviceLabels.length === 0, `pack drawings carry no embedded labels${drawingAudit.serviceLabels.length ? " -> " + drawingAudit.serviceLabels.join(", ") : ""}`);
+
+  // 2b. Every key pin of an Embedded component can be seen: its own contact is the topmost shape at the pin.
+  const hiddenPins = await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:0;top:0;width:960px;background:#fff;z-index:9999";
+    document.body.appendChild(host);
+    const hidden = [];
+    let seen = 0;
+    for (const [name, make] of Object.entries(kit.EMBEDDED_CATALOG)) {
+      const item = make();
+      const scene = kit.buildScene([item], { idPrefix: `pins-${name}`, padding: 10 });
+      host.innerHTML = scene.svg;
+      const svg = host.querySelector("svg");
+      svg.style.cssText = "display:block;width:720px;height:auto";
+      const box = svg.getBoundingClientRect(), k = box.width / scene.width;
+      for (const { id } of item.pins) {
+        const [x, y] = scene.ctx.P(...kit.pinAt(item, id));
+        const top = document.elementFromPoint(box.left + x * k, box.top + y * k);
+        if (top?.closest("[data-pin]")?.dataset.pin === id) seen++;
+        else hidden.push(`${name} ${id}`);
+      }
+    }
+    host.remove();
+    return { hidden, seen };
+  });
+  check(hiddenPins.seen > 0 && hiddenPins.hidden.length === 0, `every key pin is visible (${hiddenPins.seen})${hiddenPins.hidden.length ? " -> " + hiddenPins.hidden.slice(0, 8).join("; ") : ""}`);
 
   // 3. Occlusion: build a scene in random order; the nearer item must win the pixel where they overlap.
   const occlusion = await page.evaluate(async () => {

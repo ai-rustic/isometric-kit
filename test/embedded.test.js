@@ -1,0 +1,142 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import * as kit from "../src/index.js";
+import { EMBEDDED_PINS } from "./fixtures/embedded-pins.js";
+import { drawing } from "./helpers/drawing.js";
+import { pinCentre } from "./helpers/pin-centre.js";
+
+const {
+  EMBEDDED_GROUPS, EMBEDDED_COMPONENTS, EMBEDDED_CATALOG, GROUP_MATERIALS, CATALOG: GENERAL, AWS_CATALOG, AZURE_CATALOG, GCP_CATALOG,
+  embeddedGroup, embeddedComponentsOf, embeddedAssetSVG, embeddedEsp32, embeddedLed, embeddedUltrasonicSensor,
+  arrow, awsEc2, buildScene, cloud, pinAt, toSVG,
+} = kit;
+
+// The components of COMP-965 by group, in order: [id, name].
+const CATALOG = {
+  boards: [["esp32", "ESP32"]],
+  sensors: [["ultrasonic-sensor", "Ultrasonic Sensor"]],
+  actuators: [],
+  "displays-controls": [["led", "LED"]],
+  connectivity: [],
+  power: [],
+  "basic-components": [],
+};
+
+const idOf = (make) => make.meta.id;
+const exportName = (id) => `embedded${id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("")}`;
+const near = (a, b, msg) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05, `${msg}: ${a} is not ${b}`);
+
+test("there are 7 groups, numbered 1..7, each with an existing colour", () => {
+  assert.deepEqual(EMBEDDED_GROUPS.map((g) => [g.no, g.key, g.name, g.material]), [
+    [1, "boards", "Boards & Microcontrollers", "aws-healthcare"],
+    [2, "sensors", "Sensors", "aws-storage"],
+    [3, "actuators", "Actuators", "aws-compute"],
+    [4, "displays-controls", "Displays & Controls", "aws-databases"],
+    [5, "connectivity", "Connectivity", "aws-iot"],
+    [6, "power", "Power", "aws-quantum"],
+    [7, "basic-components", "Basic Components", "aws-management"],
+  ]);
+  for (const g of EMBEDDED_GROUPS) {
+    assert.equal(g.color, GROUP_MATERIALS[g.material], g.key);
+    assert.ok(g.code && !("nameVi" in g), g.key);
+  }
+  assert.throws(() => embeddedGroup("nope"), /Unknown Embedded group: nope/);
+});
+
+test("every component of the catalog has an asset, in catalog order, under its own export name", () => {
+  assert.deepEqual(Object.keys(CATALOG), EMBEDDED_GROUPS.map((g) => g.key));
+  for (const [key, list] of Object.entries(CATALOG)) {
+    assert.deepEqual(embeddedComponentsOf(key).map((m) => [m.meta.id, m.meta.name]), list, key);
+    for (const make of embeddedComponentsOf(key)) {
+      assert.equal(make.meta.group, key);
+      assert.equal(kit[exportName(idOf(make))], make, exportName(idOf(make)));
+    }
+  }
+  assert.equal(EMBEDDED_COMPONENTS.length, Object.values(CATALOG).flat().length);
+  assert.equal(Object.keys(EMBEDDED_CATALOG).length, EMBEDDED_COMPONENTS.length);
+  assert.equal(new Set(EMBEDDED_COMPONENTS.map((m) => m.meta.name)).size, EMBEDDED_COMPONENTS.length);
+  for (const { meta } of EMBEDDED_COMPONENTS) assert.ok(meta.desc && meta.part && meta.keywords.length, meta.id);
+});
+
+test("no Embedded drawing repeats another drawing of the kit", () => {
+  const seen = new Map();
+  for (const catalog of [AWS_CATALOG, AZURE_CATALOG, GCP_CATALOG]) for (const [name, make] of Object.entries(catalog)) seen.set(drawing(make), name);
+  for (const [name, make] of Object.entries(GENERAL)) seen.set(drawing(make), name);
+  for (const make of EMBEDDED_COMPONENTS) {
+    const svg = drawing(make);
+    assert.ok(!seen.has(svg), `${idOf(make)} draws the same as ${seen.get(svg)}`);
+    seen.set(svg, idOf(make));
+  }
+});
+
+test("pin ids, order and kinds follow the reference parts", () => {
+  assert.deepEqual(Object.keys(EMBEDDED_PINS).sort(), EMBEDDED_COMPONENTS.map(idOf).sort());
+  for (const make of EMBEDDED_COMPONENTS) {
+    const { rows, kinds } = EMBEDDED_PINS[idOf(make)];
+    assert.deepEqual(make.meta.pins.map((p) => p.id), rows.flat(), idOf(make));
+    for (const p of make.meta.pins) assert.equal(p.kind, kinds[p.id] ?? "signal", `${idOf(make)} ${p.id}`);
+    assert.equal(make().pins, make.meta.pins, idOf(make));
+  }
+});
+
+test("pins lie on the component, in straight rows, and no board is mirrored", () => {
+  for (const make of EMBEDDED_COMPONENTS) {
+    const id = idOf(make), { rows, view } = EMBEDDED_PINS[id], at = Object.fromEntries(make.meta.pins.map((p) => [p.id, p.at]));
+    for (const [pin, [x, y, z]] of Object.entries(at)) {
+      assert.ok(Math.abs(x) <= 28 && Math.abs(y) <= 28 && z >= 0 && z <= make().box.h, `${id} ${pin}: ${[x, y, z]}`);
+    }
+    const dirs = rows.filter((r) => r.length > 1).map((r) => {
+      const total = [0, 1, 2].map((k) => at[r.at(-1)][k] - at[r[0]][k]);
+      for (let n = 1; n < r.length; n++) {
+        const s = [0, 1, 2].map((k) => at[r[n]][k] - at[r[n - 1]][k]);
+        const dot = s.reduce((sum, v, k) => sum + v * total[k], 0);
+        assert.ok(dot > 0.99 * Math.hypot(...s) * Math.hypot(...total), `${id}: ${r[n]} leaves its row`);
+      }
+      return total;
+    });
+    if (view === "front") assert.ok(dirs[0][0] > 0 && dirs[0][1] === 0, `${id}: pins run left to right`);
+    if (view === "top") {
+      const [a, b] = [at[rows[0][0]], at[rows[1][0]]];
+      assert.ok(dirs[0][0] * (b[1] - a[1]) - dirs[0][1] * (b[0] - a[0]) < 0, `${id}: mirrored`);
+      assert.ok(dirs[0][0] * dirs[1][0] + dirs[0][1] * dirs[1][1] > 0, `${id}: both sides run the same way`);
+    }
+  }
+});
+
+test("every pin is drawn once, exactly where pinAt says", () => {
+  for (const make of EMBEDDED_COMPONENTS) for (const [x, y] of [[0, 0], [130, -40]]) {
+    const item = make({ x, y });
+    const scene = buildScene([item], { idPrefix: "t", theme: "light" });
+    for (const { id } of item.pins) near(pinCentre(scene.svg, id), scene.ctx.P(...pinAt(item, id)), `${idOf(make)} ${id}`);
+    assert.equal((scene.svg.match(/data-pin=/g) ?? []).length, item.pins.length, idOf(make));
+  }
+});
+
+test("every Embedded asset renders in every theme, without text", () => {
+  for (const [name, make] of Object.entries(EMBEDDED_CATALOG)) {
+    assert.ok(make().box.h <= 50, `${name}: too tall`);
+    for (const theme of [null, "light", "dark"]) {
+      const svg = embeddedAssetSVG(name, { theme });
+      assert.ok(svg.includes(`data-embedded-group="${make.meta.group}" data-embedded-component="${make.meta.id}"`), name);
+      assert.doesNotMatch(svg, /NaN|undefined|Infinity|<text|data-aws-|data-azure-|data-gcp-/, name);
+      assert.doesNotMatch(svg, / (?:width|height|r|rx|ry)="-/, `${name}: negative size`);
+      if (theme) assert.doesNotMatch(svg, /var\(/, name);
+    }
+  }
+  assert.throws(() => embeddedAssetSVG("embedded-nope"), /Unknown Embedded asset/);
+});
+
+test("pinAt works on an item copied to add steps, and not on a cloud item", () => {
+  assert.deepEqual(pinAt({ ...embeddedLed({ x: 9 }), steps: [2] }, "Anode"), pinAt(embeddedLed({ x: 9 }), "Anode"));
+  assert.throws(() => pinAt(awsEc2(), "VCC"), /has no pins/);
+});
+
+test("a sensor, a board and a cloud share one scene, and the arrow on the pins stays on top", () => {
+  const sensor = embeddedUltrasonicSensor({ x: 0, y: 0 });
+  const board = embeddedEsp32({ x: 130, y: 0 });
+  const svg = toSVG([
+    sensor, board, cloud({ x: 260, y: 0 }),
+    arrow({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18"), lift: 12, gap: 3, layer: "overlay" }),
+  ], { idPrefix: "t" });
+  assert.ok(svg.indexOf("iso-arrow") > svg.lastIndexOf("data-pin="));
+});

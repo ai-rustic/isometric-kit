@@ -1,0 +1,28 @@
+/**
+ * Shapes shared by the Embedded components: circuit boards, radio shields,
+ * USB sockets and wire leads. Same conventions as `../shared/parts.js`: world
+ * units, an SVG fragment per call, the caller orders the parts back to front.
+ */
+
+import { roundedBox, onFace } from "../../core/shapes.js";
+import { box2, path3 } from "../shared/parts.js";
+
+/** A bare circuit board lying flat. */
+export const pcb = (ctx, { x, y, z, w, d, h = 2.4, r = 1.5, material }) => roundedBox(ctx, { x, y, z, w, d, h, r, material });
+
+/** A metal shield over a radio: a low box with a pressed rim on its top. */
+export function can(ctx, { x, y, z, w, d, h }) {
+  return roundedBox(ctx, { x, y, z, w, d, h, r: 1, material: "metal" }) +
+    onFace(ctx, "top", x, y, z + h, `<rect x="1.6" y="1.6" width="${w - 3.2}" height="${d - 3.2}" rx="0.8" ${ctx.paint({ stroke: "ink", sw: 0.6, opacity: 0.35 })}/>`);
+}
+
+/** A USB socket: a metal box with a dark slot on its open side (`left` or `right` face). */
+export function usb(ctx, { x, y, z, w, d, h, side }) {
+  const len = side === "left" ? w : d;
+  const slot = box2(ctx, 1.1, 0.9, len - 2.2, h - 1.8, "charcoal-top", { rx: 0.7, sw: 0.6 });
+  return roundedBox(ctx, { x, y, z, w, d, h, r: 0.8, material: "metal" }) +
+    (side === "left" ? onFace(ctx, "left", x, y + d, z + h, slot) : onFace(ctx, "right", x + w, y + d, z + h, slot));
+}
+
+/** A metal wire through world points: the leg or lead of a part. */
+export const lead = (ctx, pts, w = 1.6) => path3(ctx, pts, { sw: w + 1.4 }) + path3(ctx, pts, { color: "metal-top", sw: w });
