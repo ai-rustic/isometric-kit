@@ -31,9 +31,18 @@ const CATALOG = {
     ["led", "LED"], ["led-strip", "LED Strip"], ["oled-display", "OLED Display"], ["lcd-display", "LCD Display"], ["push-button", "Push Button"],
     ["potentiometer", "Potentiometer"], ["keypad", "Keypad"], ["buzzer", "Buzzer"],
   ],
-  connectivity: [],
-  power: [],
-  "basic-components": [],
+  connectivity: [
+    ["wifi-bluetooth-module", "Wi-Fi & Bluetooth Module"], ["lora-module", "LoRa Module"], ["cellular-4g-module", "4G Cellular Module"],
+    ["gps-module", "GPS Module"], ["rfid-reader", "RFID Reader"], ["rs485-can-transceiver", "RS-485 / CAN Transceiver"],
+  ],
+  power: [
+    ["li-ion-battery", "Li-ion Battery"], ["aa-battery-holder", "AA Battery Holder"], ["charger-module", "Charger Module"],
+    ["buck-converter", "Buck Converter"], ["power-adapter", "Power Adapter"], ["solar-panel", "Solar Panel"],
+  ],
+  "basic-components": [
+    ["breadboard", "Breadboard"], ["resistor", "Resistor"], ["capacitor", "Capacitor"], ["diode", "Diode"], ["transistor", "Transistor"],
+    ["crystal-oscillator", "Crystal Oscillator"],
+  ],
 };
 
 const idOf = (make) => make.meta.id;
@@ -66,6 +75,8 @@ test("every component of the catalog has an asset, in catalog order, under its o
       assert.equal(kit[exportName(idOf(make))], make, exportName(idOf(make)));
     }
   }
+  assert.deepEqual(EMBEDDED_GROUPS.map((g) => embeddedComponentsOf(g.key).length), [8, 8, 6, 8, 6, 6, 6]);
+  assert.equal(EMBEDDED_COMPONENTS.length, 48);
   assert.equal(EMBEDDED_COMPONENTS.length, Object.values(CATALOG).flat().length);
   assert.equal(Object.keys(EMBEDDED_CATALOG).length, EMBEDDED_COMPONENTS.length);
   assert.equal(new Set(EMBEDDED_COMPONENTS.map((m) => m.meta.name)).size, EMBEDDED_COMPONENTS.length);
@@ -178,4 +189,9 @@ test("the ESP32 stands on its two pin rows, and every connection point is the lo
     assert.match(svg, new RegExp(`M${x} -?[\\d.]+L${x} ${y}`), `${id}: its leg reaches the ground`);
   }
   assert.equal(svg.match(/<path class="iso-legs" d="([^"]*)"/g).reduce((n, d) => n + d.split("M").length - 1, 0) / 2, 38, "2 x 19 legs");
+});
+
+test("exactly one component has no pins: the breadboard", () => {
+  assert.deepEqual(EMBEDDED_COMPONENTS.filter((m) => !m.meta.pins.length).map(idOf), ["breadboard"]);
+  assert.throws(() => pinAt(kit.embeddedBreadboard(), "+"), /has no pins/);
 });

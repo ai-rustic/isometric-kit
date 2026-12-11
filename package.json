@@ -374,6 +374,18 @@
       "types": "./dist/types/assets/embedded/displays-controls.d.ts",
       "default": "./src/assets/embedded/displays-controls.js"
     },
+    "./embedded/connectivity": {
+      "types": "./dist/types/assets/embedded/connectivity.d.ts",
+      "default": "./src/assets/embedded/connectivity.js"
+    },
+    "./embedded/power": {
+      "types": "./dist/types/assets/embedded/power.d.ts",
+      "default": "./src/assets/embedded/power.js"
+    },
+    "./embedded/basic-components": {
+      "types": "./dist/types/assets/embedded/basic-components.d.ts",
+      "default": "./src/assets/embedded/basic-components.js"
+    },
     "./scenes": {
       "types": "./dist/types/scenes/index.d.ts",
       "default": "./src/scenes/index.js"

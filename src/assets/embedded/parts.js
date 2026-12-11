@@ -5,6 +5,7 @@
  */
 
 import { cylinder, onFace, polyhedron, roundedBox, sphereRadius } from "../../core/shapes.js";
+import { contacts, row } from "../shared/pins.js";
 import { box2 } from "../shared/parts.js";
 
 const f2 = (n) => n.toFixed(2);
@@ -133,4 +134,51 @@ export function terminal(ctx, { x, y, z, n, pitch = 5.4, depth = 7.6, h = 7.6, f
   const screws = Array.from({ length: n }, (_, k) => { const s = (k + 0.5) * pitch; return `<circle cx="${f2(face === "left" ? s : depth / 2)}" cy="${f2(face === "left" ? depth / 2 : s)}" r="1.9" ${ctx.paint({ fill: `${material}-right`, stroke: "ink", sw: 0.7 })}/>`; }).join("");
   return roundedBox(ctx, { x, y, z, w, d, h, r: 0.5, material }) +
     (face === "left" ? onFace(ctx, "left", x, y + d, z + h, holes) : onFace(ctx, "right", x + w, y + d, z + h, holes)) + onFace(ctx, "top", x, y, z + h, screws);
+}
+
+/** Top of a board that stands on its pins, and the thickness of a board. */
+export const RAISED = 14, THICK = 2.4;
+
+/**
+ * A board that stands on two pin rows along y. `x` and `ids` are given per
+ * row, in the order of the data sheet; `y` is the first contact and `step` the
+ * way to the next one. `w` × `d` is the board. Its far pins are hidden below
+ * it, except for those near the front edge.
+ */
+export function standing({ x, y, step, ids, kinds, w, d }) {
+  const far = Math.min(...x);
+  const rows = ids.map((list, k) => row({
+    ids: list, from: [x[k], y, 0], step: [0, step, 0], kinds, look: "round", size: 0.75,
+    under: list.filter((id, n) => id && x[k] === far && y + n * step + RAISED - THICK < d / 2),
+  }));
+  const layout = contacts(rows);
+  const pads = contacts(rows.map((r) => row({ ids: r.map(() => null), from: [r[0].at[0], y, RAISED], step: [0, step, 0], size: 0.95 })));
+  const strip = (ctx, c, k) => {
+    const top = c.z + RAISED - THICK - 2.6, ys = rows[k].map((p) => c.y + p.at[1]);
+    return legs(ctx, { points: ys.map((v) => [c.x + x[k], v]), top: top + 0.2, bottom: c.z }) + layout.draw(ctx, c, k) +
+      roundedBox(ctx, { x: c.x + x[k] - 1.4, y: Math.min(...ys) - 1.4, z: top, w: 2.8, d: Math.max(...ys) - Math.min(...ys) + 2.8, h: 2.6, r: 0.3, material: "panel" });
+  };
+  return {
+    pins: layout.pins,
+    /** The pins, then the board drawn by `plateOf(z)`, then the soldered pads. */
+    draw(ctx, c, material, plateOf) {
+      const order = x[0] === far ? [0, 1] : [1, 0], z = c.z + RAISED - THICK;
+      return order.map((k) => strip(ctx, c, k)).join("") +
+        (plateOf ? plateOf(z) : pcb(ctx, { x: c.x - w / 2, y: c.y - d / 2, z, w, d, h: THICK, material })) + pads.draw(ctx, c);
+    },
+  };
+}
+
+/**
+ * A round body lying along x from x0 to x1, its axis at (cy, cz): a resistor,
+ * a diode. Its right end faces the viewer.
+ */
+export function tubeX(ctx, { x0, x1, cy, cz, r, material, sw }) {
+  const at = (x, deg) => { const a = (deg * Math.PI) / 180; return ctx.P(x, cy + r * Math.cos(a), cz + r * Math.sin(a)); };
+  const run = (x, a, b) => Array.from({ length: 37 }, (_, k) => at(x, a + ((b - a) * k) / 36));
+  const path = (pts) => `M${pts.map((q) => q.map(f2).join(" ")).join("L")}`;
+  const side = (a, b, shade) => `<path d="${path([...run(x0, a, b), ...run(x1, b, a)])}Z" ${ctx.paint({ fill: `${material}-${shade}`, stroke: `${material}-${shade}`, sw: 0.6 })}/>`;
+  return side(62, 135, "top") + side(0, 62, "left") + side(-45, 0, "right") +
+    `<path d="${path([...run(x0, -45, 135), ...run(x1, 135, 315)])}Z" ${ctx.paint({ stroke: "ink", sw })}/>` +
+    `<path d="${path(run(x1, 0, 360))}Z" ${ctx.paint({ fill: `${material}-right`, stroke: "ink", sw })}/>`;
 }

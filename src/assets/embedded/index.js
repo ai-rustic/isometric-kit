@@ -20,6 +20,9 @@ import { EMBEDDED_BOARDS_COMPONENTS } from "./boards.js";
 import { EMBEDDED_SENSORS_COMPONENTS } from "./sensors.js";
 import { EMBEDDED_ACTUATORS_COMPONENTS } from "./actuators.js";
 import { EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS } from "./displays-controls.js";
+import { EMBEDDED_CONNECTIVITY_COMPONENTS } from "./connectivity.js";
+import { EMBEDDED_POWER_COMPONENTS } from "./power.js";
+import { EMBEDDED_BASIC_COMPONENTS_COMPONENTS } from "./basic-components.js";
 
 export { EMBEDDED_GROUPS, embeddedGroup } from "./groups.js";
 export { pinAt } from "../shared/pins.js";
@@ -27,6 +30,9 @@ export * from "./boards.js";
 export * from "./sensors.js";
 export * from "./actuators.js";
 export * from "./displays-controls.js";
+export * from "./connectivity.js";
+export * from "./power.js";
+export * from "./basic-components.js";
 
 const pack = servicePack({
   provider: "embedded", label: "Embedded", groups: EMBEDDED_GROUPS, groupOf: embeddedGroup,
@@ -35,6 +41,9 @@ const pack = servicePack({
     sensors: EMBEDDED_SENSORS_COMPONENTS,
     actuators: EMBEDDED_ACTUATORS_COMPONENTS,
     "displays-controls": EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS,
+    connectivity: EMBEDDED_CONNECTIVITY_COMPONENTS,
+    power: EMBEDDED_POWER_COMPONENTS,
+    "basic-components": EMBEDDED_BASIC_COMPONENTS_COMPONENTS,
   },
 });
 

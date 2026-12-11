@@ -12,42 +12,9 @@ import { cylinder, onFace, roundedBox } from "../../core/shapes.js";
 import { contacts, row } from "../shared/pins.js";
 import { box2, dot, line2 } from "../shared/parts.js";
 import { componentsOf } from "./kit.js";
-import { button, can, ic, legs, pcb, plate, turnedChip, usb } from "./parts.js";
+import { button, can, ic, legs, pcb, plate, RAISED, standing, THICK, turnedChip, usb } from "./parts.js";
 
 const component = componentsOf("boards");
-
-/** Top of a board that stands on its pins, and the thickness of a board. */
-const RAISED = 14, THICK = 2.4;
-
-/**
- * A board that stands on two pin rows along y. `x` and `ids` are given per
- * row, in the order of the data sheet; `y` is the first contact and `step` the
- * way to the next one. `w` × `d` is the board. Its far pins are hidden below
- * it, except for those near the front edge.
- */
-function standing({ x, y, step, ids, kinds, w, d }) {
-  const far = Math.min(...x);
-  const rows = ids.map((list, k) => row({
-    ids: list, from: [x[k], y, 0], step: [0, step, 0], kinds, look: "round", size: 0.75,
-    under: list.filter((id, n) => id && x[k] === far && y + n * step + RAISED - THICK < d / 2),
-  }));
-  const layout = contacts(rows);
-  const pads = contacts(rows.map((r) => row({ ids: r.map(() => null), from: [r[0].at[0], y, RAISED], step: [0, step, 0], size: 0.95 })));
-  const strip = (ctx, c, k) => {
-    const top = c.z + RAISED - THICK - 2.6, ys = rows[k].map((p) => c.y + p.at[1]);
-    return legs(ctx, { points: ys.map((v) => [c.x + x[k], v]), top: top + 0.2, bottom: c.z }) + layout.draw(ctx, c, k) +
-      roundedBox(ctx, { x: c.x + x[k] - 1.4, y: Math.min(...ys) - 1.4, z: top, w: 2.8, d: Math.max(...ys) - Math.min(...ys) + 2.8, h: 2.6, r: 0.3, material: "panel" });
-  };
-  return {
-    pins: layout.pins,
-    /** The pins, then the board drawn by `plateOf(z)`, then the soldered pads. */
-    draw(ctx, c, material, plateOf) {
-      const order = x[0] === far ? [0, 1] : [1, 0], z = c.z + RAISED - THICK;
-      return order.map((k) => strip(ctx, c, k)).join("") +
-        (plateOf ? plateOf(z) : pcb(ctx, { x: c.x - w / 2, y: c.y - d / 2, z, w, d, h: THICK, material })) + pads.draw(ctx, c);
-    },
-  };
-}
 
 /** Flat marks on the top of a board, in local points around the centre c. */
 const onTop = (ctx, c, z, draw) => onFace(ctx, "top", c.x, c.y, z, draw);
