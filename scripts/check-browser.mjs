@@ -363,53 +363,83 @@ try {
     check(links.every((l) => l.safe), "skills: links that open a new tab use rel=noopener");
     check((await page.locator('a[href*="ai-rustic/isometric-kit"]').count()) === 0, "skills: no link to the private isometric-kit repository");
 
-    for (const [name, want] of [["Copy both commands", INSTALL.join("\n")], ["Copy the first command", INSTALL[0]], ["Copy the second command", INSTALL[1]]]) {
+    // Default tab is universal `npx skills`; switching to Claude Code via keyboard ArrowRight reveals the 2 numbered plugin steps.
+    const ADD = 'npx skills add ai-rustic/isometric-skills --skill "*"';
+    const PROMPT = "Draw an isometric laptop, a floating cloud, and a three-tier database. Give me light and dark SVGs.";
+    const picker = page.getByRole("tablist", { name: "Choose install method" });
+    check((await picker.getByRole("tab").allTextContents()).join() === "npx skills,Claude Code", "skills: the visitor can choose between npx skills and Claude Code");
+
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    const cliCopy = page.getByRole("button", { name: "Copy npx skills install command" });
+    await cliCopy.focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => !document.querySelector("#toast").hidden);
+    check((await clipboard()) === ADD, "skills: universal npx skills copy button works from the keyboard");
+    check((await page.locator("#toast").textContent()).startsWith("Copied"), "skills: npx skills copy confirms with toast");
+    check((await cliCopy.textContent()).trim() === "Copied", "skills: copy button confirms in place");
+    await page.evaluate(() => { document.querySelector("#toast").hidden = true; });
+
+    // Switch to Claude Code using ArrowRight roving tabindex
+    const cliTab = picker.getByRole("tab", { name: "npx skills" });
+    await cliTab.focus();
+    await page.keyboard.press("ArrowRight");
+    const claudeTab = picker.getByRole("tab", { name: "Claude Code" });
+    check((await claudeTab.getAttribute("aria-selected")) === "true", "skills: ArrowRight switches to the Claude Code tab");
+
+    for (const [idx, want] of INSTALL.entries()) {
       await page.evaluate(() => navigator.clipboard.writeText(""));
+      const name = `Copy step ${idx + 1} of 2 command`;
       const button = page.getByRole("button", { name });
       await button.focus();
       await page.keyboard.press("Enter");
       await page.waitForFunction(() => !document.querySelector("#toast").hidden);
       check((await clipboard()) === want, `skills: '${name}' works from the keyboard and copies the exact text`);
-      check((await page.locator("#toast").textContent()).startsWith("Copied"), `skills: '${name}' confirms the copy`);
+      check((await page.locator("#toast").textContent()).includes(`step ${idx + 1}`), `skills: '${name}' confirms the step number`);
+      check(await page.locator(`[data-skill-step="${idx}"]`).evaluate((el) => el.classList.contains("is-done")), `skills: step ${idx + 1} badge marks complete after copy`);
       await page.evaluate(() => { document.querySelector("#toast").hidden = true; });
     }
 
-    // Each agent has its own install command; every one except Claude Code uses the shared skills installer.
-    const ADD = 'npx skills add ai-rustic/isometric-skills --skill "*"';
-    const picker = page.getByRole("group", { name: "Choose your agent" });
-    const agents = { Codex: `${ADD} -a codex`, Cursor: `${ADD} -a cursor`, Copilot: `${ADD} -a github-copilot`, Antigravity: `${ADD} -a antigravity-cli`, OpenCode: `${ADD} -a opencode`, Other: ADD };
-    check((await picker.getByRole("button").allTextContents()).join() === ["Claude Code", ...Object.keys(agents)].join(), "skills: the visitor can choose between Claude Code and the other agents");
-    for (const [label, want] of Object.entries(agents)) {
-      if (!(await picker.count())) break;
-      const choice = picker.getByRole("button", { name: label });
-      await choice.focus();
-      await page.keyboard.press("Enter");
-      await page.evaluate(() => navigator.clipboard.writeText(""));
-      await page.getByRole("button", { name: "Copy the command" }).click();
-      check((await choice.getAttribute("aria-pressed")) === "true" && (await clipboard()) === want, `skills: choosing ${label} gives its own install command`);
-      check(!(await page.getByRole("button", { name: "Copy both commands" }).isVisible()), `skills: ${label} needs one command, so there is no Copy both`);
-      if (label !== "Copilot") continue; // the longest command
-      await page.setViewportSize({ width: 375, height: 1300 });
-      check(await page.evaluate(() => { const box = document.querySelector("#skills .codebox"); return box.scrollWidth <= box.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), "skills: the longest command fits a phone");
-      await page.locator("#skills").screenshot({ path: `${OUT}/skills-copilot-375.png` });
-      await page.setViewportSize({ width: 1440, height: 1000 });
-      await page.locator("#skills").screenshot({ path: `${OUT}/skills-copilot-1440.png` });
-    }
-    if (await picker.count()) await picker.getByRole("button", { name: "Claude Code" }).click();
+    // Copy example prompt
+    await page.evaluate(() => navigator.clipboard.writeText(""));
+    await page.getByRole("button", { name: "Copy example prompt" }).click();
+    await page.waitForFunction(() => !document.querySelector("#toast").hidden);
+    check((await clipboard()) === PROMPT, "skills: Copy prompt copies the exact trial-run prompt");
+    await page.evaluate(() => { document.querySelector("#toast").hidden = true; });
+
+    // Local Light / Split / Dark split-curtain comparison
+    const skillsStage = page.locator("#skills-curtain-stage");
+    await page.locator('#skills [data-skills-split="92"]').click();
+    check((await skillsStage.evaluate((el) => el.style.getPropertyValue("--split").trim())) === "92%", "skills: Light preset moves the split curtain to 92%");
+    await page.locator('#skills [data-skills-split="8"]').click();
+    check((await skillsStage.evaluate((el) => el.style.getPropertyValue("--split").trim())) === "8%", "skills: Dark preset moves the split curtain to 8%");
+    await page.locator('#skills [data-skills-split="50"]').click();
+    check((await skillsStage.evaluate((el) => el.style.getPropertyValue("--split").trim())) === "50%", "skills: Split preset restores the split curtain to 50%");
+
+    await cliTab.click();
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    const equalH = await page.evaluate(() => {
+      const cards = document.querySelector(".skills__cards").getBoundingClientRect();
+      const stage = document.querySelector("#skills-curtain-stage").getBoundingClientRect();
+      return Math.abs(cards.top - stage.top) <= 1 && Math.abs(cards.height - stage.height) <= 1;
+    });
+    check(equalH, "skills: desktop asset preview card matches combined install + prompt cards height");
+    await page.setViewportSize({ width: 375, height: 1300 });
+    check(await page.evaluate(() => { const box = document.querySelector("#skills .codebox"); return box.scrollWidth <= box.clientWidth && document.documentElement.scrollWidth <= innerWidth; }), "skills: install command fits a 375px phone");
+    await page.setViewportSize({ width: 1440, height: 1000 });
 
     for (const theme of ["light", "dark"]) {
       if ((await page.locator("html").getAttribute("data-iso-theme")) !== theme) await page.locator("#global-theme-toggle").click();
       for (const width of [375, 768, 830, 1440]) {
         await page.setViewportSize({ width, height: 1300 }); // tall enough to keep the sticky top bar out of the screenshot
         await page.evaluate(() => { document.activeElement?.blur(); document.querySelector("#skills").scrollIntoView({ block: "end", behavior: "instant" }); });
-        await page.waitForFunction(() => [...document.querySelectorAll("#skills img")].some((i) => i.getClientRects().length && i.complete && i.naturalWidth > 0)).catch(() => {});
+        await page.waitForFunction(() => [...document.querySelectorAll("#skills img")].every((i) => i.complete && i.naturalWidth > 0)).catch(() => {});
         const fit = await page.evaluate(() => {
-          const images = [...document.querySelectorAll("#skills img")].filter((i) => i.getClientRects().length);
+          const images = [...document.querySelectorAll("#skills img")];
           const cut = [...document.querySelectorAll("#skills *")].filter((el) => { const r = el.getBoundingClientRect(); return r.width && (r.right > innerWidth + 1 || r.left < -1); });
-          return { page: document.documentElement.scrollWidth <= innerWidth, cut: cut.length, shown: images.map((i) => (i.naturalWidth > 0 ? i.getAttribute("src") : "broken")).join() };
+          return { page: document.documentElement.scrollWidth <= innerWidth, cut: cut.length, shown: images.map((i) => (i.naturalWidth > 0 ? i.getAttribute("src") : "broken")).join(",") };
         });
         check(fit.page && fit.cut === 0, `skills: nothing overflows at ${width}px in the ${theme} theme`);
-        check(fit.shown.endsWith(`.${theme}.svg`) && !fit.shown.includes(","), `skills: the ${theme} drawing shows at ${width}px (${fit.shown})`);
+        check(fit.shown.includes(".light.svg") && fit.shown.includes(".dark.svg") && !fit.shown.includes("broken"), `skills: both light and dark SVGs load cleanly at ${width}px (${fit.shown})`);
         await page.locator("#skills").screenshot({ path: `${OUT}/skills-${theme}-${width}.png` });
       }
     }

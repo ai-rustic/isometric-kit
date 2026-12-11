@@ -83,15 +83,26 @@ async function copyText(text, successMsg) {
   try {
     await navigator.clipboard.writeText(text);
     showToast(successMsg);
+    return true;
   } catch {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.style.cssText = "position:fixed;opacity:0";
-    document.body.appendChild(ta);
-    ta.select();
-    document.execCommand("copy");
-    ta.remove();
-    showToast(successMsg);
+    let ok = false;
+    try {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.cssText = "position:fixed;opacity:0";
+      document.body.appendChild(ta);
+      ta.select();
+      ok = document.execCommand("copy");
+      ta.remove();
+    } catch {
+      ok = false;
+    }
+    if (ok) {
+      showToast(successMsg);
+      return true;
+    }
+    showToast("Clipboard unavailable — select and press Ctrl/Cmd+C");
+    return false;
   }
 }
 
@@ -624,55 +635,181 @@ function initScenes() {
 /* ---------- AI Agent Skills ---------- */
 
 const SKILLS_REPO = "ai-rustic/isometric-skills";
-
-// `id` is the agent's name in the shared skills installer (npx skills). Claude Code uses its own plugin commands.
-const SKILL_AGENTS = [
-  { label: "Claude Code", commands: [`/plugin marketplace add ${SKILLS_REPO}`, "/plugin install isometric-skills@isometric-skills"], hint: "Run these inside Claude Code, one at a time." },
-  { label: "Codex", id: "codex" },
-  { label: "Cursor", id: "cursor" },
-  { label: "Copilot", id: "github-copilot" },
-  { label: "Antigravity", id: "antigravity-cli" },
-  { label: "OpenCode", id: "opencode" },
-  { label: "Other", hint: "Run this in your project folder and pick your agent from the list. Needs Node 22.20 or later." },
-].map((agent) => ({
-  commands: [`npx skills add ${SKILLS_REPO} --skill "*"${agent.id ? ` -a ${agent.id}` : ""}`],
-  hint: "Run this in your project folder. Needs Node 22.20 or later.",
-  ...agent,
-}));
+const SKILLS_MANUAL_URL = `https://github.com/${SKILLS_REPO}#by-hand-claude-code-or-any-agent-that-reads-agent-skills`;
+const SKILLS_STORAGE_KEY = "iso-kit-skill-agent";
 
 const COPY_SVG = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg>`;
+const CHECK_SVG = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+const CHECK_TINY_SVG = `<svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 8.5 6.5 11.5 12.5 4.5"/></svg>`;
+const EXT_SVG = `<svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg>`;
+
+// Universal npx skills handles interactive agent detection (Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode…).
+// Native Claude Code plugin commands stay one tab away for managed plugin installs without Node 22.20+.
+const SKILL_METHODS = [
+  {
+    id: "cli",
+    label: "npx skills",
+    kind: "shell",
+    commands: [`npx skills add ${SKILLS_REPO} --skill "*"`],
+    hintHtml: `Run in your project folder and pick your agent (Claude Code, Codex, Cursor, Copilot, Antigravity, OpenCode…). Needs Node 22.20+ — or <a class="skills__ext-link" href="${SKILLS_MANUAL_URL}" target="_blank" rel="noopener">copy files manually<span class="sr-only"> (opens in new tab)</span>${EXT_SVG}</a>`,
+  },
+  {
+    id: "claude-code",
+    label: "Claude Code",
+    kind: "steps",
+    commands: [`/plugin marketplace add ${SKILLS_REPO}`, "/plugin install isometric-skills@isometric-skills"],
+    hintHtml: "Run inside Claude Code, one command at a time. No Node required.",
+  },
+];
 
 function initSkills() {
   const picker = $("#skills-agents");
+  const panel = $("#skills-panel");
   const list = $("#skills-commands");
-  let commands = [];
+  const hint = $("#skills-hint");
+  const promptBtn = $("#skills-copy-prompt");
+  const promptBody = $(".skills__prompt-body");
+  const copyTimers = new WeakMap();
+  const doneSteps = new Set();
 
-  const choose = (index) => {
-    const agent = SKILL_AGENTS[index];
-    commands = agent.commands;
-    [...picker.children].forEach((btn, i) => btn.setAttribute("aria-pressed", String(i === index)));
-    $("#skills-copy-all").hidden = commands.length < 2;
-    $("#skills-hint").textContent = agent.hint;
-    list.innerHTML = commands
+  let activeId = "cli";
+  try {
+    const saved = localStorage.getItem(SKILLS_STORAGE_KEY);
+    if (SKILL_METHODS.some((m) => m.id === saved)) activeId = saved;
+  } catch { /* ignore */ }
+
+  picker.innerHTML = SKILL_METHODS
+    .map((m) => {
+      const selected = m.id === activeId;
+      return `<button type="button" role="tab" id="skills-tab-${esc(m.id)}" data-skill-method="${esc(m.id)}" aria-selected="${selected}" aria-controls="skills-panel" tabindex="${selected ? "0" : "-1"}">${esc(m.label)}</button>`;
+    })
+    .join("");
+
+  const tabs = [...picker.querySelectorAll('[role="tab"]')];
+
+  const flashCopied = (btn, restLabel) => {
+    clearTimeout(copyTimers.get(btn));
+    btn.classList.add("is-copied");
+    btn.innerHTML = `${CHECK_SVG}<span>Copied</span>`;
+    copyTimers.set(
+      btn,
+      setTimeout(() => {
+        btn.classList.remove("is-copied");
+        btn.innerHTML = `${COPY_SVG}<span>${esc(restLabel)}</span>`;
+      }, 1800),
+    );
+  };
+
+  const renderMethod = (id, { focusTab = false, persist = true } = {}) => {
+    const method = SKILL_METHODS.find((m) => m.id === id) ?? SKILL_METHODS[0];
+    activeId = method.id;
+    if (persist) {
+      try { localStorage.setItem(SKILLS_STORAGE_KEY, activeId); } catch { /* ignore */ }
+    }
+    panel.setAttribute("aria-labelledby", `skills-tab-${method.id}`);
+    tabs.forEach((tab) => {
+      const selected = tab.dataset.skillMethod === method.id;
+      tab.setAttribute("aria-selected", String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+      if (selected && focusTab) tab.focus();
+    });
+
+    hint.innerHTML = method.hintHtml;
+    const isSteps = method.kind === "steps";
+    list.innerHTML = method.commands
       .map((command, i) => {
-        const name = commands.length < 2 ? "Copy the command" : `Copy the ${i ? "second" : "first"} command`;
+        const label = isSteps
+          ? `Copy step ${i + 1} of ${method.commands.length} command`
+          : `Copy ${method.label} install command`;
         const words = command.split(/(?<! -a) /).map((word) => `<span>${esc(word)}</span>`).join(" ");
-        return `<li><code>${words}</code><button type="button" class="icon-btn" data-copy-install="${i}" aria-label="${name}" title="Copy">${COPY_SVG}</button></li>`;
+        const done = isSteps && doneSteps.has(i);
+        const lead = isSteps
+          ? `<span class="skills__step${done ? " is-done" : ""}" data-skill-step="${i}" aria-hidden="true">${done ? CHECK_TINY_SVG : i + 1}</span>`
+          : `<span class="skills__prefix" aria-hidden="true">$</span>`;
+        const btnClass = isSteps ? "skills__copy-btn skills__copy-btn--step" : "skills__copy-btn";
+        return `<li><div class="skills__cmd-line">${lead}<code>${words}</code></div><button type="button" class="${btnClass}" data-copy-install="${i}" aria-label="${esc(label)}">${COPY_SVG}<span>Copy</span></button></li>`;
       })
       .join("");
   };
 
-  picker.innerHTML = SKILL_AGENTS.map((agent) => `<button type="button" class="chip-btn">${esc(agent.label)}</button>`).join("");
   picker.addEventListener("click", (e) => {
-    const index = [...picker.children].indexOf(e.target.closest("button"));
-    if (index >= 0) choose(index);
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) renderMethod(tab.dataset.skillMethod);
   });
-  $("#skills").addEventListener("click", (e) => {
-    const which = e.target.closest("[data-copy-install]")?.dataset.copyInstall;
-    if (which === "all") copyText(commands.join("\n"), "Copied both install commands");
-    else if (which) copyText(commands[Number(which)], "Copied install command");
+
+  picker.addEventListener("keydown", (e) => {
+    const idx = tabs.findIndex((t) => t.dataset.skillMethod === activeId);
+    if (idx < 0) return;
+    if (e.key === "ArrowRight") {
+      e.preventDefault();
+      renderMethod(tabs[(idx + 1) % tabs.length].dataset.skillMethod, { focusTab: true });
+    } else if (e.key === "ArrowLeft") {
+      e.preventDefault();
+      renderMethod(tabs[(idx - 1 + tabs.length) % tabs.length].dataset.skillMethod, { focusTab: true });
+    } else if (e.key === "Home") {
+      e.preventDefault();
+      renderMethod(tabs[0].dataset.skillMethod, { focusTab: true });
+    } else if (e.key === "End") {
+      e.preventDefault();
+      renderMethod(tabs[tabs.length - 1].dataset.skillMethod, { focusTab: true });
+    }
   });
-  choose(0);
+
+  list.addEventListener("click", async (e) => {
+    const btn = e.target.closest("[data-copy-install]");
+    if (!btn) return;
+    const idx = Number(btn.dataset.copyInstall);
+    const method = SKILL_METHODS.find((m) => m.id === activeId) ?? SKILL_METHODS[0];
+    const cmd = method.commands[idx];
+    if (!cmd) return;
+    const msg = method.kind === "steps"
+      ? `Copied step ${idx + 1} of ${method.commands.length}`
+      : `Copied ${method.label} command`;
+    const ok = await copyText(cmd, msg);
+    if (!ok) return;
+    flashCopied(btn, "Copy");
+    if (method.kind === "steps") {
+      doneSteps.add(idx);
+      const badge = list.querySelector(`[data-skill-step="${idx}"]`);
+      if (badge) {
+        badge.classList.add("is-done");
+        badge.innerHTML = CHECK_TINY_SVG;
+      }
+    }
+  });
+
+  if (promptBtn && promptBody) {
+    promptBtn.addEventListener("click", async () => {
+      const ok = await copyText(promptBody.textContent.trim(), "Copied example prompt");
+      if (ok) flashCopied(promptBtn, "Copy prompt");
+    });
+  }
+
+  // Local Light ↔ Dark split-curtain comparison on the AI-drawn SVGs
+  const stage = $("#skills-curtain-stage");
+  const range = $("#skills-curtain-range");
+  const presetBtns = [...document.querySelectorAll("[data-skills-split]")];
+  if (stage && range) {
+    const setSplit = (pct) => {
+      const clamped = Math.max(6, Math.min(94, Math.round(pct)));
+      stage.style.setProperty("--split", `${clamped}%`);
+      range.value = String(clamped);
+      range.setAttribute("aria-valuetext", `${clamped}% Light, ${100 - clamped}% Dark`);
+      presetBtns.forEach((b) => {
+        b.setAttribute("aria-pressed", String(Math.abs(Number(b.dataset.skillsSplit) - clamped) <= 3));
+      });
+    };
+    range.addEventListener("input", () => setSplit(Number(range.value)));
+    range.addEventListener("pointerdown", () => stage.classList.add("is-dragging"));
+    const endDrag = () => stage.classList.remove("is-dragging");
+    range.addEventListener("pointerup", endDrag);
+    range.addEventListener("pointercancel", endDrag);
+    range.addEventListener("blur", endDrag);
+    presetBtns.forEach((b) => b.addEventListener("click", () => setSplit(Number(b.dataset.skillsSplit))));
+    setSplit(50);
+  }
+
+  renderMethod(activeId, { persist: false });
 }
 
 /* ---------- Slide-Over Asset Inspector ---------- */

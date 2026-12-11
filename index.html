@@ -341,42 +341,92 @@
 
     <!-- AI Agent Skills -->
     <section class="band band--subtle" id="skills" aria-labelledby="skills-title">
-      <div class="container skills">
-        <div class="skills__copy">
-          <h2 class="section-title" id="skills-title">Missing an asset? Have your AI agent draw it.</h2>
-          <p class="section-sub">The isometric-skills set teaches a coding agent to draw new objects in this same style. The agent checks its own work in a browser, in light and dark, and fixes what is off.</p>
-
-          <div class="skills__ask">
-            <h3>Ask for what you need</h3>
-            <blockquote>Draw an isometric database server and a vault with a padlock on a pedestal. Give me light and dark SVGs.</blockquote>
-          </div>
-
-          <div class="codebox">
-            <div class="codebox__head">
-              <h3>Install in your agent</h3>
-              <button type="button" class="chip-btn" data-copy-install="all" aria-label="Copy both commands" id="skills-copy-all">Copy both</button>
-            </div>
-            <div class="skills__agents" role="group" aria-label="Choose your agent" id="skills-agents"></div>
-            <ol class="skills__commands" id="skills-commands"></ol>
-            <p class="skills__hint" id="skills-hint" aria-live="polite"></p>
-          </div>
-
-          <div class="skills__actions">
-            <a class="btn btn--primary" href="https://github.com/ai-rustic/isometric-skills" target="_blank" rel="noopener">
-              <span>View skills on GitHub</span>
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg>
-            </a>
-            <p>Prefer to copy the files? Follow the <a href="https://github.com/ai-rustic/isometric-skills#by-hand-claude-code-or-any-agent-that-reads-agent-skills" target="_blank" rel="noopener">README steps</a>.</p>
+      <div class="container">
+        <div class="section-meta skills__meta">
+          <div>
+            <h2 class="section-title" id="skills-title">Missing an asset? Have your AI agent draw it.</h2>
+            <p class="section-sub">The <code>isometric-skills</code> set teaches a coding agent to draw new objects in this same style. The agent checks its own work in a browser, in light and dark, and fixes what is off.</p>
           </div>
         </div>
 
-        <figure class="skills__figure">
-          <div class="skills__stage">
-            <img class="skills__img skills__img--light" src="./showcase/media/skill-drawings.light.svg" alt="Isometric laptop, cloud and database" loading="lazy">
-            <img class="skills__img skills__img--dark" src="./showcase/media/skill-drawings.dark.svg" alt="Isometric laptop, cloud and database" loading="lazy">
+        <div class="skills">
+          <div class="skills__copy">
+            <div class="skills__cards">
+              <div class="codebox skills__install">
+                <div class="codebox__head">
+                  <h3>Install in your agent</h3>
+                  <div class="seg" role="tablist" aria-label="Choose install method" id="skills-agents"></div>
+                </div>
+                <div class="skills__panel" id="skills-panel" role="tabpanel" aria-labelledby="skills-tab-cli">
+                  <ol class="skills__commands" id="skills-commands"></ol>
+                  <p class="skills__hint" id="skills-hint" aria-live="polite"></p>
+                </div>
+              </div>
+
+              <div class="skills__prompt">
+                <div class="skills__prompt-head">
+                  <h3>Try this prompt</h3>
+                  <button type="button" class="chip-btn skills__prompt-copy" id="skills-copy-prompt" aria-label="Copy example prompt">
+                    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="8.5" height="8.5" rx="1.5"/><path d="M3.5 11H3a1.5 1.5 0 0 1-1.5-1.5V3A1.5 1.5 0 0 1 3 1.5h6.5A1.5 1.5 0 0 1 11 3v.5"/></svg>
+                    <span>Copy prompt</span>
+                  </button>
+                </div>
+                <p class="skills__prompt-text" id="skills-prompt-text"><span class="skills__prefix" aria-hidden="true">&gt;</span><span class="skills__prompt-body">Draw an isometric laptop, a floating cloud, and a three-tier database. Give me light and dark SVGs.</span></p>
+              </div>
+            </div>
+
+            <div class="skills__actions">
+              <a class="btn btn--ghost" href="https://github.com/ai-rustic/isometric-skills" target="_blank" rel="noopener">
+                <span>View skills on GitHub</span>
+                <span class="sr-only"> (opens in new tab)</span>
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg>
+              </a>
+              <p>Prefer to copy files by hand? Follow the <a class="skills__ext-link" href="https://github.com/ai-rustic/isometric-skills#by-hand-claude-code-or-any-agent-that-reads-agent-skills" target="_blank" rel="noopener">README steps<span class="sr-only"> (opens in new tab)</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg></a></p>
+            </div>
           </div>
-          <figcaption>Drawn by an AI agent that had only these skills. <a href="https://github.com/ai-rustic/isometric-skills/blob/main/docs/trial-run.md" target="_blank" rel="noopener">See the trial run</a></figcaption>
-        </figure>
+
+          <figure class="skills__figure">
+            <div class="curtain-stage skills__curtain" id="skills-curtain-stage" style="--split: 50%;">
+              <div class="curtain-stage__layer curtain-stage__layer--light" data-iso-theme="light">
+                <img class="skills__img" src="./showcase/media/skill-drawings.light.svg" width="268" height="146" alt="Isometric laptop, floating cloud, and three-tier database in light theme" loading="lazy">
+              </div>
+              <div class="curtain-stage__layer curtain-stage__layer--dark" data-iso-theme="dark" aria-hidden="true">
+                <img class="skills__img" src="./showcase/media/skill-drawings.dark.svg" width="268" height="146" alt="" loading="lazy">
+              </div>
+
+              <span class="curtain-tag curtain-tag--light">Light</span>
+              <span class="curtain-tag curtain-tag--dark">Dark</span>
+
+              <div class="curtain-line" aria-hidden="true"></div>
+              <div class="curtain-handle" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5.5 5 2.5 8l3 3M10.5 5l3 3-3 3"/>
+                </svg>
+              </div>
+              <input
+                type="range"
+                class="curtain-range"
+                id="skills-curtain-range"
+                min="0"
+                max="100"
+                step="1"
+                value="50"
+                aria-label="Compare light and dark AI-drawn SVGs"
+                aria-valuetext="50% Light, 50% Dark"
+                title="Drag to compare Light / Dark"
+              >
+            </div>
+
+            <div class="skills__stage-bar">
+              <figcaption>Drawn by an AI agent using only these skills. <a class="skills__ext-link" href="https://github.com/ai-rustic/isometric-skills/blob/main/docs/trial-run.md" target="_blank" rel="noopener">See the trial run<span class="sr-only"> (opens in new tab)</span><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.5 4H12v6.5M12 4 4 12"/></svg></a></figcaption>
+              <div class="seg" role="group" aria-label="AI drawing theme comparison presets">
+                <button type="button" data-skills-split="92">Light</button>
+                <button type="button" data-skills-split="50" aria-pressed="true">Split</button>
+                <button type="button" data-skills-split="8">Dark</button>
+              </div>
+            </div>
+          </figure>
+        </div>
       </div>
     </section>
   </main>
