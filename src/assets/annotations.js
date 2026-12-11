@@ -137,17 +137,39 @@ export function arrow(o) {
   };
 }
 
-/** Length of a plug along its wire, in world units. */
-const PLUG = 6;
+/** The part of a screen path between two distances from its start. */
+function cut(pts, from, to) {
+  const out = [];
+  let at = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const [a, b] = [pts[i - 1], pts[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    const point = (d) => { const t = len ? (d - at) / len : 0; return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; };
+    if (!out.length && at + len >= from) out.push(point(from));
+    if (out.length) {
+      if (at + len >= to) return [...out, point(to)];
+      out.push(b);
+    }
+    at += len;
+  }
+  return out.length ? out : [pts[0], pts[0]];
+}
+
+/** Ends of a jumper wire, in the order from, to. */
+const WIRE_ENDS = Object.freeze(["female-female", "male-male", "male-female", "female-male"]);
+/** Lengths along the wire: the metal pin of a male end, and the dark housing of either end. */
+const PIN = 6, HOUSING = 8;
 
 /**
  * A jumper wire between two world points: a solid coloured cable with a dark
  * plug on each end. It has no direction, so it says "connected" where an arrow
- * says "flows". Both ends sit exactly on their point; with the pins of an
- * Embedded component: `wire({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18") })`.
+ * says "flows". A male end shows a golden pin, for a breadboard or a socket; a
+ * female end is a socket that slips over a pin. Both ends sit exactly on their
+ * point; with the pins of an Embedded component:
+ * `wire({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18") })`.
  * @param {object} o
  * @param {number[]} o.from world [x, y, z]
  * @param {number[]} o.to world [x, y, z]
+ * @param {"female-female"|"male-male"|"male-female"|"female-male"} [o.ends] the ends at `from` and `to` (default female-female)
  * @param {number} [o.lift] arch height (world z) at the middle; negative hangs down (default 12)
  * @param {string} [o.tone] colour family: red | blue | yellow | green | orange | purple | charcoal | … (default red)
  * @param {"ground"|"overlay"} [o.layer] above the solids by default; "ground" runs below them, e.g. to a pin under a board
@@ -156,19 +178,9 @@ const PLUG = 6;
  * @param {string} [o.attrs]
  */
 export function wire(o) {
+  const ends = o.ends ?? "female-female";
+  if (!WIRE_ENDS.includes(ends)) throw new Error(`Unknown wire ends "${ends}". Use one of: ${WIRE_ENDS.join(", ")}`);
   const run = (ctx) => arch(ctx, o.from, o.to, o.lift ?? 12);
-  /** The part of the run that its plug covers, from the pin inwards. */
-  const plug = (pts) => {
-    let left = PLUG;
-    const out = [pts[0]];
-    for (let i = 1; i < pts.length && left > 0; i++) {
-      const [a, b] = [pts[i - 1], pts[i]], len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const t = len > left ? left / len : 1;
-      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
-      left -= len;
-    }
-    return out;
-  };
   return {
     layer: o.layer ?? "overlay",
     kind: "wire",
@@ -182,12 +194,23 @@ export function wire(o) {
     },
     render(ctx) {
       const pts = run(ctx);
+      const length = pts.slice(1).reduce((sum, p, i) => sum + Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]), 0);
+      const k = Math.min(1, (length * 0.45) / (PIN + HOUSING)); // a short wire gets short plugs
       const line = (name, list, stroke, sw) => `<path class="iso-wire-${name}" d="${openPath(list)}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
-      const plugs = [plug(pts), plug(pts.slice().reverse())];
+      const end = (path, male) => {
+        const at = male ? PIN * k : 0, housing = cut(path, at, at + HOUSING * k);
+        const body = line("rim", housing, "ink", 6) + line("plug", housing, "charcoal-top", 4.4);
+        return male
+          ? line("tip", cut(path, 0, at), "ink", 3.2) + line("pin", cut(path, 0, at), "yellow-top", 1.8) + body
+          : body + line("socket", cut(path, 0, 2 * k), "metal-top", 4.4);
+      };
+      const bare = ends.split("-").map((e) => (e === "male" ? PIN * k : 0));
+      const cable = cut(pts, bare[0], length - bare[1]);
       return (
-        line("edge", pts, "ink", 4) +
-        line("core", pts, `${o.tone ?? "red"}-top`, 2.2) +
-        plugs.map((p) => line("rim", p, "ink", 5.6) + line("plug", p, "charcoal-top", 4)).join("")
+        line("edge", cable, "ink", 4) +
+        line("core", cable, `${o.tone ?? "red"}-top`, 2.2) +
+        end(pts, bare[0] > 0) +
+        end(pts.slice().reverse(), bare[1] > 0)
       );
     },
   };

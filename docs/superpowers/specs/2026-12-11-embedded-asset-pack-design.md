@@ -129,7 +129,15 @@ The contact is drawn symmetrically around its point. Its centre on screen is the
 | `arrow()` | Dashed line with a head | Data or control flows this way |
 | `wire()` | Solid coloured cable with a dark plug on each end | These two pins are connected |
 
-`wire({ from, to, lift = 12, tone = "red", layer = "overlay", steps, id, attrs })` is a General asset beside `arrow()`, because it links any two world points. Both ends sit exactly on their point. `tone` is a colour family, as in `pill()`. A negative `lift` lets the wire hang, which helps it to reach a low pin without crossing the part. The wire does not choose its own route and does not check whether a connection is electrically correct.
+`wire({ from, to, ends = "female-female", lift = 12, tone = "red", layer = "overlay", steps, id, attrs })` is a General asset beside `arrow()`, because it links any two world points. Both ends sit exactly on their point. `ends` follows the three jumper wires sold for prototyping (owner's choice, 2026-12-11), in the order `from`, `to`:
+
+| `ends` | Look | Typical use |
+|---|---|---|
+| `male-female` (or `female-male`) | Golden pin on one end, socket on the other | Board pin to breadboard |
+| `male-male` | Golden pin on both ends | Breadboard to breadboard, or to a header socket |
+| `female-female` | Socket on both ends | Pin of one part to pin of another |
+
+`tone` is a colour family, as in `pill()`. A negative `lift` lets the wire hang, which helps it to reach a low pin without crossing the part. The wire does not choose its own route and does not check whether a connection is electrically correct.
 
 ## 5. Components
 

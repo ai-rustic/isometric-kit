@@ -106,11 +106,9 @@ export const CATALOG = {
     packet({ x: 90, y: 0, s: 16, material: "green" }),
     arrow({ from: [8, 8, 8], to: [98, 8, 8], lift: 14, gap: 16 }),
   ],
-  "jumper-wire": () => [
-    packet({ x: 0, y: 0, s: 16 }),
-    packet({ x: 90, y: 0, s: 16, material: "green" }),
-    wire({ from: [8, 8, 16], to: [98, 8, 16] }),
-  ],
+  "jumper-wire-male-female": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "male-female", tone: "green" }),
+  "jumper-wire-male-male": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "male-male", tone: "blue" }),
+  "jumper-wire-female-female": () => wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "female-female", tone: "red" }),
 };
 
 /** Alias of `CATALOG` for the General pack. */
