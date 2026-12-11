@@ -148,15 +148,21 @@ try {
     host.querySelector("svg").style.cssText = "display:block;width:720px;height:auto";
     const box = (name) => host.querySelector(`.iso-${name}`)?.getBoundingClientRect();
     const [board, lens, cable] = ["board", "lens", "cable"].map(box);
-    let covered = 0, seen = 0;
-    if (lens) for (let x = lens.left; x < lens.right; x += 4) for (let y = lens.top; y < lens.bottom; y += 4) {
-      const top = document.elementFromPoint(x, y);
-      if (top?.closest(".iso-lens")) seen++;
-      if (top?.closest(".iso-cable")) covered++;
+    // Count the visible points of the lens with the cable, then without it: a cable in front would hide some.
+    const visible = () => {
+      let n = 0;
+      for (let x = lens.left; x < lens.right; x += 4) for (let y = lens.top; y < lens.bottom; y += 4) if (document.elementFromPoint(x, y)?.closest(".iso-lens")) n++;
+      return n;
+    };
+    let withCable = 0, alone = -1;
+    if (lens && cable) {
+      withCable = visible();
+      host.querySelector(".iso-cable").style.display = "none";
+      alone = visible();
     }
     host.remove();
     if (!board || !lens || !cable) return { onBoard: false, clear: false };
-    return { onBoard: lens.left > board.left && lens.right < board.right && lens.top > board.top && lens.bottom < board.bottom, clear: seen > 100 && covered === 0 };
+    return { onBoard: lens.left > board.left && lens.right < board.right && lens.top > board.top && lens.bottom < board.bottom, clear: alone > 100 && withCable === alone };
   });
   check(camera.onBoard, "the camera lens lies within its board");
   check(camera.clear, "the camera cable does not cover the lens");
