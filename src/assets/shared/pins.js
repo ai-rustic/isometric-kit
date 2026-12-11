@@ -75,7 +75,7 @@ function outline(ctx, c, { at, look, size }) {
 /**
  * The layout of an item: its pin data, and the drawing of its contacts.
  * @param {Contact[][]} rows
- * @returns {Readonly<{ pins: readonly Pin[], draw: (ctx: any, c: { x: number, y: number, z: number }, k?: number) => string }>}
+ * @returns {Readonly<{ pins: readonly Pin[], points: number[][], draw: (ctx: any, c: { x: number, y: number, z: number }, k?: number) => string }>}
  */
 export function contacts(rows) {
   const named = rows.flat().filter((p) => p.id != null);
@@ -87,6 +87,8 @@ export function contacts(rows) {
   }
   return Object.freeze({
     pins: Object.freeze(named.map(({ id, kind, at, under }) => Object.freeze({ id, kind, at: Object.freeze([...at]), ...(under ? { under } : {}) }))),
+    /** Position of every contact, also of those without data. */
+    points: rows.flat().map((p) => p.at),
     /** Draws every row, or only row `k`. */
     draw: (ctx, c, k) => (k == null ? rows.flat() : rows[k]).map((p) => {
       const path = `<path d="${polyPath(outline(ctx, c, p))}" ${ctx.paint({ fill: "metal-top", stroke: "ink", sw: 0.6 })}/>`;

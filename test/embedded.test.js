@@ -18,7 +18,11 @@ const CATALOG = {
     ["raspberry-pi-pico", "Raspberry Pi Pico"], ["raspberry-pi-5", "Raspberry Pi 5"], ["stm32-blue-pill", "STM32 Blue Pill"],
     ["microcontroller-chip", "Microcontroller Chip"],
   ],
-  sensors: [["ultrasonic-sensor", "Ultrasonic Sensor"]],
+  sensors: [
+    ["temperature-humidity-sensor", "Temperature & Humidity Sensor"], ["ultrasonic-sensor", "Ultrasonic Sensor"], ["motion-sensor", "Motion Sensor (PIR)"],
+    ["light-sensor", "Light Sensor"], ["gas-sensor", "Gas Sensor"], ["soil-moisture-sensor", "Soil Moisture Sensor"],
+    ["accelerometer-imu", "Accelerometer / IMU"], ["camera-module", "Camera Module"],
+  ],
   actuators: [],
   "displays-controls": [["led", "LED"]],
   connectivity: [],

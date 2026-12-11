@@ -4,8 +4,10 @@
  * units, an SVG fragment per call, the caller orders the parts back to front.
  */
 
-import { cylinder, onFace, polyhedron, roundedBox } from "../../core/shapes.js";
+import { cylinder, onFace, polyhedron, roundedBox, sphereRadius } from "../../core/shapes.js";
 import { box2 } from "../shared/parts.js";
+
+const f2 = (n) => n.toFixed(2);
 
 /**
  * A straight row of header pins under a raised board, from z = `top` to the
@@ -81,3 +83,54 @@ export function ic(ctx, { x, y, z, w, d, h = 1.8, n = 4, axis = "y", material = 
 /** A small push button: a metal case with a round cap. */
 export const button = (ctx, { x, y, z, w, d, h = 1.6, cap = "charcoal" }) =>
   roundedBox(ctx, { x, y, z, w, d, h, r: 0.5, material: "metal" }) + cylinder(ctx, { cx: x + w / 2, cy: y + d / 2, z: z + h, r: Math.min(w, d) * 0.28, h: 0.9, material: cap, sw: 0.8 });
+
+/**
+ * A part standing on one row of legs: every contact of `layout` gets a leg from
+ * z = `top` down to its contact. With `strip`, the plastic bar of a pin header
+ * holds the legs together right below `top`.
+ */
+export function pinRow(ctx, c, layout, { top, w = 1.8, strip = true }) {
+  const pts = layout.points.map(([u, v, h]) => [c.x + u, c.y + v, c.z + h]);
+  let out = pts.map((p) => lead(ctx, [[p[0], p[1], top], p], w)).join("") + layout.draw(ctx, c);
+  if (strip) {
+    const xs = pts.map((p) => p[0]), x0 = Math.min(...xs) - 2, x1 = Math.max(...xs) + 2;
+    out += roundedBox(ctx, { x: x0, y: pts[0][1] - 1.6, z: top - 2.8, w: x1 - x0, d: 3.2, h: 2.8, r: 0.3, material: "charcoal" });
+  }
+  return out;
+}
+
+/** Points of a curve from a to b that bends toward `via`. */
+export const bend = (a, via, b, n = 14) => Array.from({ length: n + 1 }, (_, k) => { const t = k / n, s = 1 - t; return [0, 1, 2].map((i) => s * s * a[i] + 2 * s * t * via[i] + t * t * b[i]); });
+
+/** An insulated wire of a part, through world points. Like `lead`, it grows with the drawing. */
+export function cord(ctx, pts, tone, w = 1.9) {
+  const d = `M${pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L")}`;
+  const line = (stroke, sw) => `<path d="${d}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
+  return line("ink", w + 1.1) + line(tone, w);
+}
+
+/**
+ * A round wall closed by a half ball: an LED lens, a sensor dome. `wall` is the
+ * straight part below the ball. One outline runs over both; `inside` is drawn
+ * on the fill, below the outline. Gets the screen centre, the ball's centre
+ * height and the screen radius.
+ */
+export function dome(ctx, { cx, cy, z, r, wall = 0, material, inside }) {
+  const R = sphereRadius(r), [x, y0] = ctx.P(cx, cy, z), [, y1] = ctx.P(cx, cy, z + wall);
+  const outline = `M${f2(x - R)} ${f2(y0)}A${f2(R)} ${f2(R * 0.5774)} 0 0 0 ${f2(x + R)} ${f2(y0)}V${f2(y1)}A${f2(R)} ${f2(R)} 0 0 0 ${f2(x - R)} ${f2(y1)}Z`;
+  const shade = `M${f2(x + R * 0.35)} ${f2(y0 + R * 0.54)}A${f2(R)} ${f2(R * 0.5774)} 0 0 0 ${f2(x + R)} ${f2(y0)}V${f2(y1)}A${f2(R)} ${f2(R)} 0 0 0 ${f2(x + R * 0.35)} ${f2(y1 - R * 0.94)}Q${f2(x + R * 0.72)} ${f2(y1)} ${f2(x + R * 0.35)} ${f2(y0 + R * 0.54)}Z`;
+  return `<path d="${outline}" ${ctx.paint({ fill: `${material}-top` })}/><path d="${shade}" ${ctx.paint({ fill: `${material}-right` })}/>` +
+    (inside ? inside({ x, y0, y1, R }) : "") + `<path d="${outline}" ${ctx.paint({ stroke: "ink" })}/>`;
+}
+
+/**
+ * A screw terminal for `n` wires along x or y, its wire holes on the side that
+ * `face` names. Its screws are the contacts of the part: draw them after it.
+ */
+export function terminal(ctx, { x, y, z, n, pitch = 5.4, depth = 7.6, h = 7.6, face = "left", material = "blue" }) {
+  const len = n * pitch, w = face === "left" ? len : depth, d = face === "left" ? depth : len;
+  const holes = Array.from({ length: n }, (_, k) => box2(ctx, (k + 0.5) * pitch - 1.6, h - 4.6, 3.2, 3.2, "charcoal-top", { rx: 0.4, sw: 0.7 })).join("");
+  const screws = Array.from({ length: n }, (_, k) => { const s = (k + 0.5) * pitch; return `<circle cx="${f2(face === "left" ? s : depth / 2)}" cy="${f2(face === "left" ? depth / 2 : s)}" r="1.9" ${ctx.paint({ fill: `${material}-right`, stroke: "ink", sw: 0.7 })}/>`; }).join("");
+  return roundedBox(ctx, { x, y, z, w, d, h, r: 0.5, material }) +
+    (face === "left" ? onFace(ctx, "left", x, y + d, z + h, holes) : onFace(ctx, "right", x + w, y + d, z + h, holes)) + onFace(ctx, "top", x, y, z + h, screws);
+}

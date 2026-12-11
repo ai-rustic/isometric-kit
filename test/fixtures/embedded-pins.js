@@ -54,5 +54,12 @@ export const EMBEDDED_PINS = {
     kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" },
   },
   "ultrasonic-sensor": { view: "front", rows: [["Vcc", "Trig", "Echo", "GND"]], kinds: { Vcc: "power", GND: "ground" } },
+  "temperature-humidity-sensor": { view: "front", rows: [["VDD", "DATA", "GND"]], kinds: { VDD: "power", GND: "ground" } },
+  "motion-sensor": { view: "front", rows: [["GND", "OUT", "VCC"]], kinds: { VCC: "power", GND: "ground" } },
+  "light-sensor": { rows: [["1", "2"]], kinds: { 1: "passive", 2: "passive" } },
+  "gas-sensor": { rows: [["VCC", "GND", "DOUT", "AOUT"]], kinds: { VCC: "power", GND: "ground" } },
+  "soil-moisture-sensor": { rows: [["GND", "VCC", "AOUT"]], kinds: { VCC: "power", GND: "ground" } },
+  "accelerometer-imu": { rows: [["VCC", "GND", "SCL", "SDA", "XDA", "XCL", "AD0", "INT"]], kinds: { VCC: "power", GND: "ground" } },
+  "camera-module": { rows: [["CSI"]], kinds: {} },
   led: { rows: [["Anode", "Cathode"]], kinds: { Anode: "passive", Cathode: "passive" } },
 };
