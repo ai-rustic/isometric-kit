@@ -1,4 +1,4 @@
-// Writes the fingerprint (SHA-256) of every base, AWS and Azure drawing to
+// Writes the fingerprint (SHA-256) of every base, AWS, Azure and Google Cloud drawing to
 // test/fixtures/drawing-hashes.json. test/drawing-hashes.test.js compares
 // against it, so a refactor cannot change an existing drawing by accident.
 //
