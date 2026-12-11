@@ -10,7 +10,7 @@ import { contacts, row } from "../shared/pins.js";
 import { box2, circle, dot, line2, path3 } from "../shared/parts.js";
 import { slab } from "../shared/props.js";
 import { componentsOf } from "./kit.js";
-import { bend, cord, ic, legs, pcb, terminal } from "./parts.js";
+import { bend, cord, ic, legs, pcb, terminal, usb } from "./parts.js";
 
 const component = componentsOf("actuators");
 const f2 = (n) => n.toFixed(2);
@@ -37,7 +37,8 @@ const RELAY = contacts([
   row({ ids: ["VCC", "GND", "IN"], from: [-24, -4.6, 9.4], step: [0, 4.6, 0], kinds: RAILS, look: "round", size: 1.1 }),
   row({ ids: ["NO", "COM", "NC"], from: [22.4, -5.4, 10], step: [0, 5.4, 0], kind: "passive", look: "round" }),
 ]);
-const PUMP = contacts([row({ ids: ["+", "-"], from: [-24, 26.5, 1], step: [6.4, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);
+// The supply enters through the USB plug: its two windows stand for 5 V and ground.
+const PUMP = contacts([row({ ids: ["+", "-"], from: [-18, 23.4, 4.4], step: [4, 0, 0], kinds: RAILS, size: 1 })]);
 
 /* ---------- props ---------- */
 
@@ -136,29 +137,40 @@ function relayProp(ctx, c) {
 }
 
 function pumpProp(ctx, c) {
-  // A small pump lying on its side: a round motor behind a drop-shaped cap. Water goes in through the six holes and out through the hose on top.
-  const { x, y, z } = c, px = x + 1, R = 12.4, oz = z + 13.6, front = y + 12, tip = [px + 4, oz + 22.5], r = 6.2;
-  // The cable leaves the back of the motor, comes round the far side and ends in two bare wires.
-  const a = [px - 4, y - 23, z + 7], m = [x - 24, y - 12, z + 1.8], s = [x - 21.5, y + 13, z + 1.8];
-  let out = cord(ctx, [...bend(a, [x - 22, y - 25, z + 2], m), ...bend(m, [x - 25.4, y + 2, z + 1.8], s)], "charcoal-top", 3.4);
-  ["red-top", "panel-top"].forEach((tone, i) => {
-    const e = PUMP.points[i], b = [x + e[0], y + e[1] - 3, z + e[2]];
-    out += cord(ctx, bend(s, [(s[0] + b[0]) / 2, s[1] + 4, z + 1.6], b), tone, 1.8) + cord(ctx, [b, [x + e[0], y + e[1], z + e[2]]], "metal-top", 1.2);
-  });
-  out += PUMP.draw(ctx, c);
-  // The hose, pushed over the outlet: back along the motor, then down to the ground behind it.
-  const hose = [...bend([tip[0], y - 3, tip[1]], [tip[0], y - 24, tip[1]], [x + 15, y - 24, tip[1] - 8]), ...bend([x + 15, y - 24, tip[1] - 8], [x + 24.6, y - 24, z + 22], [x + 24.6, y - 22, z + 4])];
-  const body = slab(ctx, { y: y - 23, t: 30, material: "stone", pts: circle(px, oz, R, 44), smooth: true }) + slab(ctx, { y: y + 2, t: 5, material: "stone", pts: circle(px, oz, R + 0.7, 44), smooth: true });
-  out += body + cord(ctx, hose, "aws-business-apps-top", 7);
-  out += `<g class="iso-outlet">${slab(ctx, { y: y - 5, t: 12, material: "stone", pts: circle(tip[0], tip[1], 3.2, 24), smooth: true })}</g>`;
-  // The cap: a big and a small circle joined by two straight edges.
-  const [dx, dz] = [tip[0] - px, tip[1] - oz], len = Math.hypot(dx, dz), big = R + 1.2, turn = Math.atan2(dz, dx), open = Math.acos((big - r) / len);
-  const arc = (cx, cz, rr, from, to, n) => Array.from({ length: n + 1 }, (_, k) => { const t = from + ((to - from) * k) / n; return [cx + rr * Math.cos(t), cz + rr * Math.sin(t)]; });
-  out += slab(ctx, { y: y + 7, t: front - y - 7, material: "stone", pts: [...arc(px, oz, big, turn + open, turn - open + 2 * Math.PI, 40), ...arc(tip[0], tip[1], r, turn - open, turn + open, 18)], smooth: true });
-  const at = (u, v) => [u - (px - big), oz + big - v];
-  const holes = Array.from({ length: 6 }, (_, k) => { const t = (k * Math.PI) / 3 + 0.3, [u, v] = at(px + 5.4 * Math.cos(t), oz + 5.4 * Math.sin(t)); return `<circle class="iso-inlet" cx="${f2(u)}" cy="${f2(v)}" r="1.7" ${ctx.paint({ fill: "charcoal-top", stroke: "ink", sw: 0.7 })}/>`; }).join("");
-  const pegs = [[tip[0], tip[1]], [px - 8, oz - 7], [px + 9, oz - 6]].map(([u, v]) => dot(ctx, ...at(u, v), 1.3, "paperwhite-top", 0.7)).join("");
-  return out + onFace(ctx, "left", px - big, front, oz + big, dot(ctx, big, big, 8.4, "paperwhite-left", 0.9) + holes + dot(ctx, big, big, 2.1, "metal-top", 0.8) + dot(ctx, big, big, 0.9, "charcoal-top", 0.4) + pegs);
+  // A black square pump on a mounting foot: water enters through the ribbed pipe in front and shoots out of the one on top. A USB cable feeds it.
+  const { x, y, z } = c, X = x - 3, w = 24, h = 22, cx = X + w / 2;
+  const group = (name, body) => `<g class="iso-${name}">${body}</g>`;
+  // The cable: out of the back, round the far side, one loop, then the plug.
+  const flat = (u, v) => [x + u, y + v, z + 1.6], [lx, ly, lr] = [-16, 4, 8.4];
+  const loop = Array.from({ length: 41 }, (_, k) => { const a = -Math.PI / 2 - (k / 40) * 2 * Math.PI, r = lr - (k / 40) * 2.2; return flat(lx + r * Math.cos(a), ly + r * Math.sin(a)); });
+  let out = cord(ctx, [...bend([X + 4, y - 24, z + 5], flat(-12, -25), flat(-19, -14)), ...bend(flat(-19, -14), flat(-22, -4.4), loop[0])], "charcoal-top", 2.2);
+  out += cord(ctx, loop, "charcoal-top", 2.2) + cord(ctx, bend(loop.at(-1), flat(-27, -1), flat(-16, 16)), "charcoal-top", 2.2);
+  const plug = roundedBox(ctx, { x: x - 20.4, y: y + 13, z: z + 0.4, w: 8.8, d: 7, h: 4.4, r: 1, material: "charcoal" }) + usb(ctx, { x: x - 19.6, y: y + 20, z: z + 0.8, w: 7.2, d: 7, h: 3.6, side: "left" });
+  out += group("usb", plug) + PUMP.draw(ctx, c);
+  // The two halves of the body, a seam between them, and the foot with its screw hole.
+  out += roundedBox(ctx, { x: X - 0.8, y: y - 26, z, w: w + 1.6, d: 19, h: h + 0.8, r: 2, material: "panel" });
+  out += roundedBox(ctx, { x: X + w, y: y - 18, z, w: 6.6, d: 11, h: 2, r: 1.6, material: "panel" }) + onFace(ctx, "top", X + w + 4, y - 12.5, z + 2, dot(ctx, 0, 0, 1.6, "paperwhite-top", 0.9));
+  out += roundedBox(ctx, { x: X + 0.6, y: y - 7, z: z + 0.6, w: w - 1.2, d: 1.2, h: h - 1.2, r: 0.2, material: "metal", sw: 0.8 });
+  out += roundedBox(ctx, { x: X, y: y - 5.8, z, w, d: 13.8, h, r: 1.6, material: "charcoal" });
+  // The front: four screws in the corners and the round hole that holds the inlet.
+  const screws = [[3, 3], [w - 3, 3], [3, h - 3], [w - 3, h - 3]].map(([u, v]) => group("screw", dot(ctx, u, v, 1.5, "metal-top", 0.8) + line2(ctx, `M${u - 0.9} ${v}H${u + 0.9}M${u} ${v - 0.9}V${v + 0.9}`, "ink", 0.7))).join("");
+  const iz = z + 10.4;
+  out += onFace(ctx, "left", X, y + 8, z + h, dot(ctx, w / 2, h - 10.4, 7.4, "panel-right", 1) + screws);
+  // A ribbed pipe: every rib is a little cone, wide at its back edge.
+  const along = (y0, t, r, material = "charcoal") => slab(ctx, { y: y0, t, material, pts: circle(cx, iz, r, 32), smooth: true });
+  let inlet = along(y + 6, 8, 4.4);
+  for (const v of [14, 19.6]) inlet += along(y + v, 2.4, 5.6) + along(y + v + 2.4, 3.2, 4.6);
+  out += group("inlet", inlet + onFace(ctx, "left", cx - 4.4, y + 25.6, iz + 4.4, dot(ctx, 4.4, 4.4, 2.9, "panel-right", 1)));
+  const oy = y + 1, top = z + h;
+  let outlet = cylinder(ctx, { cx, cy: oy, z: top, r: 6.2, h: 1.8, material: "charcoal" }) + cylinder(ctx, { cx, cy: oy, z: top + 1.8, r: 4, h: 2, material: "charcoal" });
+  for (let k = 0; k < 2; k++) outlet += cylinder(ctx, { cx, cy: oy, z: top + 3.4 + k * 3.6, r: 5, h: 1.6, material: "charcoal" }) + cylinder(ctx, { cx, cy: oy, z: top + 5 + k * 3.6, r: 4, h: 2, material: "charcoal" });
+  out += group("outlet", outlet + onFace(ctx, "top", cx, oy, top + 10.6, dot(ctx, 0, 0, 2.9, "panel-right", 1)));
+  // The water: a jet that spreads at its top and falls back in drops.
+  const [sx, sy] = ctx.P(cx, oy, top + 10.6), p = (u, v) => `${f2(sx + u)} ${f2(sy + v)}`, q = (a, b, e, g) => `Q${p(a, b)} ${p(e, g)}`;
+  const splash = `M${p(-2.8, 0.6)}L${p(-2.3, -11.4)}${q(-5, -14, -8, -9.4)}${q(-10.4, -13, -13.6, -6)}${q(-16.4, -10.4, -21.4, -4)}C${p(-20, -11.6)} ${p(-13, -18.6)} ${p(-4, -19)}${q(0, -21.4, 4, -19)}C${p(13, -18.6)} ${p(20, -11.6)} ${p(21.4, -4)}${q(16.4, -10.4, 13.6, -6)}${q(10.4, -13, 8, -9.4)}${q(5, -14, 2.3, -11.4)}L${p(2.8, 0.6)}${q(0, 2, -2.8, 0.6)}Z`;
+  const drop = (u, v, r) => `<path d="M${p(u, v - r * 2)}C${p(u + r * 0.4, v - r)} ${p(u + r, v - r * 0.4)} ${p(u + r, v + r * 0.2)}A${r} ${r} 0 0 1 ${p(u - r, v + r * 0.2)}C${p(u - r, v - r * 0.4)} ${p(u - r * 0.4, v - r)} ${p(u, v - r * 2)}Z" ${ctx.paint({ fill: "aws-storage-top", stroke: "ink", sw: 1 })}/>`;
+  return out + group("water", `<path d="${splash}" ${ctx.paint({ fill: "blue-top", stroke: "ink" })}/>` +
+    `<path d="M${p(-0.6, -1)}V${f2(sy - 15.6)}M${p(-5, -14.6)}${q(-11, -16.4, -16.6, -9.6)}M${p(5, -14.6)}${q(11, -16.4, 16.6, -9.6)}" ${ctx.paint({ stroke: "#ffffff", sw: 1.5, opacity: 0.8 })}/>` + drop(-21, 3, 1.7) + drop(-13.4, 1, 1.4) + drop(21, 3, 1.7) + drop(13.4, 1, 1.4));
 }
 
 /* ---------- components ---------- */
@@ -189,9 +201,9 @@ export const embeddedRelayModule = component({
   pins: RELAY.pins, prop: relayProp, propH: 23,
 });
 export const embeddedWaterPump = component({
-  id: "water-pump", name: "Water Pump", desc: "Moves water through a tube", part: "Submersible 3 V DC pump",
-  keywords: ["pump", "water", "submersible", "irrigation"],
-  pins: PUMP.pins, prop: pumpProp, propH: 43,
+  id: "water-pump", name: "Water Pump", desc: "Moves water through a tube", part: "USB submersible pump, 5 V",
+  keywords: ["pump", "water", "submersible", "irrigation", "usb", "fountain"],
+  pins: PUMP.pins, prop: pumpProp, propH: 50,
 });
 
 /** The Actuators components, in catalog order. */

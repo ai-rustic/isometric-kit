@@ -232,9 +232,9 @@ test("the resistor is one smooth body with four painted rings, not a stack of di
   for (const ring of rings) assert.doesNotMatch(ring, /stroke="#1d1b18"/, "a painted ring has no outline of its own");
 });
 
-test("the water pump shows its six inlet holes and its outlet, and no loose water", () => {
+test("the water pump follows the owner's picture: square body, four screws, ribbed inlet and outlet, water jet, USB plug", () => {
   const svg = markup(kit.embeddedWaterPump);
-  assert.equal((svg.match(/<circle class="iso-inlet"/g) ?? []).length, 6);
-  assert.match(svg, /class="iso-outlet"/);
-  assert.doesNotMatch(svg, /#56b4dc/, "no drops or puddle");
+  assert.equal((svg.match(/<g class="iso-screw">/g) ?? []).length, 4);
+  for (const part of ["inlet", "outlet", "water", "usb"]) assert.equal((svg.match(new RegExp(`<g class="iso-${part}">`, "g")) ?? []).length, 1, part);
+  assert.ok(svg.indexOf("iso-water") > svg.indexOf("iso-outlet"), "the water stands on the outlet");
 });

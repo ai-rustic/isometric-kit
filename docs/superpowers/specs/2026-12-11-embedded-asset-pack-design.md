@@ -179,7 +179,7 @@ Groups reuse existing group colours, so no CSS token is added or changed.
 | actuators | Stepper Motor (`stepper-motor`) | Square dark body with light end plates, centred shaft, four wires | New |
 | actuators | Motor Driver (`motor-driver`) | Red board, tall finned black heat sink, blue screw terminals | New |
 | actuators | Relay Module (`relay-module`) | Board with one large blue cube and a 3-way screw terminal | New |
-| actuators | Water Pump (`water-pump`) | Lying round motor with a drop-shaped cap, six inlet holes and a hose on top | New |
+| actuators | Water Pump (`water-pump`) | Black square body with four screws, a ribbed inlet in front, a water jet on top, a USB plug | New |
 | displays-controls | LED (`led`) | Large red dome with a rim, one long and one short leg | New |
 | displays-controls | LED Strip (`led-strip`) | Curved ribbon with lit square LEDs in several colours | New |
 | displays-controls | OLED Display (`oled-display`) | Small upright board, black glass, bright pixel graph | Adapt: `panel` |
@@ -257,7 +257,7 @@ The Pi 5 header follows pin numbers 1–39 and 2–40. In every table of this se
 | Stepper Motor | NEMA 17 bipolar, Pololu 2267; 17HS4401 | `A+` x, `A-` x, `B+` x, `B-` x (black, green, red, blue) | N [20]: the source gives the coil pairs, not the signs |
 | Motor Driver | L298N module | `OUT1` x, `OUT2` x / `12V` p, `GND` g, `5V` p, `ENA`, `IN1`, `IN2`, `IN3`, `IN4`, `ENB` / `OUT3` x, `OUT4` x | V [21] |
 | Relay Module | 1-channel, 5 V, SRD-05VDC-SL-C | `VCC` p, `GND` g, `IN` / `NO` x, `COM` x, `NC` x | V [22]; the photo shows `VCC` and `NO` on the same long edge |
-| Water Pump | Submersible 3 V DC pump | `+` p, `-` g | P [23] |
+| Water Pump | USB submersible pump, 5 V, after the owner's picture (2026-12-11) | `+` p, `-` g, on the USB plug | P [23] |
 
 ### 6.4 Displays & Controls
 
@@ -338,7 +338,7 @@ Two notes for implementers:
 | 20 | [Pololu 2267 stepper motor](https://www.pololu.com/product/2267) |
 | 21 | [Handson Technology L298N guide](https://ece4873y202008.ece.gatech.edu/sd20f27/L298N-Datasheet.pdf) (schematic), [components101: L298N module](https://components101.com/modules/l293n-motor-driver-module) (labels), [L298 datasheet](https://www.st.com/resource/en/datasheet/l298.pdf) |
 | 22 | [components101: 1-channel relay module](https://components101.com/switches/5v-single-channel-relay-module-pinout-features-applications-working-datasheet) |
-| 23 | [Adafruit 4547 submersible pump](https://www.adafruit.com/product/4547) |
+| 23 | Picture supplied by the owner on COMP-965. It shows no terminal labels; the two windows of the USB plug stand for 5 V and ground |
 | 24 | [Kingbright WP7113SRD/D datasheet](https://cdn-shop.adafruit.com/datasheets/WP7113SRD-D.pdf) |
 | 25 | [WS2812B datasheet](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf) |
 | 26 | [components101: SSD1306 OLED](https://components101.com/displays/oled-display-ssd1306), first four pins of the 7-pin table |
