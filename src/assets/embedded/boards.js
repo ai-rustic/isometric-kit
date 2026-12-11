@@ -15,28 +15,32 @@ import { can, legs, pcb, usb } from "./parts.js";
 
 const component = componentsOf("boards");
 
-/** Top of a board that stands on its header pins. The pins keep their contacts there, where both rows can be seen. */
+/** Top of a board that stands on its header pins. A wire connects at the lower end of a pin, on the ground. */
 const RAISED = 14;
 
 /* ---------- pin layouts ---------- */
 
 // Espressif ESP32-DevKitC V4, headers J2 (left) and J3 (right), antenna at the back.
-const ESP32_HEADER = { step: [0, 2.5, 0], kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" }, size: 0.95 };
+const ESP32_HEADER = { step: [0, 2.5, 0], kinds: { "3V3": "power", "5V": "power", GND: "ground", GND2: "ground" }, look: "round", size: 0.75 };
 const ESP32 = contacts([
-  row({ ...ESP32_HEADER, from: [-13, -18.5, RAISED], ids: ["3V3", "EN", null, null, "IO34", null, "IO32", null, "IO25", null, null, null, null, "GND", null, null, null, null, "5V"] }),
-  row({ ...ESP32_HEADER, from: [13, -18.5, RAISED], ids: ["GND2", "IO23", "IO22", "TX", "RX", "IO21", null, "IO19", "IO18", "IO5", null, null, "IO4", null, "IO2", null, null, null, null] }),
+  row({ ...ESP32_HEADER, from: [-13, -18.5, 0], under: ["3V3", "EN", "IO34", "IO32", "IO25", "GND"], ids: ["3V3", "EN", null, null, "IO34", null, "IO32", null, "IO25", null, null, null, null, "GND", null, null, null, null, "5V"] }),
+  row({ ...ESP32_HEADER, from: [13, -18.5, 0], ids: ["GND2", "IO23", "IO22", "TX", "RX", "IO21", null, "IO19", "IO18", "IO5", null, null, "IO4", null, "IO2", null, null, null, null] }),
 ]);
+
+/** The soldered pads on top of a board, one above each pin. */
+const pads = (xs, y, n, step) => contacts(xs.map((x) => row({ ids: Array(n).fill(null), from: [x, y, RAISED], step: [0, step, 0], size: 0.95 })));
+const ESP32_PADS = pads([-13, 13], -18.5, 19, 2.5);
 
 /* ---------- props ---------- */
 
 function esp32Prop(ctx, c) {
   // A dark, narrow board that stands on two rows of pins: a radio module with its antenna at the back, two buttons beside the USB socket.
   const z = c.z, top = z + RAISED, under = top - 2.4;
-  const header = (x) => legs(ctx, { points: Array.from({ length: 19 }, (_, n) => [x, c.y - 18.5 + n * 2.5]), top: under - 2.4, bottom: z }) +
+  const header = (k, x) => legs(ctx, { points: Array.from({ length: 19 }, (_, n) => [x, c.y - 18.5 + n * 2.5]), top: under - 2.4, bottom: z }) + ESP32.draw(ctx, c, k) +
     roundedBox(ctx, { x: x - 1.4, y: c.y - 20, z: under - 2.6, w: 2.8, d: 47, h: 2.6, r: 0.3, material: "panel" });
-  let out = header(c.x - 13) + header(c.x + 13);
+  let out = header(0, c.x - 13) + header(1, c.x + 13);
   out += pcb(ctx, { x: c.x - 15.5, y: c.y - 20.5, z: under, w: 31, d: 48, material: "charcoal" });
-  out += ESP32.draw(ctx, c);
+  out += ESP32_PADS.draw(ctx, c);
   // The radio module: its antenna end hangs over the back edge of the board.
   out += roundedBox(ctx, { x: c.x - 8.5, y: c.y - 27.5, z: top, w: 17, d: 25.5, h: 0.9, r: 0.5, material: "panel" });
   out += onFace(ctx, "top", c.x - 8.5, c.y - 27.5, top + 0.9, line2(ctx, "M2 5.4V1.8H5V4.6H8V1.8H11V4.6H14V1.8H15.4", "yellow-top", 1.1));

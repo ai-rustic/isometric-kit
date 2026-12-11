@@ -4,6 +4,7 @@
 //   node scripts/contact-sheet.mjs <out.png> [--pins] <catalog name or group key>…
 //
 // --pins marks every key pin: red power, black ground, blue signal, grey passive.
+// A hollow mark is a pin hidden under its own board.
 import { mkdir } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import { dirname } from "node:path";
@@ -21,7 +22,7 @@ function cell(name, theme) {
   const scene = buildScene([item], { theme, padding: 16, size: [124, 115], idPrefix: `${theme}-${name}` });
   const dots = !pins ? "" : item.pins.map((p) => {
     const [x, y] = scene.ctx.P(...pinAt(item, p.id));
-    return `<circle cx="${x}" cy="${y}" r="1.1" fill="${DOT[p.kind]}" stroke="#fff" stroke-width="0.4"/>`;
+    return `<circle cx="${x}" cy="${y}" r="1.1" ${p.under ? `fill="none" stroke="${DOT[p.kind]}" stroke-width="0.5" stroke-dasharray="0.9 0.5"` : `fill="${DOT[p.kind]}" stroke="#fff" stroke-width="0.4"`}/>`;
   }).join("");
   return `<figure>${scene.svg.replace("</svg>", `${dots}</svg>`)}<figcaption>${EMBEDDED_CATALOG[name].meta.name}</figcaption></figure>`;
 }

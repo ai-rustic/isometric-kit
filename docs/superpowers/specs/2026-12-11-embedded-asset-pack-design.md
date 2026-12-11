@@ -52,7 +52,7 @@ Automatic wire routing, circuit simulation, checks for correct wiring, npm publi
 
 ```js
 /** @typedef {"power" | "ground" | "signal" | "passive"} PinKind */
-/** @typedef {Readonly<{ id: string, kind: PinKind, at: readonly [number, number, number] }>} Pin */
+/** @typedef {Readonly<{ id: string, kind: PinKind, at: readonly [number, number, number], under?: true }>} Pin */
 ```
 
 - `id` is the label printed on the part or used in its source document, and is unique inside the component. A second contact with the same label gets a number: `GND`, `GND2`. Spelling is normalised only for `3V3`, `5V`, `GND` and `RESET`.
@@ -116,8 +116,9 @@ The contact is drawn symmetrically around its point. Its centre on screen is the
 
 ### 4.5 Visibility and orientation rules
 
-- Boards with two pin rows stand on those rows: the pins run straight down to the ground (owner's choice, 2026-12-11). Their contacts stay on top of the board, above each pin, because the board hides the lower ends of its far row.
-- Every key pin lies on a surface the viewer can see (top, left or right), and no part of the same component covers it. Parts with a pin header or legs on their lower edge stand on them: the legs run straight down and their ends stay visible on the ground (owner's choice, 2026-12-11).
+- Boards with two pin rows stand on those rows: the pins run straight down to the ground (owner's choice, 2026-12-11). A link connects at the lower end of a pin, as on every other part with legs. The soldered pads on top are drawn but carry no data.
+- The board hides the lower ends of part of its far row. Those pins carry `under: true`. A wire to them uses `layer: "ground"`, so it runs below the board and not across it.
+- Every other key pin lies on a surface the viewer can see (top, left or right), and no part of the same component covers it. Parts with a pin header or legs on their lower edge stand on them: the legs run straight down and their ends stay visible on the ground (owner's choice, 2026-12-11).
 - A top-view pinout maps directly to the top face: source right = `+x`, source down = `+y`. No mirroring. A front view maps to the `+y` face with source right = `+x`.
 - Header pitch is at least 1.9 world units, which keeps neighbouring contacts separate. This is the pitch of an Arduino Uno scaled to the footprint.
 
@@ -465,7 +466,7 @@ Automated, with `npm test`:
 In the browser, with `npm run check:browser`, in both themes:
 
 - no drawing is clipped and no label is embedded;
-- at each key pin, the topmost shape is that pin's contact, which proves that nothing covers it;
+- at each key pin, the topmost shape is that pin's contact, which proves that nothing covers it. Pins marked `under` are the only exception, and the check confirms that each of them is really hidden;
 - the Embedded tab, search (`HC-SR04` finds the Ultrasonic Sensor), group filter, pin table and pin switch work;
 - the sensor → ESP32 → cloud scene is captured, and its arrows end on the chosen pins.
 

@@ -57,3 +57,8 @@ test("draw can paint one row only", () => {
   const svg = layout.draw(createContext({ theme: "light" }), { x: 0, y: 0, z: 0 }, 1);
   assert.deepEqual([...svg.matchAll(/data-pin="([^"]*)"/g)].map((m) => m[1]), ["A-"]);
 });
+
+test("a pin under its own component says so, other pins have no such key", () => {
+  const { pins } = contacts([row({ ids: ["A", "B"], from: [0, 0, 0], step: [1, 0, 0], under: ["B"] })]);
+  assert.deepEqual(pins, [{ id: "A", kind: "signal", at: [0, 0, 0] }, { id: "B", kind: "signal", at: [1, 0, 0], under: true }]);
+});

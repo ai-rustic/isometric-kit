@@ -153,13 +153,13 @@ test("the legs of the ultrasonic sensor run straight down to the ground", () => 
   }
 });
 
-test("the ESP32 stands on its two pin rows: every header pin runs straight down to the ground", () => {
+test("the ESP32 stands on its two pin rows, and every connection point is the lower end of its pin", () => {
   const ctx = kit.createContext({ theme: "light" });
   const svg = embeddedEsp32().render(ctx);
   for (const { id } of embeddedEsp32.meta.pins) {
     const [px, py, pz] = pinAt(embeddedEsp32(), id);
-    assert.ok(pz >= 12, `${id}: the board is raised`);
-    const [x, y] = ctx.P(px, py, 0).map((v) => v.toFixed(2));
+    assert.equal(pz, 0, `${id}: connects at the lower end`);
+    const [x, y] = ctx.P(px, py, pz).map((v) => v.toFixed(2));
     assert.match(svg, new RegExp(`M${x} -?[\\d.]+L${x} ${y}`), `${id}: its leg reaches the ground`);
   }
   assert.equal(svg.match(/<path class="iso-legs" d="([^"]*)"/g).reduce((n, d) => n + d.split("M").length - 1, 0) / 2, 38, "2 x 19 legs");

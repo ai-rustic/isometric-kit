@@ -150,7 +150,7 @@ const PLUG = 6;
  * @param {number[]} o.to world [x, y, z]
  * @param {number} [o.lift] arch height (world z) at the middle; negative hangs down (default 12)
  * @param {string} [o.tone] colour family: red | blue | yellow | green | orange | purple | charcoal | … (default red)
- * @param {"ground"|"overlay"} [o.layer] above the solids by default
+ * @param {"ground"|"overlay"} [o.layer] above the solids by default; "ground" runs below them, e.g. to a pin under a board
  * @param {number[]} [o.steps]
  * @param {string} [o.id]
  * @param {string} [o.attrs]

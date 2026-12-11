@@ -109,13 +109,14 @@ try {
   check(drawingAudit.serviceLabels.length === 0, `pack drawings carry no embedded labels${drawingAudit.serviceLabels.length ? " -> " + drawingAudit.serviceLabels.join(", ") : ""}`);
 
   // 2b. Every key pin of an Embedded component can be seen: its own contact is the topmost shape at the pin.
+  // Only the pins marked `under` are covered by their own component, and each of those really is.
   const hiddenPins = await page.evaluate(async () => {
     const kit = await import("/src/index.js");
     const host = document.createElement("div");
     host.style.cssText = "position:fixed;left:0;top:0;width:960px;background:#fff;z-index:9999";
     document.body.appendChild(host);
     const hidden = [];
-    let seen = 0;
+    let seen = 0, under = 0;
     for (const [name, make] of Object.entries(kit.EMBEDDED_CATALOG)) {
       const item = make();
       const scene = kit.buildScene([item], { idPrefix: `pins-${name}`, padding: 10 });
@@ -123,17 +124,19 @@ try {
       const svg = host.querySelector("svg");
       svg.style.cssText = "display:block;width:720px;height:auto";
       const box = svg.getBoundingClientRect(), k = box.width / scene.width;
-      for (const { id } of item.pins) {
+      for (const { id, under: covered = false } of item.pins) {
         const [x, y] = scene.ctx.P(...kit.pinAt(item, id));
         const top = document.elementFromPoint(box.left + x * k, box.top + y * k);
-        if (top?.closest("[data-pin]")?.dataset.pin === id) seen++;
-        else hidden.push(`${name} ${id}`);
+        const visible = top?.closest("[data-pin]")?.dataset.pin === id;
+        if (visible === covered) hidden.push(`${name} ${id} is ${visible ? "visible but marked under" : "hidden"}`);
+        else if (covered) under++;
+        else seen++;
       }
     }
     host.remove();
-    return { hidden, seen };
+    return { hidden, seen, under };
   });
-  check(hiddenPins.seen > 0 && hiddenPins.hidden.length === 0, `every key pin is visible (${hiddenPins.seen})${hiddenPins.hidden.length ? " -> " + hiddenPins.hidden.slice(0, 8).join("; ") : ""}`);
+  check(hiddenPins.seen > 0 && hiddenPins.hidden.length === 0, `every key pin is visible (${hiddenPins.seen}) or marked as under its board (${hiddenPins.under})${hiddenPins.hidden.length ? " -> " + hiddenPins.hidden.slice(0, 8).join("; ") : ""}`);
 
   // 3. Occlusion: build a scene in random order; the nearer item must win the pixel where they overlap.
   const occlusion = await page.evaluate(async () => {

@@ -15,12 +15,15 @@ import { esc, polyPath } from "../../core/context.js";
 
 /**
  * `at` is relative to the centre of the item's footprint, at ground level.
- * @typedef {Readonly<{ id: string, kind: PinKind, at: readonly [number, number, number] }>} Pin
+ * `under` marks a pin that its own component hides from the viewer, e.g. the
+ * far row below a board: give a wire to it `layer: "ground"`, so it runs under
+ * the board instead of across it.
+ * @typedef {Readonly<{ id: string, kind: PinKind, at: readonly [number, number, number], under?: true }>} Pin
  */
 
 /** @typedef {"top" | "left" | "right" | "round"} ContactLook */
 
-/** @typedef {{ id: string | null, kind: PinKind, at: [number, number, number], look: ContactLook, size: number }} Contact */
+/** @typedef {{ id: string | null, kind: PinKind, at: [number, number, number], look: ContactLook, size: number, under: boolean }} Contact */
 
 /** @type {readonly PinKind[]} */
 export const PIN_KINDS = Object.freeze(["power", "ground", "signal", "passive"]);
@@ -36,15 +39,17 @@ export const PIN_KINDS = Object.freeze(["power", "ground", "signal", "passive"])
  * @param {PinKind} [o.kind] kind of the ids that `kinds` does not name
  * @param {ContactLook} [o.look] a square on a face, or a disc for a wire end
  * @param {number} [o.size] half the width of a contact
+ * @param {string[]} [o.under] ids that the component itself hides from the viewer
  * @returns {Contact[]}
  */
-export function row({ ids, from, step, kinds = {}, kind = "signal", look = "top", size = 1.3 }) {
+export function row({ ids, from, step, kinds = {}, kind = "signal", look = "top", size = 1.3, under = [] }) {
   return ids.map((id, n) => ({
     id,
     kind: kinds[id] ?? kind,
     at: /** @type {[number, number, number]} */ ([0, 1, 2].map((k) => from[k] + n * step[k])),
     look,
     size,
+    under: under.includes(id),
   }));
 }
 
@@ -81,7 +86,7 @@ export function contacts(rows) {
     seen.add(id);
   }
   return Object.freeze({
-    pins: Object.freeze(named.map(({ id, kind, at }) => Object.freeze({ id, kind, at: Object.freeze([...at]) }))),
+    pins: Object.freeze(named.map(({ id, kind, at, under }) => Object.freeze({ id, kind, at: Object.freeze([...at]), ...(under ? { under } : {}) }))),
     /** Draws every row, or only row `k`. */
     draw: (ctx, c, k) => (k == null ? rows.flat() : rows[k]).map((p) => {
       const path = `<path d="${polyPath(outline(ctx, c, p))}" ${ctx.paint({ fill: "metal-top", stroke: "ink", sw: 0.6 })}/>`;
