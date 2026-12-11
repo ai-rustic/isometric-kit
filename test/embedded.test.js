@@ -13,7 +13,11 @@ const {
 
 // The components of COMP-965 by group, in order: [id, name].
 const CATALOG = {
-  boards: [["esp32", "ESP32"]],
+  boards: [
+    ["arduino-uno", "Arduino Uno"], ["arduino-nano", "Arduino Nano"], ["esp32", "ESP32"], ["esp8266", "ESP8266"],
+    ["raspberry-pi-pico", "Raspberry Pi Pico"], ["raspberry-pi-5", "Raspberry Pi 5"], ["stm32-blue-pill", "STM32 Blue Pill"],
+    ["microcontroller-chip", "Microcontroller Chip"],
+  ],
   sensors: [["ultrasonic-sensor", "Ultrasonic Sensor"]],
   actuators: [],
   "displays-controls": [["led", "LED"]],
@@ -89,6 +93,7 @@ test("pins lie on the component, in straight rows, and no board is mirrored", ()
       const total = [0, 1, 2].map((k) => at[r.at(-1)][k] - at[r[0]][k]);
       for (let n = 1; n < r.length; n++) {
         const s = [0, 1, 2].map((k) => at[r[n]][k] - at[r[n - 1]][k]);
+        assert.ok(Math.hypot(...s) >= 1.9 - 1e-9, `${id}: ${r[n]} is too close to ${r[n - 1]}`);
         const dot = s.reduce((sum, v, k) => sum + v * total[k], 0);
         assert.ok(dot > 0.99 * Math.hypot(...s) * Math.hypot(...total), `${id}: ${r[n]} leaves its row`);
       }

@@ -4,7 +4,7 @@
  * units, an SVG fragment per call, the caller orders the parts back to front.
  */
 
-import { roundedBox, onFace } from "../../core/shapes.js";
+import { cylinder, onFace, polyhedron, roundedBox } from "../../core/shapes.js";
 import { box2 } from "../shared/parts.js";
 
 /**
@@ -46,3 +46,38 @@ export function lead(ctx, pts, w = 1.6) {
   const line = (stroke, sw) => `<path d="${d}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
   return line("ink", w + 1) + line("metal-top", w);
 }
+
+/** A flat plate with any convex outline: a board with cut corners, a turned chip. `pts` are [x, y] corners in order. */
+export function plate(ctx, { pts, z, h, material, sw }) {
+  const at = (zz) => pts.map(([x, y]) => [x, y, zz]);
+  const sides = pts.map(([x, y], i) => { const [X, Y] = pts[(i + 1) % pts.length]; return { pts: [[x, y, z], [X, Y, z], [X, Y, z + h], [x, y, z + h]] }; });
+  return polyhedron(ctx, { faces: [...sides, { pts: at(z + h) }], material, sw });
+}
+
+/**
+ * A square chip that sits turned on its board, with a dot at pin 1. Turned by
+ * 25°: at the true 45° its top would look like an upright box in this
+ * projection. (cx, cy) is its centre, r the distance to its corners.
+ */
+export function turnedChip(ctx, { cx, cy, z, r, h = 1.4, material = "panel" }) {
+  const at = (k, f) => { const a = ((20 + 90 * k) * Math.PI) / 180; return [cx + f * r * Math.cos(a), cy + f * r * Math.sin(a)]; };
+  const [u, v] = at(1, 0.6);
+  return plate(ctx, { pts: [0, 1, 2, 3].map((k) => at(k, 1)), z, h, material }) +
+    onFace(ctx, "top", u, v, z + h, `<circle r="0.7" ${ctx.paint({ fill: "metal-top", opacity: 0.7 })}/>`);
+}
+
+/** A flat black chip with metal legs on its two long sides. `n` legs per side, along y (`axis` "y") or x. */
+export function ic(ctx, { x, y, z, w, d, h = 1.8, n = 4, axis = "y", material = "panel" }) {
+  const len = axis === "y" ? d : w;
+  let marks = "";
+  for (let i = 0; i < n; i++) {
+    const s = (((i + 0.5) * len) / n).toFixed(2);
+    marks += axis === "y" ? `M-1.3 ${s}H${w + 1.3}` : `M${s} -1.3V${d + 1.3}`;
+  }
+  return onFace(ctx, "top", x, y, z, `<path d="${marks}" ${ctx.paint({ stroke: "metal-top", sw: 0.8, cap: "butt", scaling: true })}/>`) +
+    roundedBox(ctx, { x, y, z, w, d, h, r: 0.5, material });
+}
+
+/** A small push button: a metal case with a round cap. */
+export const button = (ctx, { x, y, z, w, d, h = 1.6, cap = "charcoal" }) =>
+  roundedBox(ctx, { x, y, z, w, d, h, r: 0.5, material: "metal" }) + cylinder(ctx, { cx: x + w / 2, cy: y + d / 2, z: z + h, r: Math.min(w, d) * 0.28, h: 0.9, material: cap, sw: 0.8 });

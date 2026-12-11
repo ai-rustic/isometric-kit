@@ -234,7 +234,7 @@ Contacts are listed in physical order. `/` separates two headers or edges. Kinds
 | STM32 Blue Pill | STM32F103C8T6 "Blue Pill", 2 × 20 pins | `C13`, `A0`, `A4`, `A5`, `A6`, `A7`, `RESET`, `3V3` p, `GND` g / `GND2` g, `5V` p, `B7`, `B6`, `A10`, `A9` | V [7]; no official maker document exists |
 | Microcontroller Chip | ATmega328P in 28-pin SPDIP | `RESET`, `PD0`, `PD1`, `PD2`, `VCC` p, `GND` g, `PB6`, `PB7` / `PC5`, `PC4`, `PC0`, `GND2` g, `AREF`, `AVCC` p, `PB5`, `PB4`, `PB3`, `PB2` | M [8] |
 
-The Pi 5 header follows pin numbers 1–39 and 2–40. In every table of this section, the second side of a two-sided part is listed in the same direction as the first, from the top of the source's top view. The Blue Pill source lists its two headers separately, so the facing of its rows is confirmed against a board photo before drawing. `AREF` is a reference input and is therefore `signal`.
+The Pi 5 header follows pin numbers 1–39 and 2–40. In every table of this section, the second side of a two-sided part is listed in the same direction as the first, from the top of the source's top view. The Blue Pill source lists its two headers separately; the board photos on the same page confirm that `VB` faces `3.3`. `AREF` is a reference input and is therefore `signal`.
 
 ### 6.2 Sensors
 
