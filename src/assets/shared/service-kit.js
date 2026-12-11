@@ -13,6 +13,9 @@
  * Catalog data is on `.meta`; `.art` holds the drawing, so another pack can
  * reuse it.
  *
+ * A hardware pack (electronic parts, ...) uses the same helpers: `noun` names
+ * its entries, and `hardware` adds the real part, search keywords and pins.
+ *
  * Each service is one solid that stands on the ground. No base, label, badge
  * or status tag: the service name lives outside the drawing.
  */
@@ -42,6 +45,7 @@ export const SPAN = 56;
  * @property {{ x: number, y: number, z: number, w: number, d: number, h: number }} box
  * @property {(ctx: any) => string} shadow
  * @property {(ctx: any) => string} render
+ * @property {readonly import("./pins.js").Pin[]} [pins] hardware packs: connection points, see `pinAt`
  */
 
 /**
@@ -61,14 +65,26 @@ export const SPAN = 56;
  */
 
 /**
+ * Catalog data of a hardware component: `part` is the real part the pins follow.
+ * @typedef {ServiceMeta & Readonly<{ part: string, keywords: readonly string[], pins: readonly import("./pins.js").Pin[] }>} ComponentMeta
+ */
+
+/**
+ * @typedef {{ (o?: ServiceItemOptions): ServiceSceneItem & { pins: readonly import("./pins.js").Pin[] }, meta: ComponentMeta, art: ServiceArt }} ComponentFactory
+ */
+
+/**
  * @param {object} p
  * @param {string} p.provider short key, e.g. "azure"; used in SVG attributes and item kinds
  * @param {string} p.label provider name for error messages
  * @param {(key:string)=>{key:string}} p.groupOf group lookup; throws on an unknown key
  * @param {boolean} [p.sources] record on `meta.source` where each drawing comes from,
  *   and require an English description (`descEn`)
+ * @param {string} [p.noun] what one entry is called in SVG attributes, item kinds and errors
+ * @param {boolean} [p.hardware] entries are real parts: require `part`, `keywords` and `pins`
+ *   (`[]` when there are none) and put them on `meta`, and the pins on the item
  */
-export function serviceKit({ provider, label, groupOf, sources = false }) {
+export function serviceKit({ provider, label, groupOf, sources = false, noun = "service", hardware = false }) {
   /**
    * The scene item of one service.
    * @param {object} o
@@ -80,25 +96,27 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
    * @param {number} [o.x] @param {number} [o.y] world position of the back corner
    * @param {string} [o.id] item id
    * @param {string} [o.attrs] extra attributes on the item group
+   * @param {readonly import("./pins.js").Pin[]} [o.pins] connection points (hardware packs)
    */
   function item(o) {
     const x = o.x ?? 0, y = o.y ?? 0, s = SPAN;
     const g = groupOf(o.group);
     const c = { x: x + s / 2, y: y + s / 2, z: 0 };
-    const data = `data-${provider}-group="${esc(g.key)}"${o.serviceId ? ` data-${provider}-service="${esc(o.serviceId)}"` : ""}`;
+    const data = `data-${provider}-group="${esc(g.key)}"${o.serviceId ? ` data-${provider}-${noun}="${esc(o.serviceId)}"` : ""}`;
     return {
-      kind: `${provider}-service`,
+      kind: `${provider}-${noun}`,
       id: o.id,
       attrs: [data, o.attrs].filter(Boolean).join(" "),
       box: { x, y, z: 0, w: s, d: s, h: o.propH ?? 30 },
       shadow: (ctx) => groundShadow(ctx, { x: x + 6, y: y + 6, w: s - 12, d: s - 12, r: 6, grow: 5 }),
       render: (ctx) => o.prop(ctx, c),
+      ...(hardware ? { pins: o.pins } : {}),
     };
   }
 
   const need = (def, keys) => {
-    for (const k of sources ? [...keys, "descEn"] : keys) {
-      if (!def[k]) throw new Error(`${label} service ${def.id ?? "?"}: missing ${k}`);
+    for (const k of [...keys, ...(sources ? ["descEn"] : []), ...(hardware ? ["part", "keywords", "pins"] : [])]) {
+      if (!def[k] || (k === "keywords" && !def[k].length)) throw new Error(`${label} ${noun} ${def.id ?? "?"}: missing ${k}`);
     }
     groupOf(def.group);
   };
@@ -119,10 +137,11 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
    */
   function build(def, art, level, from) {
     /** @param {ServiceItemOptions} [o] */
-    const make = (o = {}) => item({ ...o, group: def.group, prop: art.prop, propH: art.propH, serviceId: def.id });
+    const make = (o = {}) => item({ ...o, group: def.group, prop: art.prop, propH: art.propH, serviceId: def.id, pins: def.pins });
     make.meta = Object.freeze({
       id: def.id, group: def.group, name: def.name, desc: def.desc, refersTo: null,
       ...(sources ? { descEn: def.descEn, source: sourceOf(level, from) } : {}),
+      ...(hardware ? { part: def.part, keywords: Object.freeze([...def.keywords]), pins: def.pins } : {}),
     });
     make.art = Object.freeze({ provider, prop: art.prop, propH: art.propH });
     return make;
@@ -138,6 +157,9 @@ export function serviceKit({ provider, label, groupOf, sources = false }) {
    * @param {(ctx: any, c: { x: number, y: number, z: number }) => string} def.prop prop drawer `(ctx, c) => svg`
    * @param {number} [def.propH] prop height
    * @param {ServiceFactory} [def.from] the service this drawing was adapted from
+   * @param {string} [def.part] the real part (hardware packs)
+   * @param {readonly string[]} [def.keywords] common part numbers and search words (hardware packs)
+   * @param {readonly import("./pins.js").Pin[]} [def.pins] from `contacts()` (hardware packs)
    * @returns {ServiceFactory}
    */
   function service(def) {
