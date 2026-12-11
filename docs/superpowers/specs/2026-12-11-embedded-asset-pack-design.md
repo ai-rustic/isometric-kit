@@ -116,7 +116,7 @@ The contact is drawn symmetrically around its point. Its centre on screen is the
 
 ### 4.5 Visibility and orientation rules
 
-- Every key pin lies on a surface the viewer can see (top, left or right), and no part of the same component covers it. Down-facing leads are bent outwards or end in a visible header.
+- Every key pin lies on a surface the viewer can see (top, left or right), and no part of the same component covers it. Parts with a pin header or legs on their lower edge stand on them: the legs run straight down and their ends stay visible on the ground (owner's choice, 2026-12-11).
 - A top-view pinout maps directly to the top face: source right = `+x`, source down = `+y`. No mirroring. A front view maps to the `+y` face with source right = `+x`.
 - Header pitch is at least 1.9 world units, which keeps neighbouring contacts separate. This is the pitch of an Arduino Uno scaled to the footprint.
 

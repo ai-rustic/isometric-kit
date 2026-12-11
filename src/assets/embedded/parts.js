@@ -5,7 +5,7 @@
  */
 
 import { roundedBox, onFace } from "../../core/shapes.js";
-import { box2, path3 } from "../shared/parts.js";
+import { box2 } from "../shared/parts.js";
 
 /** A bare circuit board lying flat. */
 export const pcb = (ctx, { x, y, z, w, d, h = 2.4, r = 1.5, material }) => roundedBox(ctx, { x, y, z, w, d, h, r, material });
@@ -24,5 +24,12 @@ export function usb(ctx, { x, y, z, w, d, h, side }) {
     (side === "left" ? onFace(ctx, "left", x, y + d, z + h, slot) : onFace(ctx, "right", x + w, y + d, z + h, slot));
 }
 
-/** A metal wire through world points: the leg or lead of a part. */
-export const lead = (ctx, pts, w = 1.6) => path3(ctx, pts, { sw: w + 1.4 }) + path3(ctx, pts, { color: "metal-top", sw: w });
+/**
+ * A metal wire through world points: the leg or lead of a part. Its width `w`
+ * grows with the drawing, so it keeps matching the contact at its end.
+ */
+export function lead(ctx, pts, w = 1.6) {
+  const d = `M${pts.map((p) => ctx.P(...p).map((v) => v.toFixed(2)).join(" ")).join("L")}`;
+  const line = (stroke, sw) => `<path d="${d}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
+  return line("ink", w + 1) + line("metal-top", w);
+}

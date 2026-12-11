@@ -140,3 +140,15 @@ test("a sensor, a board and a cloud share one scene, and the arrow on the pins s
   ], { idPrefix: "t" });
   assert.ok(svg.indexOf("iso-arrow") > svg.lastIndexOf("data-pin="));
 });
+
+test("the legs of the ultrasonic sensor run straight down to the ground", () => {
+  const ctx = kit.createContext({ theme: "light" });
+  const svg = embeddedUltrasonicSensor().render(ctx);
+  for (const { id, at } of embeddedUltrasonicSensor.meta.pins) {
+    assert.equal(at[2], 0, `${id} ends on the ground`);
+    const [x, y] = ctx.P(...pinAt(embeddedUltrasonicSensor(), id)).map((v) => v.toFixed(2));
+    const leg = svg.match(new RegExp(`<path d="M${x} -?[\\d.]+L${x} ${y}"[^>]*>`));
+    assert.ok(leg, `${id}: the leg is vertical`);
+    assert.doesNotMatch(leg[0], /non-scaling-stroke/, `${id}: the leg grows with the drawing`);
+  }
+});

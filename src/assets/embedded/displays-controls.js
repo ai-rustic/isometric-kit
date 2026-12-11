@@ -18,7 +18,7 @@ const f2 = (n) => n.toFixed(2);
 
 // 5 mm LED: the short leg is the cathode.
 const LED = contacts([
-  row({ ids: ["Anode", "Cathode"], from: [6, 0, 0], step: [-12, 0, 4], kind: "passive", look: "round", size: 1.8 }),
+  row({ ids: ["Anode", "Cathode"], from: [6, 0, 0], step: [-12, 0, 4], kind: "passive", look: "round", size: 1.45 }),
 ]);
 
 /* ---------- props ---------- */
