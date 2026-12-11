@@ -5,10 +5,10 @@
  * gives the world point of a pin, so an `arrow()` can end exactly on it.
  *
  * Trademark notice: Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a
- * trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are trademarks of
- * Espressif Systems (Shanghai) Co., Ltd. STM32 is a trademark of
- * STMicroelectronics International N.V. or its affiliates. All other product
- * names and brands are property of their respective owners. These assets are
+ * trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or
+ * trademarks of Espressif Systems (Shanghai) Co., Ltd. STM32 is a name or
+ * trademark of STMicroelectronics or its affiliates. All other product names
+ * and brands are property of their respective owners. These assets are
  * original procedural illustrations; they contain no vendor logo and are not
  * affiliated with or endorsed by any trademark holder.
  */

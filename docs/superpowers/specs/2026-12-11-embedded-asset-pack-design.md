@@ -1,7 +1,6 @@
 # Embedded asset pack — design
 
-> Issue: COMP-965 · Date: 2026-12-11 · Status: waiting for approval
-> Scope of this document: design only. No code or drawing exists yet.
+> Issue: COMP-965 · Date: 2026-12-11 · Status: approved and built
 
 ## 1. Goal
 
@@ -73,7 +72,7 @@ Splitting `signal` into digital, analog, PWM or I²C is rejected: most controlle
 Positioned items carry their pins, and one new function returns the world position:
 
 ```js
-import { toSVG, arrow, cloud, embeddedUltrasonicSensor, embeddedEsp32, pinAt } from "@ai-rustic/isometric-kit";
+import { toSVG, wire, cloud, embeddedUltrasonicSensor, embeddedEsp32, pinAt } from "@ai-rustic/isometric-kit";
 
 const sensor = embeddedUltrasonicSensor({ x: 0, y: 0 });
 const board = embeddedEsp32({ x: 130, y: 0 });
@@ -82,7 +81,7 @@ toSVG([
   sensor,
   board,
   cloud({ x: 260, y: 0 }),
-  arrow({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18"), lift: 12, gap: 3, layer: "overlay" }),
+  wire({ from: pinAt(sensor, "Echo"), to: pinAt(board, "IO18") }),
 ]);
 ```
 
@@ -103,16 +102,16 @@ A component declares its contacts once:
 
 ```js
 const ECHO = contacts([
-  row({ ids: ["Vcc", "Trig", "Echo", "GND"], from: [-9, 14, 3], step: [6, 0, 0], kinds: { Vcc: "power", GND: "ground" } }),
+  row({ ids: ["Vcc", "Trig", "Echo", "GND"], from: [-9, 0, 0], step: [6, 0, 0], kinds: { Vcc: "power", GND: "ground" } }),
 ]);
 ```
 
-(The numbers are illustrative.) `row()` places contacts at equal steps and gives `signal` to ids that `kinds` does not name. It takes an optional `key` list for long headers. `contacts()` returns `{ pins, draw(ctx, c) }`:
+(The numbers are illustrative.) `row()` places contacts at equal steps and gives `signal` to ids that `kinds` does not name. In a long header, `null` stands for a contact that is drawn but has no data. `contacts()` returns `{ pins, draw(ctx, c) }`:
 
 - `pins` goes into the component's definition.
 - `draw` paints a metal contact at every position. A key pin is wrapped in `<g data-pin="Echo">`.
 
-The contact is drawn symmetrically around its point. Its centre on screen is therefore the pin position, so a test can compare the two. A prop never paints a key contact by hand.
+The contact is drawn symmetrically around its point. Its centre on screen is therefore the pin position, so a test can compare the two. A prop never paints a key contact by hand. It draws contacts right after the surface that carries them, before taller parts, so that a hidden pin is really hidden and the check can find it.
 
 ### 4.5 Visibility and orientation rules
 
@@ -450,7 +449,7 @@ The recipe goes into the Embedded flow document. No generator, template folder o
 - **README.** Pack description, the sensor-to-cloud example, import paths and counts.
 - **Flow documents.** New `docs/flows/embedded-component-assets.md` and an index row. They cover the steps, the pin rules, the recipe and the limitations.
 - **Package metadata.** Description and keywords mention embedded and electronics.
-- **Trademark notice** in the README, the showcase popover and the pack's `index.js`. It names Arduino, Raspberry Pi, Espressif (ESP32, ESP8266) and STMicroelectronics (STM32) and their owners, keeps the general clause for all other names, and states that the drawings are original and not endorsed. The wording is checked against each owner's trademark page during implementation.
+- **Trademark notice** in the README, the showcase popover and the pack's `index.js`. It names Arduino, Raspberry Pi, Espressif (ESP32, ESP8266) and STMicroelectronics (STM32), keeps the general clause for all other names, and states that the drawings are original and not endorsed. The owners of Arduino and Raspberry Pi were confirmed on their trademark pages on 2026-12-11. No such page could be read for Espressif and STMicroelectronics, so their notice says "names or trademarks of".
 
 ## 10. Verification
 

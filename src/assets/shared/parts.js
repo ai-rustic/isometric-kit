@@ -1,5 +1,5 @@
 /**
- * Shapes shared by every service pack (AWS, Azure, ...): people, screens,
+ * Shapes shared by every asset pack (AWS, Azure, Embedded, ...): people, screens,
  * clouds, gears, locks and other recurring motifs. `props.js` holds the
  * basic blocks; this file builds on them.
  *

@@ -1,5 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
 import * as kit from "../src/index.js";
 import { EMBEDDED_PINS } from "./fixtures/embedded-pins.js";
 import { drawing } from "./helpers/drawing.js";
@@ -194,4 +195,22 @@ test("the ESP32 stands on its two pin rows, and every connection point is the lo
 test("exactly one component has no pins: the breadboard", () => {
   assert.deepEqual(EMBEDDED_COMPONENTS.filter((m) => !m.meta.pins.length).map(idOf), ["breadboard"]);
   assert.throws(() => pinAt(kit.embeddedBreadboard(), "+"), /has no pins/);
+});
+
+test("everything written for the Embedded pack is in English", () => {
+  // Letters that only Vietnamese uses, as code points so that this file passes its own check.
+  const ranges = [[0x102, 0x103], [0x110, 0x111], [0x128, 0x129], [0x168, 0x169], [0x1a0, 0x1a1], [0x1af, 0x1b0], [0x1ea0, 0x1ef9]];
+  const vietnamese = new RegExp(`[${ranges.map(([a, b]) => `\\u{${a.toString(16)}}-\\u{${b.toString(16)}}`).join("")}]`, "u");
+  assert.match(String.fromCodePoint(0x1ec7), vietnamese);
+  const root = new URL("../", import.meta.url);
+  const files = [
+    ...readdirSync(new URL("src/assets/embedded/", root)).map((f) => `src/assets/embedded/${f}`),
+    "src/assets/shared/pins.js", "src/assets/annotations.js", "scripts/contact-sheet.mjs",
+    "test/embedded.test.js", "test/pins.test.js", "test/wire.test.js", "test/service-kit.test.js", "test/fixtures/embedded-pins.js",
+    "docs/flows/embedded-component-assets.md",
+    "docs/superpowers/specs/2026-12-11-embedded-asset-pack-design.md", "docs/superpowers/plans/2026-12-11-embedded-asset-pack.md",
+  ];
+  assert.ok(files.length > 20);
+  for (const f of files) assert.doesNotMatch(readFileSync(new URL(f, root), "utf8"), vietnamese, f);
+  for (const { meta } of EMBEDDED_COMPONENTS) assert.doesNotMatch(JSON.stringify(meta), vietnamese, meta.id);
 });
