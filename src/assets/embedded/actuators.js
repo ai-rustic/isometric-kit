@@ -37,7 +37,7 @@ const RELAY = contacts([
   row({ ids: ["VCC", "GND", "IN"], from: [-24, -4.6, 9.4], step: [0, 4.6, 0], kinds: RAILS, look: "round", size: 1.1 }),
   row({ ids: ["NO", "COM", "NC"], from: [22.4, -5.4, 10], step: [0, 5.4, 0], kind: "passive", look: "round" }),
 ]);
-const PUMP = contacts([row({ ids: ["+", "-"], from: [5, 26.5, 1], step: [7, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);
+const PUMP = contacts([row({ ids: ["+", "-"], from: [-24, 26.5, 1], step: [6.4, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);
 
 /* ---------- props ---------- */
 
@@ -136,24 +136,29 @@ function relayProp(ctx, c) {
 }
 
 function pumpProp(ctx, c) {
-  // A small round pump with a hose on its side, water running out of the hose: it lifts water to the plants.
-  const { x, y, z } = c, px = x - 4, py = y - 6;
-  let out = cylinder(ctx, { cx: px, cy: py, z, r: 15, h: 5, material: "panel" });
-  for (let k = 0; k < 6; k++) { const a = ((k * 24 - 14) * Math.PI) / 180; const [u, v] = [px + 15 * Math.cos(a), py + 15 * Math.sin(a)]; out += path3(ctx, [[u, v, z + 1], [u, v, z + 4]], { color: "metal-top", sw: 1.2, opacity: 0.6 }); }
-  out += cylinder(ctx, { cx: px, cy: py, z: z + 5, r: 13, h: 17, material: "paperwhite" });
-  out += cylinder(ctx, { cx: px, cy: py, z: z + 22, r: 13, h: 3, material: "blue" });
-  out += cylinder(ctx, { cx: px, cy: py, z: z + 25, r: 4.4, h: 3, material: "blue" });
-  // The hose: up out of the lid, over and down to the right.
-  const hose = [[px, py, z + 28], ...bend([px, py, z + 34], [px, py, z + 47], [px + 13, py, z + 45]), ...bend([px + 13, py, z + 45], [px + 25, py, z + 44], [px + 26, py, z + 33])];
-  out += cord(ctx, hose, "teal-top", 5);
-  const drop = (zz, r) => { const [sx, sy] = ctx.P(px + 26, py, zz); return `<path d="M${f2(sx)} ${f2(sy - r * 2)}C${f2(sx + r * 0.4)} ${f2(sy - r)} ${f2(sx + r)} ${f2(sy - r * 0.4)} ${f2(sx + r)} ${f2(sy + r * 0.2)}A${r} ${r} 0 0 1 ${f2(sx - r)} ${f2(sy + r * 0.2)}C${f2(sx - r)} ${f2(sy - r * 0.4)} ${f2(sx - r * 0.4)} ${f2(sy - r)} ${f2(sx)} ${f2(sy - r * 2)}Z" ${ctx.paint({ fill: "aws-storage-top", stroke: "ink", sw: 1.2 })}/>`; };
-  out += onFace(ctx, "top", px + 26, py, z, `<ellipse rx="5.6" ry="5" ${ctx.paint({ fill: "aws-storage-top", stroke: "ink", sw: 1 })}/><ellipse rx="2.6" ry="2.2" ${ctx.paint({ stroke: "#ffffff", sw: 1, opacity: 0.6 })}/>`);
-  out += drop(z + 22, 3.6) + drop(z + 10, 2.6);
+  // A small pump lying on its side: a round motor behind a drop-shaped cap. Water goes in through the six holes and out through the hose on top.
+  const { x, y, z } = c, px = x + 1, R = 12.4, oz = z + 13.6, front = y + 12, tip = [px + 4, oz + 22.5], r = 6.2;
+  // The cable leaves the back of the motor, comes round the far side and ends in two bare wires.
+  const a = [px - 4, y - 23, z + 7], m = [x - 24, y - 12, z + 1.8], s = [x - 21.5, y + 13, z + 1.8];
+  let out = cord(ctx, [...bend(a, [x - 22, y - 25, z + 2], m), ...bend(m, [x - 25.4, y + 2, z + 1.8], s)], "charcoal-top", 3.4);
   ["red-top", "panel-top"].forEach((tone, i) => {
-    const e = PUMP.points[i], a = [px + 5 + i * 3, py + 12.4 - i * 1.4, z + 9], b = [x + e[0], y + e[1] - 3, z + e[2]];
-    out += cord(ctx, bend(a, [a[0] + 2, a[1] + 8, z + 2], b), tone, 2) + cord(ctx, [b, [x + e[0], y + e[1], z + e[2]]], "metal-top", 1.2);
+    const e = PUMP.points[i], b = [x + e[0], y + e[1] - 3, z + e[2]];
+    out += cord(ctx, bend(s, [(s[0] + b[0]) / 2, s[1] + 4, z + 1.6], b), tone, 1.8) + cord(ctx, [b, [x + e[0], y + e[1], z + e[2]]], "metal-top", 1.2);
   });
-  return out + PUMP.draw(ctx, c);
+  out += PUMP.draw(ctx, c);
+  // The hose, pushed over the outlet: back along the motor, then down to the ground behind it.
+  const hose = [...bend([tip[0], y - 3, tip[1]], [tip[0], y - 24, tip[1]], [x + 15, y - 24, tip[1] - 8]), ...bend([x + 15, y - 24, tip[1] - 8], [x + 24.6, y - 24, z + 22], [x + 24.6, y - 22, z + 4])];
+  const body = slab(ctx, { y: y - 23, t: 30, material: "stone", pts: circle(px, oz, R, 44), smooth: true }) + slab(ctx, { y: y + 2, t: 5, material: "stone", pts: circle(px, oz, R + 0.7, 44), smooth: true });
+  out += body + cord(ctx, hose, "aws-business-apps-top", 7);
+  out += `<g class="iso-outlet">${slab(ctx, { y: y - 5, t: 12, material: "stone", pts: circle(tip[0], tip[1], 3.2, 24), smooth: true })}</g>`;
+  // The cap: a big and a small circle joined by two straight edges.
+  const [dx, dz] = [tip[0] - px, tip[1] - oz], len = Math.hypot(dx, dz), big = R + 1.2, turn = Math.atan2(dz, dx), open = Math.acos((big - r) / len);
+  const arc = (cx, cz, rr, from, to, n) => Array.from({ length: n + 1 }, (_, k) => { const t = from + ((to - from) * k) / n; return [cx + rr * Math.cos(t), cz + rr * Math.sin(t)]; });
+  out += slab(ctx, { y: y + 7, t: front - y - 7, material: "stone", pts: [...arc(px, oz, big, turn + open, turn - open + 2 * Math.PI, 40), ...arc(tip[0], tip[1], r, turn - open, turn + open, 18)], smooth: true });
+  const at = (u, v) => [u - (px - big), oz + big - v];
+  const holes = Array.from({ length: 6 }, (_, k) => { const t = (k * Math.PI) / 3 + 0.3, [u, v] = at(px + 5.4 * Math.cos(t), oz + 5.4 * Math.sin(t)); return `<circle class="iso-inlet" cx="${f2(u)}" cy="${f2(v)}" r="1.7" ${ctx.paint({ fill: "charcoal-top", stroke: "ink", sw: 0.7 })}/>`; }).join("");
+  const pegs = [[tip[0], tip[1]], [px - 8, oz - 7], [px + 9, oz - 6]].map(([u, v]) => dot(ctx, ...at(u, v), 1.3, "paperwhite-top", 0.7)).join("");
+  return out + onFace(ctx, "left", px - big, front, oz + big, dot(ctx, big, big, 8.4, "paperwhite-left", 0.9) + holes + dot(ctx, big, big, 2.1, "metal-top", 0.8) + dot(ctx, big, big, 0.9, "charcoal-top", 0.4) + pegs);
 }
 
 /* ---------- components ---------- */
@@ -186,7 +191,7 @@ export const embeddedRelayModule = component({
 export const embeddedWaterPump = component({
   id: "water-pump", name: "Water Pump", desc: "Moves water through a tube", part: "Submersible 3 V DC pump",
   keywords: ["pump", "water", "submersible", "irrigation"],
-  pins: PUMP.pins, prop: pumpProp, propH: 49,
+  pins: PUMP.pins, prop: pumpProp, propH: 43,
 });
 
 /** The Actuators components, in catalog order. */

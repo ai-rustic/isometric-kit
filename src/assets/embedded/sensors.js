@@ -35,7 +35,7 @@ const GAS = legRow(["VCC", "GND", "DOUT", "AOUT"], -8.1, 14, 5.4);
 const SOIL = contacts([row({ ids: ["GND", "VCC", "AOUT"], from: [-10.6, 2.2, 44], step: [4.6, 0, 0], kinds: RAILS, size: 1 })]);
 const IMU = legRow(["VCC", "GND", "SCL", "SDA", "XDA", "XCL", "AD0", "INT"], -17.5, 13, 5);
 // The end of the 15-way ribbon cable: one connector, so one pin.
-const CAMERA = contacts([row({ ids: ["CSI"], from: [0, 24.4, 1.4], step: [0, 0, 0], size: 1.8 })]);
+const CAMERA = contacts([row({ ids: ["CSI"], from: [0, 23.8, 1.2], step: [0, 0, 0], size: 1.8 })]);
 
 /* ---------- props ---------- */
 
@@ -153,24 +153,29 @@ function imuProp(ctx, c) {
 }
 
 function cameraProp(ctx, c) {
-  // A tiny board with one round lens, its flat ribbon cable running forward: pictures go straight to the computer.
-  const { x, y, z } = c, f = y - 8, w = 34, h = 36, low = z + 2, R = 8.4, oz = low + 21;
-  const strip = (pts, fill) => `<path d="M${pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L")}Z" ${ctx.paint({ fill, stroke: "ink", sw: 1.1 })}/>`;
-  let out = panel(ctx, {
+  // A small square board with a lens in its middle, held up by the flat cable that leaves its lower edge: pictures go straight to the computer.
+  const { x, y, z } = c, w = 36, h = 34, low = z + 15, f = y - 9, oz = low + 18;
+  const strip = (pts, fill, stroke = "ink") => `<path d="M${pts.map((p) => ctx.P(...p).map(f2).join(" ")).join("L")}Z" ${ctx.paint({ fill, stroke, sw: stroke === "ink" ? 1.1 : 0.6 })}/>`;
+  // The cable: straight down from the board, round a soft bend, then flat along the ground.
+  const half = 11, bent = Array.from({ length: 9 }, (_, k) => { const a = (k * Math.PI) / 16; return [f - 1 + 7 * (1 - Math.cos(a)), z + 8 - 6.8 * Math.sin(a)]; });
+  const run = [[f - 1, low + 1], ...bent, [y + 27, z + 1.2]], at = (s, [v, zz]) => [x + s * half, v, zz];
+  const band = (pts, fill, stroke) => strip([...pts.map((p) => at(-1, p)), ...pts.slice().reverse().map((p) => at(1, p))], fill, stroke);
+  let cable = band(run, "paperwhite-left") + band(run.slice(-2), "paperwhite-top", "paperwhite-top");
+  for (let k = 1; k < 8; k++) cable += `<path d="M${run.map(([v, zz]) => ctx.P(x - half + (k * half) / 4, v, zz).map(f2).join(" ")).join("L")}" ${ctx.paint({ stroke: "ink", sw: 0.7, opacity: 0.22 })}/>`;
+  cable += band([[y + 20.4, z + 1.2], [y + 27, z + 1.2]], "aws-migration-top") + band(run, "none");
+  let out = `<g class="iso-cable">${cable}</g>` + CAMERA.draw(ctx, c);
+  out += `<g class="iso-board">${panel(ctx, {
     x: x - w / 2, y: f - 2.4, z: low, w, h, t: 2.4, material: "green",
-    draw: (W, H) => [[3.2, 3.2], [W - 3.2, 3.2], [3.2, H - 12], [W - 3.2, H - 12]].map(([u, v]) => dot(ctx, u, v, 1.6, "paperwhite-top", 0.7)).join("") + box2(ctx, W - 9, 8, 3, 2, "yellow-top") + box2(ctx, 6, 8, 2.4, 3, "metal-top"),
-  });
-  out += roundedBox(ctx, { x: x - 9, y: f, z: oz - 9, w: 18, d: 5, h: 18, r: 1, material: "charcoal" });
-  out += slab(ctx, { y: f + 5, t: 6, material: "charcoal", pts: circle(x, oz, R, 36), smooth: true });
-  out += onFace(ctx, "left", x - R, f + 11, oz + R, dot(ctx, R, R, 6, "panel-right", 0.9) + dot(ctx, R, R, 3.8, "blue-top", 0.9) + `<path d="M${R - 2.2} ${R - 0.6}A2.4 2.4 0 0 1 ${R - 0.2} ${R - 2.3}" ${ctx.paint({ stroke: "#ffffff", sw: 1.4, opacity: 0.85 })}/>`);
-  // The ribbon: out of the socket, down, and flat along the ground.
-  out += roundedBox(ctx, { x: x - 11, y: f, z: low + 1, w: 22, d: 3.6, h: 4.4, r: 0.4, material: "stone" });
-  const a = x - 8.6, b = x + 8.6, y0 = f + 3.6, y1 = y + 8, y2 = y + 27;
-  out += strip([[a, y0, low + 3.6], [b, y0, low + 3.6], [b, y1, z + 1.4], [a, y1, z + 1.4]], "paperwhite-left");
-  out += strip([[a, y1, z + 1.4], [b, y1, z + 1.4], [b, y2, z + 1.4], [a, y2, z + 1.4]], "paperwhite-top");
-  out += strip([[a, y2 - 5.4, z + 1.4], [b, y2 - 5.4, z + 1.4], [b, y2, z + 1.4], [a, y2, z + 1.4]], "aws-migration-top");
-  out += onFace(ctx, "top", a, y1, z + 1.4, line2(ctx, [3, 5.8, 8.6, 11.4, 14.2].map((u) => `M${u} 0.6V12.8`).join(""), "ink", 0.6, 0.3));
-  return out + CAMERA.draw(ctx, c);
+    draw: (W, H) => [[3.6, 3.6], [W - 3.6, 3.6], [3.6, H - 12], [W - 3.6, H - 12]].map(([u, v]) => dot(ctx, u, v, 2.4, "yellow-top", 0.7) + dot(ctx, u, v, 1.3, "paperwhite-top", 0.6)).join("") +
+      box2(ctx, 11, 2, 3, 1.8, "metal-top") + box2(ctx, 16, 2, 2, 1.8, "yellow-top") + box2(ctx, 6, H - 5, 24, 3.4, "charcoal-top", { rx: 0.5, sw: 0.8 }),
+  })}</g>`;
+  // The square camera body and, on it, the short round lens.
+  const R = 5.6;
+  let lens = roundedBox(ctx, { x: x - 8.5, y: f, z: oz - 8.5, w: 17, d: 3.6, h: 17, r: 0.8, material: "charcoal" });
+  lens += onFace(ctx, "left", x - 8.5, f + 3.6, oz + 8.5, `<rect x="1.6" y="1.6" width="13.8" height="13.8" rx="1.2" ${ctx.paint({ stroke: "metal-top", sw: 0.8, opacity: 0.45 })}/>`);
+  lens += slab(ctx, { y: f + 3.6, t: 2.4, material: "charcoal", pts: circle(x, oz, R, 36), smooth: true });
+  lens += onFace(ctx, "left", x - R, f + 6, oz + R, dot(ctx, R, R, 4, "panel-right", 0.9) + dot(ctx, R, R, 2.7, "blue-top", 0.9) + `<path d="M${R - 1.5} ${R - 0.3}A1.6 1.6 0 0 1 ${R - 0.1} ${R - 1.6}" ${ctx.paint({ stroke: "#ffffff", sw: 1.3, opacity: 0.9 })}/>`);
+  return out + `<g class="iso-lens">${lens}</g>`;
 }
 
 /* ---------- components ---------- */
@@ -213,7 +218,7 @@ export const embeddedAccelerometerImu = component({
 export const embeddedCameraModule = component({
   id: "camera-module", name: "Camera Module", desc: "Captures photos and video", part: "Raspberry Pi Camera Module 3",
   keywords: ["camera", "csi", "imx708", "raspberry pi", "video"],
-  pins: CAMERA.pins, prop: cameraProp, propH: 39,
+  pins: CAMERA.pins, prop: cameraProp, propH: 50,
 });
 
 /** The Sensors components, in catalog order. */

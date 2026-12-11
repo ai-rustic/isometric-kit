@@ -182,3 +182,22 @@ export function tubeX(ctx, { x0, x1, cy, cz, r, material, sw }) {
     `<path d="${path([...run(x0, -45, 135), ...run(x1, 135, 315)])}Z" ${ctx.paint({ stroke: "ink", sw })}/>` +
     `<path d="${path(run(x1, 0, 360))}Z" ${ctx.paint({ fill: `${material}-right`, stroke: "ink", sw })}/>`;
 }
+
+/**
+ * One smooth round body lying along x, its radius given by `radius(u)` for u
+ * from x0 to x1: a resistor. `rings` are painted on it: [from, to, material].
+ * Its right end, from `cap` on, faces the viewer.
+ */
+export function turnedX(ctx, { cx, cy, cz, x0, x1, cap = x1, radius, material, rings = [] }) {
+  const at = (u, deg) => { const a = (deg * Math.PI) / 180, r = radius(u); return ctx.P(cx + u, cy + r * Math.cos(a), cz + r * Math.sin(a)).map(f2).join(" "); };
+  const along = (a, b) => Array.from({ length: 25 }, (_, k) => a + ((b - a) * k) / 24);
+  // Every cross-section is the same tilted ellipse: all of them together are the body.
+  const n = 40, sections = Array.from({ length: n + 1 }, (_, k) => {
+    const u = x0 + ((x1 - x0) * k) / n, [sx, sy] = ctx.P(cx + u, cy, cz), r = Math.max(0.01, radius(u));
+    return `<ellipse cx="${f2(sx)}" cy="${f2(sy)}" rx="${f2(r * 0.7071)}" ry="${f2(r * 1.2247)}" transform="rotate(30 ${f2(sx)} ${f2(sy)})" vector-effect="non-scaling-stroke"/>`;
+  }).join("");
+  const strip = (us, a, b, tone) => `<path d="M${us.map((u) => at(u, a)).join("L")}L${along(a, b).map((deg) => at(us.at(-1), deg)).join("L")}L${us.slice().reverse().map((u) => at(u, b)).join("L")}L${along(b, a).map((deg) => at(us[0], deg)).join("L")}Z" ${ctx.paint({ fill: tone })}/>`;
+  const shaded = (us, m) => strip(us, -45, 12, `${m}-right`) + strip(us, 12, 70, `${m}-left`) + strip(us, 70, 135, `${m}-top`);
+  return `<g ${ctx.paint({ fill: "ink", stroke: "ink", sw: 2.8 })}>${sections}</g><g ${ctx.paint({ fill: `${material}-right` })}>${sections}</g>` + shaded(along(x0, cap), material) +
+    rings.map(([a, b, m]) => `<g class="iso-ring">${shaded(along(a, b), m)}</g>`).join("");
+}

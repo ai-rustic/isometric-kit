@@ -138,6 +138,29 @@ try {
   });
   check(hiddenPins.seen > 0 && hiddenPins.hidden.length === 0, `every key pin is visible (${hiddenPins.seen}) or marked as under its board (${hiddenPins.under})${hiddenPins.hidden.length ? " -> " + hiddenPins.hidden.slice(0, 8).join("; ") : ""}`);
 
+  // 2c. The camera lens sits on its board, and the cable leaves the lower edge without touching the lens.
+  const camera = await page.evaluate(async () => {
+    const kit = await import("/src/index.js");
+    const host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:0;top:0;background:#fff;z-index:9999";
+    host.innerHTML = kit.embeddedAssetSVG("embedded-sensors-camera-module");
+    document.body.appendChild(host);
+    host.querySelector("svg").style.cssText = "display:block;width:720px;height:auto";
+    const box = (name) => host.querySelector(`.iso-${name}`)?.getBoundingClientRect();
+    const [board, lens, cable] = ["board", "lens", "cable"].map(box);
+    let covered = 0, seen = 0;
+    if (lens) for (let x = lens.left; x < lens.right; x += 4) for (let y = lens.top; y < lens.bottom; y += 4) {
+      const top = document.elementFromPoint(x, y);
+      if (top?.closest(".iso-lens")) seen++;
+      if (top?.closest(".iso-cable")) covered++;
+    }
+    host.remove();
+    if (!board || !lens || !cable) return { onBoard: false, clear: false };
+    return { onBoard: lens.left > board.left && lens.right < board.right && lens.top > board.top && lens.bottom < board.bottom, clear: seen > 100 && covered === 0 };
+  });
+  check(camera.onBoard, "the camera lens lies within its board");
+  check(camera.clear, "the camera cable does not cover the lens");
+
   // 3. Occlusion: build a scene in random order; the nearer item must win the pixel where they overlap.
   const occlusion = await page.evaluate(async () => {
     const kit = await import("/src/index.js");

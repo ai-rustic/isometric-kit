@@ -10,7 +10,7 @@ import { cylinder, onFace, roundedBox } from "../../core/shapes.js";
 import { contacts, row } from "../shared/pins.js";
 import { dot, line2 } from "../shared/parts.js";
 import { componentsOf } from "./kit.js";
-import { lead, pinRow, tubeX } from "./parts.js";
+import { lead, pinRow, tubeX, turnedX } from "./parts.js";
 
 const component = componentsOf("basic-components");
 const f2 = (n) => n.toFixed(2);
@@ -47,14 +47,13 @@ function breadboardProp(ctx, c) {
 const bentLead = (ctx, c, layout, k, end, cz) => { const [u, v] = layout.points[k]; return lead(ctx, [[c.x + end, c.y + v, cz], [c.x + u, c.y + v, cz], [c.x + u, c.y + v, c.z]], 2.2); };
 
 function resistorProp(ctx, c) {
-  // A rounded body with coloured rings between two bent leads: the rings tell how much it holds the current back.
-  const { x, y, z } = c, cz = z + 20;
-  const part = (x0, x1, r, material) => tubeX(ctx, { x0: x + x0, x1: x + x1, cy: y, cz, r, material });
-  const ring = (u, r, material) => part(u, u + 3, r + 0.25, material);
-  let out = bentLead(ctx, c, RESISTOR, 0, -17, cz);
-  out += part(-18, -10, 9.4, "aws-developer-tools") + ring(-15.6, 9.4, "red") + part(-10, 10, 7.6, "aws-developer-tools") + ring(-6.4, 7.6, "red") + ring(0, 7.6, "hair");
-  out += part(9.4, 18, 9.4, "aws-developer-tools") + ring(12, 9.4, "yellow") + part(15, 18, 9.4, "aws-developer-tools");
-  return out + bentLead(ctx, c, RESISTOR, 1, 18, cz) + RESISTOR.draw(ctx, c);
+  // A smooth body, a little thicker at both ends, with four painted rings between two bent leads: the rings tell how much it holds the current back.
+  const cz = c.z + 20, end = 18.4;
+  // Slim in the middle, full at 12 from the centre, then rounded off toward the lead.
+  const radius = (u) => { const a = Math.abs(u); return a > 12 ? 8.6 * Math.sqrt(Math.max(0.03, 1 - ((a - 12) / (end - 12)) ** 2)) : a < 6 ? 6.8 : 6.8 + 0.9 * (1 - Math.cos(((a - 6) * Math.PI) / 6)); };
+  return bentLead(ctx, c, RESISTOR, 0, -end + 0.6, cz) +
+    turnedX(ctx, { cx: c.x, cy: c.y, cz, x0: -end, x1: end, cap: 13.6, radius, material: "skin", rings: [[-13.4, -10.4, "hair"], [-5, -2.4, "panel"], [0.8, 3.4, "red"], [10.6, 13.6, "aws-quantum"]] }) +
+    bentLead(ctx, c, RESISTOR, 1, end - 0.4, cz) + RESISTOR.draw(ctx, c);
 }
 
 function capacitorProp(ctx, c) {

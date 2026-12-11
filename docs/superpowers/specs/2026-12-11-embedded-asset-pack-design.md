@@ -173,13 +173,13 @@ Groups reuse existing group colours, so no CSS token is added or changed.
 | sensors | Gas Sensor (`gas-sensor`) | Metal mesh drum on a board | New |
 | sensors | Soil Moisture Sensor (`soil-moisture-sensor`) | Long dark probe pushed into a block of soil with a sprout | New |
 | sensors | Accelerometer / IMU (`accelerometer-imu`) | Small blue board, chip, three axis arrows | New |
-| sensors | Camera Module (`camera-module`) | Square board with a lens and a flat ribbon cable | New |
+| sensors | Camera Module (`camera-module`) | Square board with a lens in its middle, on a flat cable that leaves its lower edge | New |
 | actuators | Servo Motor (`servo-motor`) | Blue box with mounting ears, white horn, three-colour cable | New |
 | actuators | DC Motor (`dc-motor`) | Yellow gearbox with a small metal motor can and an output shaft | New |
 | actuators | Stepper Motor (`stepper-motor`) | Square dark body with light end plates, centred shaft, four wires | New |
 | actuators | Motor Driver (`motor-driver`) | Red board, tall finned black heat sink, blue screw terminals | New |
 | actuators | Relay Module (`relay-module`) | Board with one large blue cube and a 3-way screw terminal | New |
-| actuators | Water Pump (`water-pump`) | Round pump body with an outlet tube and a water drop | New |
+| actuators | Water Pump (`water-pump`) | Lying round motor with a drop-shaped cap, six inlet holes and a hose on top | New |
 | displays-controls | LED (`led`) | Large red dome with a rim, one long and one short leg | New |
 | displays-controls | LED Strip (`led-strip`) | Curved ribbon with lit square LEDs in several colours | New |
 | displays-controls | OLED Display (`oled-display`) | Small upright board, black glass, bright pixel graph | Adapt: `panel` |
@@ -201,7 +201,7 @@ Groups reuse existing group colours, so no CSS token is added or changed.
 | power | Power Adapter (`power-adapter`) | Wall plug block with a cable and a barrel plug | New |
 | power | Solar Panel (`solar-panel`) | Tilted dark blue cell grid on a stand, sun-lit edge | Adapt: the cell-grid pattern of `satellite` |
 | basic-components | Breadboard (`breadboard`) | White block with a hole grid, centre groove, red and blue rails | New |
-| basic-components | Resistor (`resistor`) | Dog-bone body with colour bands, two bent leads | New |
+| basic-components | Resistor (`resistor`) | Smooth dog-bone body with four painted rings, two bent leads | New |
 | basic-components | Capacitor (`capacitor`) | Upright can with a light side stripe, two leads | New |
 | basic-components | Diode (`diode`) | Black cylinder with one silver band, two bent leads | New |
 | basic-components | Transistor (`transistor`) | Black half-round body, three legs | New |

@@ -223,3 +223,18 @@ test("pins that face each other on the real part face each other here", () => {
     assert.ok(Math.min(Math.abs(a[0] - b[0]), Math.abs(a[1] - b[1])) < 1.5, `${idOf(make)}: ${facing.join(" and ")} are not across from each other`);
   }
 });
+
+const markup = (make) => make().render(kit.createContext({ theme: "light" }));
+
+test("the resistor is one smooth body with four painted rings, not a stack of discs", () => {
+  const rings = [...markup(kit.embeddedResistor).matchAll(/<g class="iso-ring">(.*?)<\/g>/g)].map((m) => m[1]);
+  assert.equal(rings.length, 4);
+  for (const ring of rings) assert.doesNotMatch(ring, /stroke="#1d1b18"/, "a painted ring has no outline of its own");
+});
+
+test("the water pump shows its six inlet holes and its outlet, and no loose water", () => {
+  const svg = markup(kit.embeddedWaterPump);
+  assert.equal((svg.match(/<circle class="iso-inlet"/g) ?? []).length, 6);
+  assert.match(svg, /class="iso-outlet"/);
+  assert.doesNotMatch(svg, /#56b4dc/, "no drops or puddle");
+});
