@@ -182,12 +182,12 @@ export function wire(o) {
     },
     render(ctx) {
       const pts = run(ctx);
-      const line = (name, list, stroke, sw, cap) => `<path class="iso-wire-${name}" d="${openPath(list)}" ${ctx.paint({ stroke, sw, cap, scaling: true })}/>`;
+      const line = (name, list, stroke, sw) => `<path class="iso-wire-${name}" d="${openPath(list)}" ${ctx.paint({ stroke, sw, cap: "butt", scaling: true })}/>`;
       const plugs = [plug(pts), plug(pts.slice().reverse())];
       return (
         line("edge", pts, "ink", 4) +
         line("core", pts, `${o.tone ?? "red"}-top`, 2.2) +
-        plugs.map((p) => line("rim", p, "ink", 5.6, "butt") + line("plug", p, "charcoal-top", 4, "butt")).join("")
+        plugs.map((p) => line("rim", p, "ink", 5.6) + line("plug", p, "charcoal-top", 4)).join("")
       );
     },
   };

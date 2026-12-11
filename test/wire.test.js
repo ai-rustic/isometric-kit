@@ -17,6 +17,7 @@ test("a wire runs unbroken from one point exactly to the other, with a plug on e
   const plugs = [...svg.matchAll(/<path class="iso-wire-plug" d="M([^"]*)"/g)].map((m) => points(m[1]));
   assert.equal(plugs.length, 2);
   assert.ok(near(plugs[0][0], ctx.P(...from)) && near(plugs[1][0], ctx.P(...to)), "each plug sits on its point");
+  for (const name of ["edge", "core"]) assert.match(part(svg, name)[2], /stroke-linecap="butt"/, `the ${name} does not stick out past the plug`);
 });
 
 test("a wire is drawn above the solids, in the colour of its tone", () => {
