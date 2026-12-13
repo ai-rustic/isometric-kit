@@ -38,7 +38,7 @@ const hits = searchCatalog("ultrasonic", { pack: "embedded" });
 const esp = getAssetInfo("embedded-boards-esp32"); // { exportName, importPath, footprint, pins }
 ```
 
-A pre-generated static manifest also lives at `dist/catalog.json` (`npm run build:catalog`).
+A pre-generated static manifest also lives at `dist/catalog.json` (`@ai-rustic/isometric-kit/catalog.json`, built via `npm run build:catalog`).
 
 ## 3. Preferred Composition Workflow (Avoid Manual 3D Math)
 
@@ -97,4 +97,4 @@ npm run check:browser  # headless Chrome visual, pin-visibility, and showcase au
 **Invariants enforced by tests:**
 - `test/drawing-hashes.test.js`: Existing default asset drawings must not change unexpectedly (run `node scripts/snapshot-drawings.mjs` only for intentional visual updates).
 - `test/public-api.test.js`: Never remove existing exports, change default AWS/Azure/GCP `.meta` / item keys, or mutate `themeCSS()`.
-- `test/exports.test.js`: Every entry in `package.json#exports` (except `./package.json`) must declare `{ "types": "./dist/types/....d.ts", "default": "./src/....js" }` in that exact order, and domain packs must not leak cross-pack catalogs.
+- `test/exports.test.js`: Every entry in `package.json#exports` (except raw `.json` exports like `./package.json` and `./catalog.json`) must declare `{ "types": "./dist/types/....d.ts", "default": "./src/....js" }` in that exact order, CLI bins must use LF line endings, and domain packs must not leak cross-pack catalogs.

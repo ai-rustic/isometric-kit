@@ -22,8 +22,16 @@ test("package.json has required public npm metadata", () => {
 test("every subpath export declares TypeScript types before default", () => {
   const rootUrl = new URL("../", import.meta.url);
   const hasBuiltTypes = existsSync(new URL("dist/types/index.d.ts", rootUrl));
+  const hasBuiltCatalog = existsSync(new URL("dist/catalog.json", rootUrl));
   for (const [subpath, target] of Object.entries(pkg.exports)) {
-    if (subpath === "./package.json") continue;
+    if (subpath.endsWith(".json")) {
+      assert.equal(typeof target, "string", `${subpath} maps to a JSON file path`);
+      assert.match(target, /^\.\/.+\.json$/, `${subpath} JSON target path`);
+      if (subpath !== "./catalog.json" || hasBuiltCatalog) {
+        assert.ok(existsSync(new URL(target, rootUrl)), `${subpath} JSON file exists: ${target}`);
+      }
+      continue;
+    }
     assert.equal(typeof target, "object", `${subpath} uses conditional export object`);
     assert.deepEqual(Object.keys(target), ["types", "default"], `${subpath} lists types before default`);
     assert.match(target.types, /^\.\/dist\/types\/.+\.d\.ts$/, `${subpath} types path`);
@@ -31,6 +39,16 @@ test("every subpath export declares TypeScript types before default", () => {
     if (hasBuiltTypes) {
       assert.ok(existsSync(new URL(target.types, rootUrl)), `${subpath} declaration file exists: ${target.types}`);
     }
+  }
+});
+
+test("CLI bin entries use LF line endings and a valid node shebang", () => {
+  const rootUrl = new URL("../", import.meta.url);
+  for (const [name, relPath] of Object.entries(pkg.bin ?? {})) {
+    const buf = readFileSync(new URL(relPath, rootUrl));
+    assert.equal(buf.includes(0x0d), false, `bin.${name} (${relPath}) must use LF line endings, not CRLF`);
+    const text = buf.toString("utf8");
+    assert.ok(text.startsWith("#!/usr/bin/env node\n"), `bin.${name} (${relPath}) starts with #!/usr/bin/env node\\n`);
   }
 });
 
