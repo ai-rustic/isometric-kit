@@ -6,3 +6,6 @@
 export * from "./core/index.js";
 export * from "./assets/index.js";
 export * from "./scenes/index.js";
+export * from "./layout/index.js";
+export * from "./catalog/index.js";
+export * from "./declarative/index.js";

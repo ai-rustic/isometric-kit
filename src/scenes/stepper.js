@@ -67,17 +67,34 @@ export function stepSVG(def, step, opts = {}) {
 }
 
 /**
+ * @typedef {object} StepLabels
+ * @property {string} [prev] label for the previous-step button (default "← Prev")
+ * @property {string} [next] label for the next-step button (default "Next →")
+ * @property {(current: number, total: number) => string} [stepOf] formatter for the step counter (default `Step n / total`)
+ * @property {(step: number, title: string) => string} [stepAria] formatter for step dot aria-label (default `Step n: title`)
+ */
+
+const DEFAULT_LABELS = {
+  prev: "← Prev",
+  next: "Next →",
+  stepOf: (current, total) => `Step ${current} / ${total}`,
+  stepAria: (step, title) => `Step ${step}: ${title}`,
+};
+
+/**
  * Mounts a step scene into an element.
  * @param {HTMLElement} el
  * @param {object} def step scene definition
  * @param {object} [opts]
  * @param {number} [opts.start] first step (1-based)
  * @param {string} [opts.idPrefix]
+ * @param {StepLabels} [opts.labels] UI copy overrides (defaults to English)
  * @returns {{ go(n:number):void, next():void, prev():void, readonly step:number, destroy():void }}
  */
 export function mountStepScene(el, def, opts = {}) {
   const doc = el.ownerDocument;
   ensureStyles(doc);
+  const labels = { ...DEFAULT_LABELS, ...opts.labels };
   const total = def.steps.length;
   const scene = buildScene(def.items(), { ...def.sceneOptions, idPrefix: opts.idPrefix ?? "iso-scene" });
 
@@ -90,9 +107,9 @@ export function mountStepScene(el, def, opts = {}) {
     `<div class="iso-stage__view">${scene.svg}</div>` +
     `<p class="iso-stage__text" aria-live="polite"></p>` +
     `<div class="iso-stage__bar">` +
-    `<button type="button" class="iso-btn iso-btn--prev">← Trước</button>` +
-    `<div class="iso-stage__dots">${def.steps.map((s, i) => `<button type="button" class="iso-stage__dot" aria-label="Bước ${i + 1}: ${esc(s.title)}">${i + 1}</button>`).join("")}</div>` +
-    `<button type="button" class="iso-btn iso-btn--next">Sau →</button></div>`;
+    `<button type="button" class="iso-btn iso-btn--prev">${esc(labels.prev)}</button>` +
+    `<div class="iso-stage__dots">${def.steps.map((s, i) => `<button type="button" class="iso-stage__dot" aria-label="${esc(labels.stepAria(i + 1, s.title))}">${i + 1}</button>`).join("")}</div>` +
+    `<button type="button" class="iso-btn iso-btn--next">${esc(labels.next)}</button></div>`;
   el.appendChild(root);
 
   const $ = (s) => root.querySelector(s);
@@ -107,7 +124,7 @@ export function mountStepScene(el, def, opts = {}) {
     current = Math.max(1, Math.min(total, n));
     const s = def.steps[current - 1];
     $(".iso-stage__title").textContent = s.title;
-    $(".iso-stage__count").textContent = `Bước ${current} / ${total}`;
+    $(".iso-stage__count").textContent = labels.stepOf(current, total);
     $(".iso-stage__text").textContent = s.text;
     for (const g of stepped) g.classList.toggle("is-on", g.dataset.steps.split(" ").includes(String(current)));
     for (const g of tracked) {
@@ -130,6 +147,8 @@ export function mountStepScene(el, def, opts = {}) {
   const onKey = (e) => {
     if (e.key === "ArrowRight") { go(current + 1); e.preventDefault(); }
     if (e.key === "ArrowLeft") { go(current - 1); e.preventDefault(); }
+    if (e.key === "Home") { go(1); e.preventDefault(); }
+    if (e.key === "End") { go(total); e.preventDefault(); }
   };
   root.addEventListener("click", onClick);
   root.addEventListener("keydown", onKey);

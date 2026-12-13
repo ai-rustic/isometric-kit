@@ -89,13 +89,55 @@ To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows
 
 > **Trademarks.** Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or trademarks of Espressif Systems (Shanghai) Co., Ltd. STM32 is a name or trademark of STMicroelectronics or its affiliates. All other third-party product names, services, and trademarks (such as Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes, etc.) are the property of their respective owners. The assets in this repository are original procedural illustrations depicting functionality and contain no official vendor icons or logos. This project is not affiliated with or endorsed by Amazon, Microsoft, Google, Arduino, Raspberry Pi, Espressif, STMicroelectronics, or any trademark owner mentioned.
 
-Multi-step interactive scene with Back/Next controls:
+Multi-step interactive scene with Prev/Next controls (English by default, customizable via `labels`):
 
 ```js
-import { mountStepScene, secureMessage } from "@ai-rustic/isometric-kit";
+import { mountStepScene, secureMessageEn } from "@ai-rustic/isometric-kit/scenes";
 
-mountStepScene(document.querySelector("#demo"), secureMessage);
+mountStepScene(document.querySelector("#demo"), secureMessageEn, {
+  labels: { prev: "← Prev", next: "Next →" },
+});
 ```
+
+## Layout helpers & scene validation
+
+Instead of calculating 3D coordinates by hand, use `@ai-rustic/isometric-kit/layout` and `validateScene()` from `@ai-rustic/isometric-kit/core`:
+
+```js
+import { toSVG, validateScene } from "@ai-rustic/isometric-kit/core";
+import { placeNextTo, connect, wirePins, labelFor, zoneAround } from "@ai-rustic/isometric-kit/layout";
+import { embeddedEsp32 } from "@ai-rustic/isometric-kit/embedded/boards";
+import { embeddedUltrasonicSensor } from "@ai-rustic/isometric-kit/embedded/sensors";
+
+const board = embeddedEsp32({ x: 0, y: 0, id: "esp32" });
+const sensor = placeNextTo(board, embeddedUltrasonicSensor, { direction: "+x", gap: 48, props: { id: "sensor" } });
+const items = [
+  zoneAround([board, sensor], { label: "EDGE NODE", tone: "teal" }),
+  board,
+  sensor,
+  wirePins(board, "5V", sensor, "Vcc", { tone: "red" }), // auto-selects layer: "ground" for `under: true` pins
+  wirePins(board, "IO5", sensor, "Trig", { tone: "blue" }),
+  labelFor(board, "ESP32"),
+  labelFor(sensor, "HC-SR04"),
+];
+
+const report = validateScene(items); // checks 3D solid overlap, label overlap, under-board wire layers
+const svg = toSVG(items, { theme: "light", grid: true, background: true });
+```
+
+## CLI & Declarative JSON scenes (DX & AI Agents)
+
+Search 940+ assets, inspect exact export names/pins, validate layouts, or render declarative JSON scenes from the terminal:
+
+```bash
+npx isometric-kit search "esp32" --json
+npx isometric-kit inspect embedded-boards-esp32 --json
+npx isometric-kit schema
+npx isometric-kit render diagram.json -o diagram.svg --theme light --validate
+npx isometric-kit validate diagram.json --json
+```
+
+See [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) for AI coding agent integration guides.
 
 ## Subpath exports (tree-shakeable imports)
 
@@ -104,7 +146,10 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | Import path | Contents |
 |---|---|
 | `@ai-rustic/isometric-kit` | Full library (core + General assets + AWS + Azure + Google Cloud + Embedded + scenes) |
-| `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder |
+| `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder, `validateScene` |
+| `@ai-rustic/isometric-kit/layout` | Semantic layout & connection helpers: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `labelFor`, `zoneAround` |
+| `@ai-rustic/isometric-kit/catalog` | Unified searchable manifest across all packs (`getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`) |
+| `@ai-rustic/isometric-kit/declarative` | Declarative JSON scene renderer & schema (`SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`) |
 | `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
 | `@ai-rustic/isometric-kit/assets/base` | Alias of `@ai-rustic/isometric-kit/general` |
 | `@ai-rustic/isometric-kit/assets` | All assets (General + AWS + Azure + Google Cloud + Embedded) |
@@ -120,7 +165,7 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | `@ai-rustic/isometric-kit/embedded` | All 7 Embedded component groups and `pinAt` |
 | `@ai-rustic/isometric-kit/embedded/groups` | `EMBEDDED_GROUPS` list and `embeddedGroup` lookup |
 | `@ai-rustic/isometric-kit/embedded/<group>` | Single Embedded group (e.g., `boards`, `sensors`, `displays-controls`, …) |
-| `@ai-rustic/isometric-kit/scenes` | Step scene player (`mountStepScene`, `stepSVG`, `secureMessage`) |
+| `@ai-rustic/isometric-kit/scenes` | Step scene player (`mountStepScene`, `stepSVG`, `secureMessage`, `secureMessageEn`) |
 
 Example importing only the core engine and the AWS Compute group:
 
@@ -140,7 +185,8 @@ Type declarations (`.d.ts`) are emitted from JSDoc annotations in `src/` into `d
 ```bash
 npm install            # installs dev tools (playwright-core, typescript)
 npm run build:types    # emit TypeScript declarations into dist/types/
-npm test               # run core, SVG export, and subpath export tests
+npm run build:catalog  # emit static asset manifest into dist/catalog.json
+npm test               # run core, SVG export, layout, catalog, CLI, and subpath export tests
 npm run preview        # start showcase server at http://127.0.0.1:5178/
 npm run export:svg     # write static .svg files to dist/svg/<theme>/
 npm run check:browser  # run headless Chrome verification; screenshots saved to artifacts/

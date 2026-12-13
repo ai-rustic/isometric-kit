@@ -23,6 +23,7 @@ import { unproject, project } from "./projection.js";
 import { FONT } from "./palette.js";
 
 const layerOf = (it) => it.layer ?? (it.box ? "solid" : "overlay");
+let sceneSeq = 0;
 
 /** Screen bounds of all items, measured with the origin at (0, 0). */
 export function measure(items, ctx = createContext()) {
@@ -93,7 +94,7 @@ export function buildScene(items, opts = {}) {
   items = items.flat(Infinity).filter(Boolean);
   const step = opts.step ?? null;
   const pad = Array.isArray(opts.padding) ? opts.padding : [opts.padding ?? 24, opts.padding ?? 24, opts.padding ?? 24, opts.padding ?? 24];
-  const idPrefix = opts.idPrefix ?? `iso${Math.random().toString(36).slice(2, 7)}`;
+  const idPrefix = opts.idPrefix ?? `iso${++sceneSeq}`;
   const probe = createContext({ theme: opts.theme ?? null, idPrefix });
   const b = measure(items, probe);
   let W = Math.ceil(b[2] - b[0] + pad[1] + pad[3]);

@@ -32,7 +32,15 @@ const block = (theme, bg, ink) => `<section style="background:${bg};color:${ink}
 const html = `<style>body{margin:0;width:${cols * 420}px;font:600 18px sans-serif}section{display:grid;grid-template-columns:repeat(${cols},420px)}figure{margin:0;padding:8px 0 16px;text-align:center}svg{width:420px;height:390px}</style>` +
   block("light", "#f4ebe0", "#1d1b18") + block("dark", "#1b1916", "#f1e7d8");
 
-const executablePath = [process.env.CHROME_PATH, "/usr/bin/google-chrome", "/usr/bin/chromium", "/usr/bin/chromium-browser", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"].find((p) => p && existsSync(p));
+const executablePath = [
+  process.env.CHROME_PATH,
+  "/usr/bin/google-chrome",
+  "/usr/bin/chromium",
+  "/usr/bin/chromium-browser",
+  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+  "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+].find((p) => p && existsSync(p));
 const browser = await chromium.launch({ executablePath, headless: true });
 try {
   const page = await browser.newPage({ viewport: { width: cols * 420, height: 400 } });

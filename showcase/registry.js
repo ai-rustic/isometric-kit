@@ -8,6 +8,7 @@
  */
 
 import * as kit from "../src/index.js";
+import { AWS_DESC_EN, importPathFor } from "../src/catalog/index.js";
 
 const {
   CATALOG,
@@ -26,7 +27,7 @@ const {
   ICONS,
   MATERIALS,
   THEMES,
-  secureMessage,
+  secureMessageEn,
   toSVG,
   roundedBox,
   serverRack,
@@ -81,82 +82,22 @@ const ZONE_TONE_OPTIONS = ["teal", "green", "blue", "yellow", "purple", "red", "
 const LED_OPTIONS = ["green-top", "teal-top", "yellow-top", "red-top", "blue-top"].map((k) => ({ value: k, label: k }));
 const ICON_OPTIONS = Object.keys(ICONS).map((k) => ({ value: k, label: k }));
 
-/** Concise English descriptions for AWS services (fallback to factory.meta.desc for newly added items). */
-const AWS_DESC_EN = {
-  // Compute
-  "ec2": "Virtual cloud servers",
-  "ec2-auto-scaling": "Automated EC2 fleet scaling",
-  "ec2-image-builder": "Automated OS image pipelines",
-  "ec2-instance-connect": "Browser & SSH access to EC2",
-  "ec2-spot-instances": "Spare-capacity compute instances",
-  "lightsail": "Simple virtual private servers",
-  "lambda": "Serverless event-driven functions",
-  "batch": "Managed batch job scheduling",
-  "elastic-beanstalk": "Managed web app deployment",
-  "app-runner": "Containerized web app hosting",
-  "fargate": "Serverless compute for containers",
-  "auto-scaling": "Unified resource scaling plans",
-  "application-auto-scaling": "Scalable targets across AWS services",
-  "parallel-computing-service": "Managed high-performance computing",
-  "parallelcluster": "Open-source HPC cluster manager",
-  "serverless-application-repository": "Serverless app component catalog",
-  "amazon-linux": "AWS-optimized Linux OS",
-  "nitro-system": "Hardware-offloaded virtualization",
-  "nitro-enclaves": "Isolated compute for sensitive data",
-  "nitro-sandboxes": "Sandboxed execution environments",
-  "graviton": "Custom AWS ARM processors",
-  "inferentia": "Dedicated AI inference silicon",
-  "trainium": "Dedicated ML training accelerators",
-  // Containers
-  "ecs": "Managed container orchestration",
-  "ecs-anywhere": "Run ECS on self-managed hardware",
-  "eks": "Managed Kubernetes control plane",
-  "eks-anywhere": "Self-managed on-premises Kubernetes",
-  "eks-distro": "AWS Kubernetes distribution",
-  "eks-auto-mode": "Automated Kubernetes node ops",
-  "ecr": "Private OCI container registry",
-  "ecr-public": "Public container image gallery",
-  "rosa": "Managed Red Hat OpenShift on AWS",
-  "app2container": "Containerize existing applications",
-  // Storage
-  "s3": "Scalable cloud object storage",
-  "s3-glacier": "Low-cost archival object storage",
-  "s3-express-one-zone": "Single-AZ high-speed object store",
-  "s3-tables": "Managed Apache Iceberg tables",
-  "s3-vectors": "Native vector object storage",
-  "ebs": "High-performance block volumes",
-  "efs": "Elastic serverless NFS file store",
-  "fsx-windows": "Managed Windows SMB file servers",
-  "fsx-lustre": "High-throughput Lustre filesystem",
-  "fsx-ontap": "Managed NetApp ONTAP storage",
-  "fsx-openzfs": "Managed OpenZFS file storage",
-  "file-cache": "High-speed cache for on-prem files",
-  "storage-gateway": "Hybrid on-premises cloud storage",
-  "backup": "Centralized automated backups",
-  "data-lifecycle-manager": "Automated snapshot lifecycle rules",
-  "ebs-recycle-bin": "Recover deleted snapshots & AMIs",
-  "snowball-edge": "Rugged edge compute & data transfer",
-  "data-transfer-terminal": "High-speed physical data ingest",
-  // Databases
-  "rds": "Managed relational databases",
-  "rds-proxy": "Pooled database connection proxy",
-  "rds-custom": "Managed RDS with OS-level access",
-  "aurora": "High-throughput relational engine",
-  "aurora-serverless": "Auto-scaling serverless Aurora",
-  "aurora-dsql": "Serverless distributed SQL",
-  "dynamodb": "Serverless key-value & document DB",
-  "dynamodb-accelerator": "In-memory cache for DynamoDB",
-  "documentdb": "MongoDB-compatible document DB",
-  "elasticache": "Managed Valkey, Redis & Memcached",
-  "memorydb": "Durable in-memory database",
-  "neptune": "Managed graph database engine",
-  "neptune-analytics": "Fast in-memory graph analytics",
-  "keyspaces": "Serverless Cassandra-compatible DB",
-  "timestream-liveanalytics": "Serverless time-series database",
-  "timestream-influxdb": "Managed InfluxDB time-series DB",
-  "simpledb": "Lightweight legacy NoSQL store",
-  "oracle-database-at-aws": "Dedicated Oracle hardware in AWS",
-};
+/** Converts a root-import general snippet into tree-shakeable core + general subpath imports. */
+function formatGeneralSnippet(raw, style = "subpath") {
+  if (style === "root") return raw;
+  return raw.replace(
+    /^import \{ ([^}]+) \} from "@ai-rustic\/isometric-kit";/,
+    (_, list) => {
+      const names = list.split(",").map((s) => s.trim()).filter(Boolean);
+      const coreNames = names.filter((n) => n === "toSVG" || n === "buildScene" || n === "themeCSS");
+      const genNames = names.filter((n) => !coreNames.includes(n));
+      const lines = [];
+      if (coreNames.length) lines.push(`import { ${coreNames.join(", ")} } from "@ai-rustic/isometric-kit/core";`);
+      if (genNames.length) lines.push(`import { ${genNames.join(", ")} } from "@ai-rustic/isometric-kit/general";`);
+      return lines.join("\n");
+    },
+  );
+}
 
 /** General (vendor-neutral) pack assets with interactive inspector controls. */
 const GENERAL_ITEMS = [
@@ -933,7 +874,14 @@ const GENERAL_ITEMS = [
     snippet: (opts) =>
       `import { toSVG, wire } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(\n  wire({ from: [0, 0, 0], to: [64, 0, 0], ends: "${ends}", lift: ${opts.lift ?? 12}, tone: ${JSON.stringify(opts.tone ?? tone)} })\n);`,
   })),
-];
+].map((item) => {
+  const rawSnippet = item.snippet;
+  return {
+    ...item,
+    importPath: importPathFor("general"),
+    snippet: (opts, style = "subpath") => formatGeneralSnippet(rawSnippet(opts), style),
+  };
+});
 
 /**
  * Showcase items of a pack built with the shared kit, from its live catalog
@@ -961,6 +909,7 @@ function serviceItems({ pack, catalog, groups, descOf, domain = "cloud" }) {
       part: m.part ?? null,
       pins: m.pins ?? null,
       exportName,
+      importPath: importPathFor(pack, m.group, m.refersTo),
       accent: `var(--iso-${group.material}-top)`,
       padding: 14,
       keywords: [
@@ -991,11 +940,19 @@ function serviceItems({ pack, catalog, groups, descOf, domain = "cloud" }) {
         }
         return base;
       },
-      snippet: (opts) => {
-        if (opts.label && opts.label.trim()) {
-          return `import { toSVG, ${exportName}, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  ${exportName}({ x: 0, y: 0 }),\n  pill({ at: [28, 28, 0], offset: [0, 44], text: ${JSON.stringify(opts.label.trim())} }),\n]);`;
+      snippet: (opts, style = "subpath") => {
+        const sub = importPathFor(pack, m.group, m.refersTo);
+        const hasLabel = Boolean(opts.label && opts.label.trim());
+        if (style === "root") {
+          if (hasLabel) {
+            return `import { toSVG, ${exportName}, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG([\n  ${exportName}({ x: 0, y: 0 }),\n  pill({ at: [28, 28, 0], offset: [0, 44], text: ${JSON.stringify(opts.label.trim())} }),\n]);`;
+          }
+          return `import { toSVG, ${exportName} } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(${exportName}({ x: 0, y: 0 }));`;
         }
-        return `import { toSVG, ${exportName} } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(${exportName}({ x: 0, y: 0 }));`;
+        if (hasLabel) {
+          return `import { toSVG } from "@ai-rustic/isometric-kit/core";\nimport { pill } from "@ai-rustic/isometric-kit/general";\nimport { ${exportName} } from "${sub}";\n\nconst svg = toSVG([\n  ${exportName}({ x: 0, y: 0 }),\n  pill({ at: [28, 28, 0], offset: [0, 44], text: ${JSON.stringify(opts.label.trim())} }),\n]);`;
+        }
+        return `import { toSVG } from "@ai-rustic/isometric-kit/core";\nimport { ${exportName} } from "${sub}";\n\nconst svg = toSVG(${exportName}({ x: 0, y: 0 }));`;
       },
     };
   });
@@ -1057,9 +1014,13 @@ const ICON_ITEMS = Object.keys(ICONS).map((name) => {
       { key: "tone", label: "Pill tone", type: "select", options: PILL_TONE_OPTIONS },
     ],
     isIcon: true,
+    importPath: importPathFor("icons"),
     renderItem: (opts) => pill({ at: [0, 0, 0], text: opts.text || name, icon: name, tone: opts.tone || "yellow" }),
-    snippet: (opts) =>
-      `import { toSVG, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(\n  pill({ at: [0, 0, 0], text: ${JSON.stringify(opts.text || name)}, icon: ${JSON.stringify(name)}, tone: ${JSON.stringify(opts.tone || "yellow")} })\n);`,
+    snippet: (opts, style = "subpath") =>
+      formatGeneralSnippet(
+        `import { toSVG, pill } from "@ai-rustic/isometric-kit";\n\nconst svg = toSVG(\n  pill({ at: [0, 0, 0], text: ${JSON.stringify(opts.text || name)}, icon: ${JSON.stringify(name)}, tone: ${JSON.stringify(opts.tone || "yellow")} })\n);`,
+        style,
+      ),
   };
 });
 
@@ -1123,86 +1084,6 @@ export const PACKS = [
 
 /** Flat index of every searchable asset across all registered packs. */
 export const ALL_ITEMS = PACKS.flatMap((p) => p.items);
-
-/** English showcase edition of the 3-step secure-message walkthrough. */
-function buildSecureMessageEn() {
-  const USER = [0, 172];
-  const LISTENER = [-70, -10];
-  const RACK = { x: 120, y: 62, w: 38, d: 34, h: 84 };
-  const BANK = { x: 226, y: -22, w: 104, d: 78 };
-  const STATIONS = { 1: [12, 164, 44], 2: [126, 76, 100], 3: [262, 86, 8] };
-
-  function floatingLetter() {
-    const [x, y, z] = STATIONS[1];
-    const env = envelope({ x, y, z, seal: false, text: "balance?", shadow: false });
-    const sealed = envelope({ x, y, z, seal: true, shadow: false });
-    const lockOn = padlock({ x: x + 15, y: y + 4, z: z - 7, scale: 0.72, locked: true });
-    const lockOff = padlock({ x: x + 15, y: y + 4, z: z - 7, scale: 0.72, locked: false });
-    const part = (steps, ...items) => (ctx) => {
-      if (ctx.step != null && !steps.includes(ctx.step)) return "";
-      const body = items.map((it) => it.render(ctx)).join("");
-      return ctx.step != null ? body : `<g data-steps="${steps.join(" ")}">${body}</g>`;
-    };
-    const parts = [part([1], env), part([2], sealed, lockOn), part([3], sealed, lockOff)];
-    const delta = (s) => STATIONS[s].map((v, i) => v - STATIONS[1][i]);
-    return {
-      layer: "overlay",
-      kind: "letter",
-      id: "letter",
-      bob: true,
-      box: { x, y, z: z - 7, w: 28, d: 12, h: 32 },
-      track: { 1: [0, 0, 0], 2: delta(2), 3: delta(3) },
-      render: (ctx) => parts.map((p) => p(ctx)).join(""),
-    };
-  }
-
-  return {
-    title: "Encrypted message flow through server to bank",
-    sceneOptions: secureMessage.sceneOptions,
-    steps: [
-      {
-        shortLabel: "1 · Compose",
-        title: "User composes a request",
-        text: "The user asks the bank for their account balance. In plaintext, anyone intercepting the message can read it.",
-      },
-      {
-        shortLabel: "2 · Encrypt",
-        title: "Encrypted in transit",
-        text: "The envelope is locked before crossing the server. The eavesdropper captures a copy but sees only ciphertext noise.",
-      },
-      {
-        shortLabel: "3 · Unlock",
-        title: "Bank unlocks the payload",
-        text: "Only the bank holds the key to open and read the letter, while the listener is still left with scrambled noise.",
-      },
-    ],
-    items() {
-      const user = character({ preset: "user", x: USER[0], y: USER[1], id: "user" });
-      const listener = character({ preset: "listener", x: LISTENER[0], y: LISTENER[1], id: "listener" });
-      const rack = serverRack({ ...RACK, id: "server" });
-      const hq = bank({ ...BANK, id: "bank" });
-      const rackTop = [RACK.x + RACK.w / 2, RACK.y + RACK.d / 2, RACK.h];
-      const wireA = [USER[0], USER[1], 30];
-      const wireB = [RACK.x + RACK.w / 2, RACK.y + RACK.d, 50];
-      const wireC = [BANK.x + 20, BANK.y + BANK.d, 30];
-      return [
-        user, listener, rack, hq,
-        arrow({ from: wireA, to: wireB, lift: 10, gap: 18, flow: true, steps: [2, 3], id: "wire-1" }),
-        arrow({ from: wireB, to: wireC, lift: 10, gap: 18, flow: true, steps: [3], id: "wire-2" }),
-        { ...envelope({ x: LISTENER[0] - 44, y: LISTENER[1] + 22, z: 40, scrambled: true, shadow: false }), layer: "overlay", steps: [2, 3], id: "noise-copy" },
-        floatingLetter(),
-        pill({ at: [USER[0], USER[1], 0], offset: [0, 26], text: "user", icon: "user" }),
-        pill({ at: [LISTENER[0], LISTENER[1], 0], offset: [0, 26], text: "listener", icon: "eye" }),
-        pill({ at: [RACK.x + RACK.w, RACK.y + RACK.d, 0], offset: [0, 22], text: "server", icon: "server" }),
-        pill({ at: [BANK.x + BANK.w, BANK.y + BANK.d, 0], offset: [0, 24], text: "bank", icon: "bank" }),
-        pill({ at: user.head, offset: [0, -16], text: "balance?", icon: "mail", tone: "yellow", steps: [1] }),
-        pill({ at: listener.head, offset: [0, -16], text: "x9#Qa%…", icon: "noise", tone: "purple", steps: [2, 3] }),
-        pill({ at: rackTop, offset: [70, -30], text: "locked", icon: "lock", tone: "yellow", steps: [2] }),
-        pill({ at: [BANK.x + BANK.w / 2, BANK.y + BANK.d / 2, 76], offset: [0, -18], text: "received", icon: "check", tone: "green", steps: [3] }),
-      ];
-    },
-  };
-}
 
 /**
  * Flow steps for the Interactive Step Scenes section (Event-Driven Architecture).
@@ -1571,8 +1452,16 @@ export const SCENES = [
     name: "Event-Driven API Flow",
     subtitle: "Multi-tier flow with General pack assets, floor zones, and live Light/Dark tokens.",
     exportName: "toSVG",
-    def: buildSecureMessageEn(),
+    def: secureMessageEn,
     snippet: `import { toSVG } from "@ai-rustic/isometric-kit/core";\nimport { browser, gateway, container, database, zone }\n  from "@ai-rustic/isometric-kit/general";\n\nconst svg = toSVG([\n  zone({ x: 52, y: -26, w: 78, d: 148 }),\n  browser({ x: -148, y: 142 }),\n  gateway({ x: -63, y: 52, accent: "purple" }),\n  container({ x: 67, y: -8 }),\n  database({ x: 166, y: 18 }),\n], { grid: true, background: true });`,
+  },
+  {
+    id: "step-player",
+    name: "Built-in Step Player",
+    subtitle: "Live mountStepScene() output using secureMessageEn with keyboard navigation and CSS track motion.",
+    exportName: "mountStepScene",
+    def: secureMessageEn,
+    snippet: `import { mountStepScene, secureMessageEn }\n  from "@ai-rustic/isometric-kit/scenes";\n\nmountStepScene(document.querySelector("#demo"), secureMessageEn, {\n  labels: { prev: "← Prev", next: "Next →" },\n});`,
   },
 ];
 

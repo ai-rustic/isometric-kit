@@ -1,0 +1,32 @@
+# @ai-rustic/isometric-kit
+
+> Zero-dependency procedural 30° isometric SVG library (Node >= 18 & browsers) with 940+ assets across General, AWS, Azure, Google Cloud, Embedded Electronics (with electrical pin data + jumper wires), semantic layout helpers, fast scene validation, declarative JSON scenes, and a CLI.
+
+## Quick Start for AI Agents
+
+- Search assets: `npx isometric-kit search "<query>" [--pack general|aws|azure|gcp|embedded|icons] [--pin <id>] --json`
+- Inspect export/pins: `npx isometric-kit inspect <id-or-export> --json`
+- Get scene schema: `npx isometric-kit schema`
+- Validate scene: `npx isometric-kit validate <scene.json|-> --json`
+- Render SVG: `npx isometric-kit render <scene.json|-> -o out.svg --theme light --validate`
+
+## Subpath Exports
+
+- `@ai-rustic/isometric-kit/core`: `toSVG`, `buildScene`, `measure`, `validateScene`, `themeCSS`, `palette`, `project`, `unproject`, `roundedBox`, `cylinder`, `sphere`, `polyhedron`
+- `@ai-rustic/isometric-kit/layout`: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `labelFor`, `zoneAround`
+- `@ai-rustic/isometric-kit/catalog`: `getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`
+- `@ai-rustic/isometric-kit/declarative`: `SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`
+- `@ai-rustic/isometric-kit/general`: vendor-neutral infra, data, clients, characters, security, zones, pills, badges, arrows, jumper wires, 22 icons
+- `@ai-rustic/isometric-kit/aws/<group>`: 30 AWS groups (425 services)
+- `@ai-rustic/isometric-kit/azure/<group>`: 19 Azure groups (188 services)
+- `@ai-rustic/isometric-kit/gcp/<group>`: 19 Google Cloud groups (225 services)
+- `@ai-rustic/isometric-kit/embedded/<group>`: 7 Embedded hardware groups (48 components) + `pinAt`
+- `@ai-rustic/isometric-kit/scenes`: `mountStepScene`, `stepSVG`, `stageCSS`, `ensureStyles`, `secureMessage`, `secureMessageEn`
+
+## Key Documentation
+
+- [AGENTS.md](AGENTS.md): Full coding-agent playbook, conventions, and verification commands
+- [README.md](README.md): Installation, usage examples, subpath table, and CLI reference
+- [docs/flows/README.md](docs/flows/README.md): Architecture flows and limitations
+- [dist/catalog.json](dist/catalog.json): Complete machine-readable asset & pin manifest
+- Companion drawing skills: https://github.com/ai-rustic/isometric-skills

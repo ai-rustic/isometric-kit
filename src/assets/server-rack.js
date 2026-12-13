@@ -4,15 +4,19 @@ import { roundedBox, onFace, groundShadow } from "../core/shapes.js";
  * A server rack: a tall cabinet with drive bays on its front (left) face,
  * status lights and vents on its side.
  * @param {object} [o]
- * @param {number} [o.x] @param {number} [o.y] world position of the back corner
+ * @param {number} [o.x] @param {number} [o.y] @param {number} [o.z] world position of the back corner
  * @param {number} [o.w] @param {number} [o.d] @param {number} [o.h] size
  * @param {number} [o.units] number of drive bays
  * @param {string} [o.material] cabinet material
  * @param {string} [o.light] colour token of the status lights
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function serverRack(o = {}) {
-  const x = o.x ?? 0, y = o.y ?? 0;
+  const x = o.x ?? 0, y = o.y ?? 0, z = o.z ?? 0;
   const w = o.w ?? 38, d = o.d ?? 34, h = o.h ?? 84;
   const units = o.units ?? 5;
   const material = o.material ?? "metal";
@@ -21,10 +25,13 @@ export function serverRack(o = {}) {
     kind: "server-rack",
     id: o.id,
     attrs: o.attrs,
-    box: { x, y, z: 0, w, d, h },
-    shadow: (ctx) => groundShadow(ctx, { x, y, w, d, r: 3 }),
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
+    box: { x, y, z, w, d, h },
+    shadow: z > 0 ? undefined : (ctx) => groundShadow(ctx, { x, y, w, d, r: 3 }),
     render(ctx) {
-      let out = roundedBox(ctx, { x, y, z: 0, w, d, h, r: 3, material });
+      let out = roundedBox(ctx, { x, y, z, w, d, h, r: 3, material });
       // Front face: dark panel with drive bays.
       const inset = 4, top = 6, bayH = (h - top - 8) / units;
       let front = `<rect x="${inset}" y="${top}" width="${w - inset * 2}" height="${h - top - 5}" rx="2" ${ctx.paint({ fill: "panel-left", stroke: "ink", sw: 1 })}/>`;
@@ -34,15 +41,15 @@ export function serverRack(o = {}) {
         front += `<path d="M${inset + 6} ${by + bayH / 2 - 1.2}h${w * 0.38}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.55 })}/>`;
         front += `<circle cx="${w - inset - 7}" cy="${by + bayH / 2 - 1.2}" r="1.6" ${ctx.paint({ fill: i % 3 === 2 ? "yellow-top" : light, stroke: "ink", sw: 0.6 })}/>`;
       }
-      out += onFace(ctx, "left", x, y + d, h, front);
+      out += onFace(ctx, "left", x, y + d, z + h, front);
       // Side face: vents.
       let side = "";
       for (let i = 0; i < 6; i++) side += `<path d="M${d * 0.25} ${16 + i * 5}h${d * 0.5}" ${ctx.paint({ stroke: "ink", sw: 0.9, opacity: 0.45 })}/>`;
-      out += onFace(ctx, "right", x + w, y + d, h, side);
+      out += onFace(ctx, "right", x + w, y + d, z + h, side);
       // Top: a grille.
       let lid = "";
       for (let i = 0; i < 4; i++) lid += `<path d="M${w * 0.25} ${d * 0.3 + i * 4}h${w * 0.5}" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.4 })}/>`;
-      out += onFace(ctx, "top", x, y, h, lid);
+      out += onFace(ctx, "top", x, y, z + h, lid);
       return out;
     },
   };

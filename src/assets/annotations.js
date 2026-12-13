@@ -42,6 +42,8 @@ export function pill(o) {
     layer: "overlay",
     kind: "pill",
     steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     id: o.id,
     attrs: o.attrs,
     bounds(ctx) {
@@ -110,8 +112,10 @@ export function arrow(o) {
     layer: o.layer ?? "ground",
     kind: "arrow",
     steps: o.steps,
+    track: o.track,
     id: o.id,
     attrs: o.attrs,
+    endpoints: [o.from, o.to],
     bounds(ctx) {
       const pts = curve(ctx);
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -185,8 +189,10 @@ export function wire(o) {
     layer: o.layer ?? "overlay",
     kind: "wire",
     steps: o.steps,
+    track: o.track,
     id: o.id,
     attrs: o.attrs,
+    endpoints: [o.from, o.to],
     bounds(ctx) {
       const pts = run(ctx);
       const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]);
@@ -240,6 +246,7 @@ export function zone(o = {}) {
     layer: "ground",
     kind: "zone",
     steps: o.steps,
+    track: o.track,
     id: o.id,
     attrs: o.attrs,
     bounds(ctx) {
@@ -295,6 +302,8 @@ export function badge(o) {
     layer: "overlay",
     kind: "badge",
     steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     id: o.id,
     attrs: o.attrs,
     bounds(ctx) {

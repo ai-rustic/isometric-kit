@@ -14,6 +14,10 @@ import { r2 } from "../core/projection.js";
  * @param {boolean} [o.seal] draw a wax seal
  * @param {boolean} [o.shadow] cast a ground shadow (off when floating)
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function envelope(o = {}) {
   const x = o.x ?? 0, y = o.y ?? 0, z = o.z ?? 0;
@@ -23,6 +27,9 @@ export function envelope(o = {}) {
     kind: "envelope",
     id: o.id,
     attrs: o.attrs,
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     box: { x, y, z, w, d, h },
     shadow: o.shadow === false || z > 0 ? undefined : (ctx) => groundShadow(ctx, { x, y, w, d: d + 4, r: 1, grow: 3 }),
     render(ctx) {
@@ -51,6 +58,10 @@ export function envelope(o = {}) {
  * @param {number} [o.s] edge length
  * @param {string} [o.material]
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function packet(o = {}) {
   const x = o.x ?? 0, y = o.y ?? 0, z = o.z ?? 0, s = o.s ?? 18;
@@ -59,6 +70,9 @@ export function packet(o = {}) {
     kind: "packet",
     id: o.id,
     attrs: o.attrs,
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     box: { x, y, z, w: s, d: s, h: s },
     shadow: z > 0 ? undefined : (ctx) => groundShadow(ctx, { x, y, w: s, d: s, r: 2, grow: 3 }),
     render(ctx) {
@@ -98,6 +112,10 @@ function barOutline(pts, r) {
  * @param {boolean} [o.locked]
  * @param {string} [o.material] body material
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function padlock(o = {}) {
   const k = o.scale ?? 1;
@@ -114,6 +132,9 @@ export function padlock(o = {}) {
     kind: "padlock",
     id: o.id,
     attrs: o.attrs,
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     box: { x, y, z, w, d, h: h + leg + R + 2 * bar + lift },
     shadow: z > 0 ? undefined : (ctx) => groundShadow(ctx, { x, y, w, d, r: 3, grow: 3 }),
     render(ctx) {

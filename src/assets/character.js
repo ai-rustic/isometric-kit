@@ -21,6 +21,10 @@ export const CHARACTER_PRESETS = {
  * @param {string} [o.base] base material
  * @param {string} [o.accessory] hair | headphones | hood | none
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function character(o = {}) {
   const look = { ...CHARACTER_PRESETS[o.preset ?? "user"], ...o };
@@ -33,6 +37,9 @@ export function character(o = {}) {
     kind: "character",
     id: o.id,
     attrs: o.attrs,
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     box: { x: cx - R, y: cy - R, z: 0, w: 2 * R, d: 2 * R, h: top },
     /** World point just above the head, for labels. */
     head: [cx, cy, top],

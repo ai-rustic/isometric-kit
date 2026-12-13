@@ -3,7 +3,7 @@
  * Zero runtime dependencies; imports live assets from ../src/index.js via registry.js.
  */
 
-import { ensureStyles, esc } from "../src/index.js";
+import { ensureStyles, esc, mountStepScene } from "../src/index.js";
 import {
   PACKS,
   ALL_ITEMS,
@@ -41,6 +41,7 @@ const state = {
     grid: true,
     zoom: 1,
     svgMode: "tokens",
+    importStyle: "subpath",
     showPins: false,
   },
 };
@@ -251,7 +252,7 @@ function initHero() {
 
   $("#hero-copy-install").addEventListener("click", () => {
     copyText(
-      `import { toSVG, character, serverRack, database, gateway, storage, zone, pill, arrow, themeCSS } from "@ai-rustic/isometric-kit";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([\n  zone({ x: 40, y: -16, w: 72, d: 120, label: "APP TIER", tone: "green" }),\n  character({ preset: "user", x: -80, y: 120 }),\n  serverRack({ x: 56, y: 20, units: 4 }),\n  arrow({ from: [-68, 110, 28], to: [56, 36, 36], lift: 14, flow: true }),\n], { grid: true });`,
+      `import { toSVG, themeCSS } from "@ai-rustic/isometric-kit/core";\nimport { character, serverRack, zone, arrow } from "@ai-rustic/isometric-kit/general";\n\ndocument.head.insertAdjacentHTML("beforeend", \`<style>\${themeCSS()}</style>\`);\nconst svg = toSVG([\n  zone({ x: 40, y: -16, w: 72, d: 120, label: "APP TIER", tone: "green" }),\n  character({ preset: "user", x: -80, y: 120 }),\n  serverRack({ x: 56, y: 20, units: 4 }),\n  arrow({ from: [-68, 110, 28], to: [56, 36, 36], lift: 14, flow: true }),\n], { grid: true });`,
       "Copied quick import snippet",
     );
   });
@@ -554,7 +555,8 @@ function renderCatalog({ scroll = false } = {}) {
     card.dataset.assetId = item.id;
     if (item.opticalScale) card.style.setProperty("--opt-scale", String(item.opticalScale));
 
-    const badgeText = state.pack === "all" ? item.subgroupLabel : item.subgroupLabel;
+    const packLabel = PACKS.find((p) => p.id === item.pack)?.shortLabel ?? item.pack;
+    const badgeText = state.pack === "all" ? `${packLabel} · ${item.subgroupLabel}` : item.subgroupLabel;
     card.innerHTML =
       `<div class="tile__top">` +
       `  <span class="tile__group"><i class="swatch-dot" style="background:${item.accent}"></i><span>${esc(badgeText)}</span></span>` +
@@ -612,7 +614,8 @@ function renderMaterials() {
 /* ---------- Step Scenes (Split-Curtain Event-Driven Architecture) ---------- */
 
 function initScenes() {
-  const scene = SCENES[state.sceneIndex] ?? SCENES[0];
+  const scene = SCENES[0];
+  const playerScene = SCENES[1];
   $("#scene-diorama-light").innerHTML = buildEventSceneSVG({ idPrefix: "scene-light" });
   $("#scene-diorama-dark").innerHTML = buildEventSceneSVG({ idPrefix: "scene-dark" });
 
@@ -630,6 +633,33 @@ function initScenes() {
   $("#scene-aside-sub").textContent = scene.subtitle;
   $("#scene-code-block").textContent = scene.snippet;
   $("#scene-copy-code").onclick = () => copyText(scene.snippet, "Copied Event-Driven scene snippet");
+
+  // Lazy-mount the built-in mountStepScene() demo when the visitor selects the Step Player tab.
+  let playerMounted = false;
+  if (playerScene) {
+    $("#scene-player-title").textContent = playerScene.name;
+    $("#scene-player-sub").textContent = playerScene.subtitle;
+    $("#scene-player-code-block").textContent = playerScene.snippet;
+    $("#scene-player-copy-code").onclick = () => copyText(playerScene.snippet, "Copied mountStepScene snippet");
+  }
+  const modeTabs = $("#scene-mode-tabs");
+  if (modeTabs) {
+    modeTabs.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-scene-mode]");
+      if (!btn) return;
+      const mode = btn.dataset.sceneMode;
+      for (const tab of modeTabs.querySelectorAll("[data-scene-mode]")) {
+        tab.setAttribute("aria-selected", String(tab.dataset.sceneMode === mode));
+      }
+      const isPlayer = mode === "step-player";
+      $("#scene-grid-event").hidden = isPlayer;
+      $("#scene-grid-player").hidden = !isPlayer;
+      if (isPlayer && !playerMounted && playerScene) {
+        mountStepScene($("#scene-player-host"), playerScene.def, { idPrefix: "showcase-step-player" });
+        playerMounted = true;
+      }
+    });
+  }
 }
 
 /* ---------- AI Agent Skills ---------- */
@@ -841,7 +871,7 @@ function stepInspector(delta) {
 }
 
 function renderInspector() {
-  const { item, opts, previewTheme, grid, zoom, svgMode } = state.inspector;
+  const { item, opts, previewTheme, grid, zoom, svgMode, importStyle } = state.inspector;
   if (!item) return;
 
   const pack = PACKS.find((p) => p.id === item.pack);
@@ -870,11 +900,14 @@ function renderInspector() {
   for (const b of document.querySelectorAll("#inspector-svg-mode button")) {
     b.setAttribute("aria-pressed", String(b.dataset.svgMode === svgMode));
   }
+  for (const b of document.querySelectorAll("#inspector-import-style button")) {
+    b.setAttribute("aria-pressed", String(b.dataset.importStyle === importStyle));
+  }
 
   renderInspectorStage();
   renderInspectorPins();
   renderInspectorControls();
-  $("#inspector-js-code").textContent = item.snippet(opts);
+  $("#inspector-js-code").textContent = item.snippet(opts, importStyle);
 }
 
 function renderInspectorStage() {
@@ -1150,7 +1183,7 @@ function wireEvents() {
     if (quick) {
       e.stopPropagation();
       if (quick.dataset.quick === "js") {
-        copyText(item.snippet(item.defaults ?? {}), `Copied JS for ${item.name}`);
+        copyText(item.snippet(item.defaults ?? {}, state.inspector.importStyle), `Copied JS for ${item.name}`);
       } else {
         copyText(getExportSVGString(item, item.defaults ?? {}, "tokens"), `Copied SVG for ${item.name}`);
       }
@@ -1213,6 +1246,13 @@ function wireEvents() {
     renderInspector();
   });
 
+  $("#inspector-import-style")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-import-style]");
+    if (!btn) return;
+    state.inspector.importStyle = btn.dataset.importStyle;
+    renderInspector();
+  });
+
   $("#inspector-controls").addEventListener("input", (e) => {
     const el = e.target.closest("[data-ctrl]");
     if (!el) return;
@@ -1227,7 +1267,7 @@ function wireEvents() {
       if (out) out.textContent = String(value);
     }
     renderInspectorStage();
-    $("#inspector-js-code").textContent = state.inspector.item.snippet(state.inspector.opts);
+    $("#inspector-js-code").textContent = state.inspector.item.snippet(state.inspector.opts, state.inspector.importStyle);
   });
 
   $("#inspector-reset-opts").addEventListener("click", () => {
@@ -1237,8 +1277,8 @@ function wireEvents() {
   });
 
   $("#inspector-copy-js").addEventListener("click", () => {
-    const { item, opts } = state.inspector;
-    if (item) copyText(item.snippet(opts), `Copied JS for ${item.name}`);
+    const { item, opts, importStyle } = state.inspector;
+    if (item) copyText(item.snippet(opts, importStyle), `Copied JS for ${item.name}`);
   });
 
   $("#inspector-copy-svg").addEventListener("click", () => {
@@ -1263,6 +1303,19 @@ function wireEvents() {
   if (trademarksPopover && trademarksTrigger) {
     trademarksPopover.addEventListener("toggle", (e) => {
       trademarksTrigger.setAttribute("aria-expanded", String(e.newState === "open"));
+    });
+  }
+
+  const mobileNavPop = $("#mobile-nav-popover");
+  const mobileNavBtn = $("#mobile-nav-trigger");
+  if (mobileNavPop && mobileNavBtn) {
+    mobileNavPop.addEventListener("toggle", (e) => {
+      mobileNavBtn.setAttribute("aria-expanded", String(e.newState === "open"));
+    });
+    mobileNavPop.addEventListener("click", (e) => {
+      if (e.target.closest("a")) {
+        try { mobileNavPop.hidePopover(); } catch { /* ignore */ }
+      }
     });
   }
 
