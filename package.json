@@ -414,6 +414,7 @@
       "types": "./dist/types/declarative/index.d.ts",
       "default": "./src/declarative/index.js"
     },
+    "./catalog.json": "./dist/catalog.json",
     "./package.json": "./package.json"
   },
   "files": [
@@ -430,7 +431,7 @@
     "build:types": "node scripts/build-types.mjs",
     "build:catalog": "node scripts/build-catalog.mjs",
     "prepack": "npm run build:types && npm run build:catalog",
-    "test": "node --test \"test/*.test.js\"",
+    "test": "node scripts/run-tests.mjs",
     "prepublishOnly": "npm run build:types && npm run build:catalog && npm test",
     "export:svg": "node scripts/export-svg.mjs",
     "preview": "node scripts/serve.mjs",

@@ -14,7 +14,7 @@ const keysOf = (objects) => [...new Set(objects.flatMap((o) => Object.keys(o)))]
 export async function publicApi() {
   const exports = {};
   for (const path of Object.keys(pkg.exports)) {
-    if (path === "./package.json") continue;
+    if (path.endsWith(".json")) continue;
     exports[path] = Object.keys(await import(`@ai-rustic/isometric-kit${path.slice(1)}`)).sort();
   }
   const keys = {};

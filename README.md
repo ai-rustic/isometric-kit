@@ -85,7 +85,7 @@ embeddedEsp32.meta.pins; // [{ id: "3V3", kind: "power", at: [x, y, z], under: t
 
 Jumper wires come in three types: `ends: "male-female"`, `"male-male"` and `"female-female"` (default), and support multi-point routing via `via: [[x, y, z], ...]`. Use `breadboardHole(bb, "E12")` (or `"top+5"`, `"bot-10"`) to plug wires directly into breadboard holes, `wirePins(a, pinA, b, pinB)` for automatic under-board grounding and standard wire colors, and `pinLabel(item, pinId)` for compact pin callouts. A pin with `under: true` lies below its own board; give a wire to it `layer: "ground"`. Pin data supports illustration; it is not a wiring reference. Pass `{ checkElectrical: true }` to `validateScene()` for optional power-to-ground short warnings.
 
-To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](docs/flows/azure-service-assets.md), [docs/flows/gcp-service-assets.md](docs/flows/gcp-service-assets.md), and [docs/flows/embedded-component-assets.md](docs/flows/embedded-component-assets.md). The last one also explains how to add another domain.
+To add a new group or service, see [docs/flows/aws-service-assets.md](https://github.com/ai-rustic/isometric-kit/blob/main/docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](https://github.com/ai-rustic/isometric-kit/blob/main/docs/flows/azure-service-assets.md), [docs/flows/gcp-service-assets.md](https://github.com/ai-rustic/isometric-kit/blob/main/docs/flows/gcp-service-assets.md), and [docs/flows/embedded-component-assets.md](https://github.com/ai-rustic/isometric-kit/blob/main/docs/flows/embedded-component-assets.md). The last one also explains how to add another domain.
 
 > **Trademarks.** Amazon Web Services, AWS, and AWS service names are trademarks of Amazon.com, Inc. or its affiliates. Microsoft, Azure, and the names of Microsoft products and services are trademarks of the Microsoft group of companies. Google, Google Cloud, and the names of Google products and services are trademarks of Google LLC. Arduino is a trademark of Arduino S.r.l. Raspberry Pi is a trademark of Raspberry Pi Ltd. Espressif, ESP32 and ESP8266 are names or trademarks of Espressif Systems (Shanghai) Co., Ltd. STM32 is a name or trademark of STMicroelectronics or its affiliates. All other third-party product names, services, and trademarks (such as Red Hat, Oracle, GitHub, VMware, NetApp, SAP, Apache, Grafana, Prometheus, Kubernetes, etc.) are the property of their respective owners. The assets in this repository are original procedural illustrations depicting functionality and contain no official vendor icons or logos. This project is not affiliated with or endorsed by Amazon, Microsoft, Google, Arduino, Raspberry Pi, Espressif, STMicroelectronics, or any trademark owner mentioned.
 
@@ -137,7 +137,7 @@ npx isometric-kit render diagram.json -o diagram.svg --theme light --validate
 npx isometric-kit validate diagram.json --json
 ```
 
-See [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) for AI coding agent integration guides.
+See [AGENTS.md](https://github.com/ai-rustic/isometric-kit/blob/main/AGENTS.md) and [llms.txt](https://github.com/ai-rustic/isometric-kit/blob/main/llms.txt) for AI coding agent integration guides.
 
 ## Subpath exports (tree-shakeable imports)
 
@@ -149,6 +149,7 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder, `validateScene` |
 | `@ai-rustic/isometric-kit/layout` | Semantic layout & connection helpers: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `pinLabel`, `labelFor`, `zoneAround` |
 | `@ai-rustic/isometric-kit/catalog` | Unified searchable manifest across all packs (`getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`) |
+| `@ai-rustic/isometric-kit/catalog.json` | Pre-generated static JSON asset & pin manifest (`dist/catalog.json`) |
 | `@ai-rustic/isometric-kit/declarative` | Declarative JSON scene renderer & schema (`SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`) |
 | `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
 | `@ai-rustic/isometric-kit/assets/base` | Alias of `@ai-rustic/isometric-kit/general` |
@@ -237,6 +238,6 @@ npx skills add ai-rustic/isometric-skills --skill "*"
 
 ## License
 
-Released under the **MIT** license — see [LICENSE](LICENSE).
+Released under the **MIT** license — see [LICENSE](https://github.com/ai-rustic/isometric-kit/blob/main/LICENSE).
 
-Third-party license notices: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) (`hairline`, `ai-iso-skill`, `anatomy` — MIT; JetBrains Mono — SIL OFL 1.1).
+Third-party license notices: see [THIRD_PARTY_NOTICES.md](https://github.com/ai-rustic/isometric-kit/blob/main/THIRD_PARTY_NOTICES.md) (`hairline`, `ai-iso-skill`, `anatomy` — MIT; JetBrains Mono — SIL OFL 1.1).
