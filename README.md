@@ -10,6 +10,34 @@ Written in pure JavaScript (ES modules) with `0` runtime dependencies and bundle
 npm install @ai-rustic/isometric-kit
 ```
 
+## Using with AI Coding Agents (Skills, CLI & MCP)
+
+Give Claude Code, Cursor, Codex, Antigravity, Windsurf, or Claude Desktop structured access to all 960+ assets, pin maps, layout validation, and declarative SVG rendering:
+
+- **Agent Skills + Plugin (recommended for coding agents)**: install [`ai-rustic/isometric-skills`](https://github.com/ai-rustic/isometric-skills) to add the `isometric-diagram` workflow skill (plus custom-asset drawing and browser verification) and auto-register the MCP server in Claude Code:
+
+  ```bash
+  # Universal (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini CLI, OpenCode)
+  npx skills add ai-rustic/isometric-skills --skill "*"
+  ```
+
+- **MCP Server (Claude Desktop, Cursor, Claude Code, VS Code, Antigravity)**: zero-dependency stdio MCP server exposing `search_assets`, `inspect_asset`, `list_packs`, `get_scene_schema`, `validate_scene`, and `render_scene`:
+
+  ```json
+  {
+    "mcpServers": {
+      "isometric-kit": {
+        "command": "npx",
+        "args": ["-y", "@ai-rustic/isometric-kit", "mcp"]
+      }
+    }
+  }
+  ```
+
+  Or in Claude Code: `claude mcp add isometric-kit -- npx -y @ai-rustic/isometric-kit mcp`
+
+- **CLI (`--json`)**: works immediately with any shell-capable agent via `npx @ai-rustic/isometric-kit search|inspect|schema|validate|render|catalog`. See [AGENTS.md](https://github.com/ai-rustic/isometric-kit/blob/main/AGENTS.md) and [llms.txt](https://github.com/ai-rustic/isometric-kit/blob/main/llms.txt).
+
 ## Usage
 
 ```js
@@ -151,6 +179,7 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | `@ai-rustic/isometric-kit/catalog` | Unified searchable manifest across all packs (`getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`) |
 | `@ai-rustic/isometric-kit/catalog.json` | Pre-generated static JSON asset & pin manifest (`dist/catalog.json`) |
 | `@ai-rustic/isometric-kit/declarative` | Declarative JSON scene renderer & schema (`SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`) |
+| `@ai-rustic/isometric-kit/mcp` | Zero-dependency MCP stdio server (`createMcpHandler`, `startMcpServer`, `MCP_TOOLS`, `MCP_RESOURCES`) |
 | `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
 | `@ai-rustic/isometric-kit/assets/base` | Alias of `@ai-rustic/isometric-kit/general` |
 | `@ai-rustic/isometric-kit/assets` | All assets (General + AWS + Azure + Google Cloud + Embedded) |

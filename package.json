@@ -1,6 +1,6 @@
 {
   "name": "@ai-rustic/isometric-kit",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Zero-dependency procedural 30° isometric SVG asset library with rounded solids, light/dark CSS tokens, AWS, Azure and Google Cloud architecture illustrations, embedded electronics components with pins and jumper wires, and interactive step scenes.",
   "license": "MIT",
   "author": "ai-rustic",
@@ -413,6 +413,10 @@
     "./declarative": {
       "types": "./dist/types/declarative/index.d.ts",
       "default": "./src/declarative/index.js"
+    },
+    "./mcp": {
+      "types": "./dist/types/mcp/index.d.ts",
+      "default": "./src/mcp/index.js"
     },
     "./catalog.json": "./dist/catalog.json",
     "./package.json": "./package.json"
