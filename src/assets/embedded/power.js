@@ -38,6 +38,13 @@ const PLUG = contacts([
   row({ ids: ["-"], from: [-15, 22.6, 9.6], step: [0, 0, 0], kinds: RAILS, look: "round", size: 1.2 }),
 ]);
 const SOLAR = pair([-4, 27, 1], [4, 27, 1], { size: 1.3 });
+// MT3608 step-up DC-DC boost converter board with four corner solder pads.
+const BOOST = contacts([
+  row({ ids: ["IN+", "IN-"], from: [-21, -10.5, 3], step: [0, 21, 0], kinds: RAILS, size: 1.5 }),
+  row({ ids: ["OUT+", "OUT-"], from: [21, -10.5, 3], step: [0, 21, 0], kinds: RAILS, size: 1.5 }),
+]);
+// 3.7 V LiPo foil pouch cell with red/black JST-PH leads.
+const LIPO = pair([-4, 26, 2], [4, 26, 2], { size: 1.25 });
 
 /** The bare end of a lead: its last bit of wire, ending in contact `k` of the layout. */
 const wireEnd = (ctx, c, layout, k, from, via, tone) => {
@@ -144,6 +151,39 @@ function solarProp(ctx, c) {
   return out + SOLAR.draw(ctx, c);
 }
 
+function boostProp(ctx, c) {
+  // A compact blue step-up board with a dark inductor block, a blue brass-screw trimmer, and upward voltage chevron marks.
+  const { x, y, z } = c, top = z + 3;
+  let out = pcb(ctx, { x: x - 24, y: y - 14, z, w: 48, d: 28, h: 3, material: "aws-migration" }) + BOOST.draw(ctx, c);
+  // Upward step-up chevron marks printed on the board.
+  out += onFace(ctx, "top", x, y, top, line2(ctx, "M-16 0L-12 -3.4L-8 0M-16 4L-12 0.6L-8 4", "paperwhite-top", 1.3, 0.7) + box2(ctx, 10, 6, 4.5, 3, "charcoal-top"));
+  // Shielded power inductor cube.
+  out += roundedBox(ctx, { x: x - 6, y: y - 10, z: top, w: 12, d: 12, h: 8, r: 1.6, material: "charcoal" });
+  out += onFace(ctx, "top", x - 6, y - 10, top + 8, dot(ctx, 6, 6, 4.2, "panel-right", 0.8));
+  // Blue multi-turn trimmer potentiometer with brass adjustment screw.
+  out += roundedBox(ctx, { x: x + 9, y: y - 11, z: top, w: 5.5, d: 12, h: 10.5, r: 0.5, material: "blue" });
+  out += onFace(ctx, "top", x + 9, y - 11, top + 10.5, dot(ctx, 2.75, 9, 1.7, "yellow-top", 0.8) + line2(ctx, "M1.6 9H3.9", "ink", 0.8));
+  // Schottky diode and tiny SOT-23 boost IC.
+  return out + ic(ctx, { x: x - 4, y: y + 4.5, z: top, w: 6, d: 5, h: 1.8, n: 3, axis: "x" });
+}
+
+function lipoProp(ctx, c) {
+  // A flat silver lithium-polymer foil pouch with yellow Kapton protection tape and a white 2-pin JST plug.
+  const { x, y, z } = c, w = 38, d = 38, h = 6.4;
+  let out = roundedBox(ctx, { x: x - w / 2, y: y - 25, z, w, d, h, r: 3, material: "metal" });
+  // Foil edge crimp seams and subtle diagonal sheen on top.
+  out += onFace(ctx, "top", x - w / 2, y - 25, z + h,
+    `<rect x="2.2" y="2.2" width="${w - 4.4}" height="${d - 7}" rx="2" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.35 })}/>` +
+    line2(ctx, "M8 10L26 22M14 7L30 18", "#ffffff", 1.8, 0.55));
+  // Iconic translucent amber/yellow Kapton tape strip over the protection PCB at the front edge.
+  out += roundedBox(ctx, { x: x - w / 2 + 2, y: y + 9, z: z + 0.4, w: w - 4, d: 5.4, h: h - 0.4, r: 0.8, material: "yellow" });
+  // Red and black leads curving into the white JST-PH connector block.
+  out += cord(ctx, bend([x - 4, y + 14.4, z + 3], [x - 5, y + 19, z + 2.2], [x - 4, y + 22, z + 2]), "red-top", 1.9);
+  out += cord(ctx, bend([x + 4, y + 14.4, z + 3], [x + 5, y + 19, z + 2.2], [x + 4, y + 22, z + 2]), "panel-top", 1.9);
+  out += roundedBox(ctx, { x: x - 7, y: y + 20.5, z, w: 14, d: 5.8, h: 4.2, r: 0.6, material: "paperwhite" });
+  return out + LIPO.draw(ctx, c);
+}
+
 /* ---------- components ---------- */
 
 export const embeddedLiIonBattery = component({
@@ -176,8 +216,18 @@ export const embeddedSolarPanel = component({
   keywords: ["solar", "panel", "photovoltaic", "pv"],
   pins: SOLAR.pins, prop: solarProp, propH: 42,
 });
+export const embeddedBoostConverter = component({
+  id: "boost-converter", name: "Boost Converter", desc: "Steps voltage up from battery to 5 V or 12 V", part: "MT3608 step-up DC-DC module",
+  keywords: ["mt3608", "boost", "step-up", "regulator", "dc-dc", "5v"],
+  pins: BOOST.pins, prop: boostProp, propH: 15,
+});
+export const embeddedLipoBattery = component({
+  id: "lipo-battery", name: "LiPo Battery", desc: "Flat lithium-polymer pouch cell with JST connector", part: "3.7 V 1000 mAh LiPo pouch (JST-PH)",
+  keywords: ["lipo", "lithium", "pouch", "3.7v", "jst", "battery", "wearable"],
+  pins: LIPO.pins, prop: lipoProp, propH: 10,
+});
 
 /** The Power components, in catalog order. */
 export const EMBEDDED_POWER_COMPONENTS = Object.freeze([
-  embeddedLiIonBattery, embeddedAaBatteryHolder, embeddedChargerModule, embeddedBuckConverter, embeddedPowerAdapter, embeddedSolarPanel,
+  embeddedLiIonBattery, embeddedAaBatteryHolder, embeddedChargerModule, embeddedBuckConverter, embeddedPowerAdapter, embeddedSolarPanel, embeddedBoostConverter, embeddedLipoBattery,
 ]);

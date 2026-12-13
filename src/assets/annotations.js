@@ -163,6 +163,32 @@ const WIRE_ENDS = Object.freeze(["female-female", "male-male", "male-female", "f
 /** Lengths along the wire: the metal pin of a male end, and the dark housing of either end. */
 const PIN = 6, HOUSING = 8;
 
+/** Smooth rounded polyline through 3+ world waypoints, with quadratic corner fillets. */
+function routedPath(ctx, points, cornerRadius = 10) {
+  const screen = points.map((p) => ctx.P(p[0], p[1], p[2] ?? 0));
+  if (screen.length < 3) return screen;
+  const out = [screen[0]];
+  for (let i = 1; i < screen.length - 1; i++) {
+    const prev = screen[i - 1], cur = screen[i], next = screen[i + 1];
+    const d1 = Math.hypot(cur[0] - prev[0], cur[1] - prev[1]);
+    const d2 = Math.hypot(next[0] - cur[0], next[1] - cur[1]);
+    const r = Math.min(cornerRadius, d1 * 0.45, d2 * 0.45);
+    if (r < 0.5) {
+      out.push(cur);
+      continue;
+    }
+    const a = [cur[0] - ((cur[0] - prev[0]) * r) / d1, cur[1] - ((cur[1] - prev[1]) * r) / d1];
+    const b = [cur[0] + ((next[0] - cur[0]) * r) / d2, cur[1] + ((next[1] - cur[1]) * r) / d2];
+    const steps = 8;
+    for (let k = 0; k <= steps; k++) {
+      const t = k / steps, s = 1 - t;
+      out.push([s * s * a[0] + 2 * s * t * cur[0] + t * t * b[0], s * s * a[1] + 2 * s * t * cur[1] + t * t * b[1]]);
+    }
+  }
+  out.push(screen[screen.length - 1]);
+  return out;
+}
+
 /**
  * A jumper wire between two world points: a solid coloured cable with a dark
  * plug on each end. It has no direction, so it says "connected" where an arrow
@@ -173,8 +199,10 @@ const PIN = 6, HOUSING = 8;
  * @param {object} o
  * @param {number[]} o.from world [x, y, z]
  * @param {number[]} o.to world [x, y, z]
+ * @param {number[][]} [o.via] optional world waypoints `[x, y, z][]` for routed multi-segment wires
+ * @param {number} [o.cornerRadius] screen-space bend radius at `via` waypoints (default 10)
  * @param {"female-female"|"male-male"|"male-female"|"female-male"} [o.ends] the ends at `from` and `to` (default female-female)
- * @param {number} [o.lift] arch height (world z) at the middle; negative hangs down (default 12)
+ * @param {number} [o.lift] arch height (world z) at the middle when `via` is omitted; negative hangs down (default 12)
  * @param {string} [o.tone] colour family: red | blue | yellow | green | orange | purple | charcoal | … (default red)
  * @param {"ground"|"overlay"} [o.layer] above the solids by default; "ground" runs below them, e.g. to a pin under a board
  * @param {number[]} [o.steps]
@@ -184,7 +212,10 @@ const PIN = 6, HOUSING = 8;
 export function wire(o) {
   const ends = o.ends ?? "female-female";
   if (!WIRE_ENDS.includes(ends)) throw new Error(`Unknown wire ends "${ends}". Use one of: ${WIRE_ENDS.join(", ")}`);
-  const run = (ctx) => arch(ctx, o.from, o.to, o.lift ?? 12);
+  const hasVia = Array.isArray(o.via) && o.via.length > 0;
+  const run = (ctx) => hasVia
+    ? routedPath(ctx, [o.from, ...o.via, o.to], o.cornerRadius ?? 10)
+    : arch(ctx, o.from, o.to, o.lift ?? 12);
   return {
     layer: o.layer ?? "overlay",
     kind: "wire",

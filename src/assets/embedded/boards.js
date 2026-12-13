@@ -90,6 +90,15 @@ const CHIP = contacts([
   row({ ...DIP, from: [-13, 22.1, 0], step: [0, -3.4, 0], ids: ["PC5", "PC4", null, null, null, "PC0", "GND2", "AREF", "AVCC", "PB5", "PB4", "PB3", "PB2", null], under: ["PC0", "GND2", "AREF", "AVCC", "PB5", "PB4", "PB3", "PB2"] }),
 ]);
 
+// AI-Thinker ESP32-CAM: 2 x 8 pin rows, antenna at the back, camera lens on top.
+const ESP32_CAM = standing({
+  x: [-14, 14], y: -15.4, step: 4.4, w: 34, d: 46, kinds: { ...RAILS, VCC: "power", GND3: "ground" },
+  ids: [
+    ["5V", "GND", "IO12", "IO13", "IO15", "IO14", "IO2", "IO4"],
+    ["3V3", "IO16", "IO0", "GND2", "VCC", "U0R", "U0T", "GND3"],
+  ],
+});
+
 /* ---------- props ---------- */
 
 function unoProp(ctx, c) {
@@ -233,6 +242,23 @@ function chipProp(ctx, c) {
   return out + side(1) + CHIP.draw(ctx, c, 0);
 }
 
+function esp32CamProp(ctx, c) {
+  // A compact dark ESP32 board carrying an OV2640 camera module, flash LED, and a MicroSD slot.
+  const { x, y } = c, top = c.z + RAISED;
+  let out = ESP32_CAM.draw(ctx, c, "charcoal");
+  // MicroSD card metal cage near the back edge.
+  out += can(ctx, { x: x - 9, y: y - 20.5, z: top, w: 18, d: 13, h: 2.6 });
+  out += onFace(ctx, "top", x, y, top, line2(ctx, "M-12 -21.5H12", "yellow-top", 1.2, 0.7));
+  // Flash LED (warm white/yellow SMD emitter) beside the camera.
+  out += roundedBox(ctx, { x: x - 11.5, y: y + 8, z: top, w: 5.4, d: 5.4, h: 2, r: 0.8, material: "paperwhite" });
+  out += onFace(ctx, "top", x - 8.8, y + 10.7, top + 2, dot(ctx, 0, 0, 1.8, "yellow-top", 0.6));
+  // Square OV2640 camera housing and cylindrical lens barrel.
+  out += roundedBox(ctx, { x: x - 4, y: y - 4, z: top, w: 15, d: 15, h: 5.5, r: 1, material: "panel" });
+  out += cylinder(ctx, { cx: x + 3.5, cy: y + 3.5, z: top + 5.5, r: 5.6, h: 5, material: "charcoal" });
+  out += onFace(ctx, "top", x + 3.5, y + 3.5, top + 10.5, dot(ctx, 0, 0, 3.8, "panel-right", 0.9) + dot(ctx, 0, 0, 2.3, "blue-top", 0.8) + dot(ctx, -1, -1, 0.8, "#ffffff", 0));
+  return out;
+}
+
 /* ---------- components ---------- */
 
 export const embeddedArduinoUno = component({
@@ -275,8 +301,13 @@ export const embeddedMicrocontrollerChip = component({
   keywords: ["mcu", "microcontroller", "atmega328p", "avr", "dip", "ic"],
   pins: CHIP.pins, prop: chipProp, propH: 18,
 });
+export const embeddedEsp32Cam = component({
+  id: "esp32-cam", name: "ESP32-CAM", desc: "Wi-Fi microcontroller board with camera and MicroSD slot", part: "AI-Thinker ESP32-CAM (OV2640)",
+  keywords: ["esp32-cam", "esp32", "camera", "ov2640", "vision", "edge ai", "wifi"],
+  pins: ESP32_CAM.pins, prop: esp32CamProp, propH: 26,
+});
 
 /** The Boards & Microcontrollers components, in catalog order. */
 export const EMBEDDED_BOARDS_COMPONENTS = Object.freeze([
-  embeddedArduinoUno, embeddedArduinoNano, embeddedEsp32, embeddedEsp8266, embeddedRaspberryPiPico, embeddedRaspberryPi5, embeddedStm32BluePill, embeddedMicrocontrollerChip,
+  embeddedArduinoUno, embeddedArduinoNano, embeddedEsp32, embeddedEsp8266, embeddedRaspberryPiPico, embeddedRaspberryPi5, embeddedStm32BluePill, embeddedMicrocontrollerChip, embeddedEsp32Cam,
 ]);

@@ -10,7 +10,7 @@ import { contacts, row } from "../shared/pins.js";
 import { box2, circle, dot, line2, path3 } from "../shared/parts.js";
 import { slab } from "../shared/props.js";
 import { componentsOf } from "./kit.js";
-import { bend, cord, ic, legs, pcb, terminal, usb } from "./parts.js";
+import { bend, cord, ic, legs, pcb, RAISED, standing, terminal, usb } from "./parts.js";
 
 const component = componentsOf("actuators");
 const f2 = (n) => n.toFixed(2);
@@ -39,6 +39,19 @@ const RELAY = contacts([
 ]);
 // The supply enters through the USB plug: its two windows stand for 5 V and ground.
 const PUMP = contacts([row({ ids: ["+", "-"], from: [-18, 23.4, 4.4], step: [4, 0, 0], kinds: RAILS, size: 1 })]);
+// Pololu A4988 stepper driver carrier standing on two 8-pin rows.
+const STEPPER_DRV = standing({
+  x: [-11.5, 11.5], y: -16.8, step: 4.8, w: 28, d: 44,
+  kinds: { VMOT: "power", VDD: "power", GND: "ground", GND2: "ground", "2B": "passive", "2A": "passive", "1A": "passive", "1B": "passive" },
+  ids: [
+    ["EN", "MS1", null, null, "RESET", "SLEEP", "STEP", "DIR"],
+    ["VMOT", "GND", "2B", "2A", "1A", "1B", "VDD", "GND2"],
+  ],
+});
+// 12 V DC electric solenoid cabinet latch with red/black leads.
+const SOLENOID = contacts([row({ ids: ["+", "-"], from: [-5, 25, 1], step: [10, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);
+// 5 V / 12 V brushless axial cooling fan with red/black leads.
+const FAN = contacts([row({ ids: ["+", "-"], from: [-5, 26, 1], step: [10, 0, 0], kinds: RAILS, look: "round", size: 1.3 })]);
 
 /* ---------- props ---------- */
 
@@ -173,6 +186,68 @@ function pumpProp(ctx, c) {
     `<path d="M${p(-0.6, -1)}V${f2(sy - 15.6)}M${p(-5, -14.6)}${q(-11, -16.4, -16.6, -9.6)}M${p(5, -14.6)}${q(11, -16.4, 16.6, -9.6)}" ${ctx.paint({ stroke: "#ffffff", sw: 1.5, opacity: 0.8 })}/>` + drop(-21, 3, 1.7) + drop(-13.4, 1, 1.4) + drop(21, 3, 1.7) + drop(13.4, 1, 1.4));
 }
 
+function stepperDriverProp(ctx, c) {
+  // A narrow red driver board with a silver finned heatsink and a tiny current-limit trimmer pot.
+  const { x, y } = c, top = c.z + RAISED;
+  let out = STEPPER_DRV.draw(ctx, c, "red");
+  // Silver finned aluminum heatsink in the center.
+  out += roundedBox(ctx, { x: x - 7.5, y: y - 9.5, z: top, w: 15, d: 15, h: 3, r: 0.5, material: "metal" });
+  for (let k = 0; k < 4; k++) {
+    out += roundedBox(ctx, { x: x - 7.5 + k * 4.2, y: y - 9.5, z: top + 3, w: 2, d: 15, h: 8, r: 0.2, material: "metal", sw: 0.9 });
+  }
+  // Tiny silver current-limit trimmer potentiometer near the front edge.
+  out += roundedBox(ctx, { x: x - 3.5, y: y + 9, z: top, w: 7, d: 7, h: 2.6, r: 0.6, material: "metal" });
+  return out + onFace(ctx, "top", x, y + 12.5, top + 2.6, dot(ctx, 0, 0, 2.2, "paperwhite-top", 0.7) + line2(ctx, "M-1.4 0H1.4M0 -1.4V1.4", "ink", 0.8));
+}
+
+function solenoidLockProp(ctx, c) {
+  // A steel lock housing with an angled brass latch bolt that pulls back when powered.
+  const { x, y, z } = c, X = x - 20, Y = y - 16, w = 32, d = 26, h = 15;
+  let out = roundedBox(ctx, { x: X, y: Y, z, w, d, h, r: 1.6, material: "metal" });
+  // Corner screw holes and stamped plate seam on top.
+  out += onFace(ctx, "top", X, Y, z + h,
+    [[3.5, 3.5], [w - 3.5, 3.5], [3.5, d - 3.5], [w - 3.5, d - 3.5]].map(([u, v]) => dot(ctx, u, v, 1.5, "charcoal-top", 0.8)).join("") +
+    `<rect x="6" y="6" width="${w - 12}" height="${d - 12}" rx="1.2" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.35 })}/>`);
+  // Recessed coil window on the front face.
+  out += onFace(ctx, "left", X, Y + d, z + h, box2(ctx, 7, 4, 18, 7, "orange-top", { rx: 0.8, sw: 0.8 }) + line2(ctx, "M10 4V11M13 4V11M16 4V11M19 4V11M22 4V11", "ink", 0.6, 0.35));
+  // Protruding yellow brass latch bolt on the right (+x) side.
+  out += roundedBox(ctx, { x: X + w, y: Y + 8, z: z + 3, w: 12, d: 10, h: 9, r: 1.2, material: "yellow" });
+  out += onFace(ctx, "top", X + w, Y + 8, z + 12, line2(ctx, "M2 2L10 8", "ink", 0.9, 0.4));
+  // Red and black supply wires curving forward to their contacts.
+  const end = (k, tone) => {
+    const [u, v, zz] = SOLENOID.points[k];
+    const b = [x + u, y + v - 3, z + zz];
+    return cord(ctx, bend([X + 12 + k * 8, Y + d, z + 4], [x + u, Y + d + 6, z + 2.4], b), tone, 1.9) + cord(ctx, [b, [x + u, y + v, z + zz]], "metal-top", 1.2);
+  };
+  return out + end(0, "red-top") + end(1, "panel-top") + SOLENOID.draw(ctx, c);
+}
+
+function coolingFanProp(ctx, c) {
+  // A square dark brushless fan shroud with seven blades inside a circular bore and two power leads.
+  const { x, y, z } = c, s = 40, X = x - s / 2, Y = y - 22, h = 12, cx = x, cy = Y + s / 2;
+  let out = roundedBox(ctx, { x: X, y: Y, z, w: s, d: s, h, r: 3.2, material: "charcoal" });
+  // Circular bore, seven curved blades, center hub, and four corner screw holes on top.
+  let top = [[4.2, 4.2], [s - 4.2, 4.2], [4.2, s - 4.2], [s - 4.2, s - 4.2]].map(([u, v]) => dot(ctx, u, v, 2, "paperwhite-top", 0.9)).join("");
+  top += dot(ctx, s / 2, s / 2, 17, "panel-right", 1.1);
+  for (let k = 0; k < 7; k++) {
+    const a0 = (k * Math.PI * 2) / 7, a1 = a0 + 0.55;
+    const x0 = s / 2 + 5.5 * Math.cos(a0), y0 = s / 2 + 5.5 * Math.sin(a0);
+    const x1 = s / 2 + 15.8 * Math.cos(a0 + 0.2), y1 = s / 2 + 15.8 * Math.sin(a0 + 0.2);
+    const x2 = s / 2 + 15.6 * Math.cos(a1 + 0.25), y2 = s / 2 + 15.6 * Math.sin(a1 + 0.25);
+    const x3 = s / 2 + 5.5 * Math.cos(a1), y3 = s / 2 + 5.5 * Math.sin(a1);
+    top += `<path d="M${f2(x0)} ${f2(y0)}L${f2(x1)} ${f2(y1)}L${f2(x2)} ${f2(y2)}L${f2(x3)} ${f2(y3)}Z" ${ctx.paint({ fill: "teal-top", stroke: "ink", sw: 0.85 })}/>`;
+  }
+  top += dot(ctx, s / 2, s / 2, 6, "charcoal-top", 1) + dot(ctx, s / 2, s / 2, 2.2, "aws-compute-top", 0.6);
+  out += onFace(ctx, "top", X, Y, z + h, top);
+  // Red and black leads leaving the front edge of the fan shroud.
+  const end = (k, tone) => {
+    const [u, v, zz] = FAN.points[k];
+    const b = [x + u, y + v - 3, z + zz];
+    return cord(ctx, bend([cx - 3 + k * 6, Y + s, z + 3], [x + u, Y + s + 4, z + 2], b), tone, 1.9) + cord(ctx, [b, [x + u, y + v, z + zz]], "metal-top", 1.2);
+  };
+  return out + end(0, "red-top") + end(1, "panel-top") + FAN.draw(ctx, c);
+}
+
 /* ---------- components ---------- */
 
 export const embeddedServoMotor = component({
@@ -205,8 +280,23 @@ export const embeddedWaterPump = component({
   keywords: ["pump", "water", "submersible", "irrigation", "usb", "fountain"],
   pins: PUMP.pins, prop: pumpProp, propH: 50,
 });
+export const embeddedStepperDriver = component({
+  id: "stepper-driver", name: "Stepper Motor Driver", desc: "Microstepping carrier for bipolar stepper motors", part: "Pololu A4988 carrier",
+  keywords: ["a4988", "drv8825", "tmc2209", "stepper driver", "microstepping", "cnc", "3d printer"],
+  pins: STEPPER_DRV.pins, prop: stepperDriverProp, propH: 26,
+});
+export const embeddedSolenoidLock = component({
+  id: "solenoid-lock", name: "Solenoid Lock", desc: "Electromagnetic latch for smart locks and valves", part: "12 V DC electric cabinet solenoid lock",
+  keywords: ["solenoid", "lock", "latch", "smart lock", "door", "12v"],
+  pins: SOLENOID.pins, prop: solenoidLockProp, propH: 18,
+});
+export const embeddedCoolingFan = component({
+  id: "cooling-fan", name: "Cooling Fan", desc: "Brushless axial fan for enclosures and heatsinks", part: "40 mm 5 V / 12 V brushless DC fan",
+  keywords: ["fan", "cooling", "brushless", "axial", "heatsink", "airflow"],
+  pins: FAN.pins, prop: coolingFanProp, propH: 15,
+});
 
 /** The Actuators components, in catalog order. */
 export const EMBEDDED_ACTUATORS_COMPONENTS = Object.freeze([
-  embeddedServoMotor, embeddedDcMotor, embeddedStepperMotor, embeddedMotorDriver, embeddedRelayModule, embeddedWaterPump,
+  embeddedServoMotor, embeddedDcMotor, embeddedStepperMotor, embeddedMotorDriver, embeddedRelayModule, embeddedWaterPump, embeddedStepperDriver, embeddedSolenoidLock, embeddedCoolingFan,
 ]);

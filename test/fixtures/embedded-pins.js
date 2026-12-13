@@ -115,4 +115,56 @@ export const EMBEDDED_PINS = {
   diode: { rows: [["Anode", "Cathode"]], kinds: { Anode: "passive", Cathode: "passive" } },
   transistor: { view: "front", rows: [["C", "B", "E"]], kinds: { C: "passive", B: "passive", E: "passive" } },
   "crystal-oscillator": { rows: [["1", "2"]], kinds: { 1: "passive", 2: "passive" } },
+  mosfet: { view: "front", rows: [["G", "D", "S"]], kinds: { G: "passive", D: "passive", S: "passive" } },
+  "esp32-cam": {
+    view: "top",
+    facing: ["5V", "3V3"],
+    rows: [
+      ["5V", "GND", "IO12", "IO13", "IO15", "IO14", "IO2", "IO4"],
+      ["3V3", "IO16", "IO0", "GND2", "VCC", "U0R", "U0T", "GND3"],
+    ],
+    kinds: { "5V": "power", "3V3": "power", VCC: "power", GND: "ground", GND2: "ground", GND3: "ground" },
+  },
+  "bme280-sensor": { view: "front", rows: [["VCC", "GND", "SCL", "SDA"]], kinds: { VCC: "power", GND: "ground" } },
+  "current-sensor": {
+    rows: [["VCC", "GND", "SCL", "SDA"], ["VIN+", "VIN-"]],
+    kinds: { VCC: "power", GND: "ground", "VIN+": "passive", "VIN-": "passive" },
+  },
+  "microphone-module": { view: "front", rows: [["VDD", "GND", "SD", "WS", "SCK", "L/R"]], kinds: { VDD: "power", GND: "ground" } },
+  "stepper-driver": {
+    view: "top",
+    facing: ["EN", "VMOT"],
+    rows: [
+      ["EN", "MS1", "RESET", "SLEEP", "STEP", "DIR"],
+      ["VMOT", "GND", "2B", "2A", "1A", "1B", "VDD", "GND2"],
+    ],
+    kinds: { VMOT: "power", VDD: "power", GND: "ground", GND2: "ground", "2B": "passive", "2A": "passive", "1A": "passive", "1B": "passive" },
+  },
+  "solenoid-lock": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
+  "cooling-fan": { rows: [["+", "-"]], kinds: { "+": "power", "-": "ground" } },
+  "tft-display": { view: "front", rows: [["VCC", "GND", "CS", "RESET", "DC", "MOSI", "SCK", "LED"]], kinds: { VCC: "power", GND: "ground" } },
+  "rotary-encoder": { view: "front", rows: [["CLK", "DT", "SW", "+", "GND"]], kinds: { "+": "power", GND: "ground" } },
+  "ethernet-module": { view: "front", rows: [["3V3", "GND", "MOSI", "MISO", "SCK", "SCS", "RST", "INT"]], kinds: { "3V3": "power", GND: "ground" } },
+  "can-bus-module": {
+    rows: [["INT", "SCK", "SI", "SO", "CS", "GND", "VCC"], ["CANH", "CANL"]],
+    kinds: { VCC: "power", GND: "ground" },
+  },
+  "boost-converter": {
+    facing: ["IN+", "OUT+"],
+    rows: [["IN+", "IN-"], ["OUT+", "OUT-"]],
+    kinds: { "IN+": "power", "IN-": "ground", "OUT+": "power", "OUT-": "ground" },
+  },
+  "lipo-battery": { rows: [["+"], ["-"]], kinds: { "+": "power", "-": "ground" } },
+  "microsd-module": { view: "front", rows: [["CS", "SCK", "MOSI", "MISO", "VCC", "GND"]], kinds: { VCC: "power", GND: "ground" } },
+  "rtc-module": { view: "front", rows: [["32K", "SQW", "SCL", "SDA", "VCC", "GND"]], kinds: { VCC: "power", GND: "ground" } },
+  "level-shifter": {
+    view: "top",
+    facing: ["HV1", "LV1"],
+    rows: [
+      ["HV1", "HV2", "HV", "GND", "HV3", "HV4"],
+      ["LV1", "LV2", "LV", "GND2", "LV3", "LV4"],
+    ],
+    kinds: { HV: "power", LV: "power", GND: "ground", GND2: "ground" },
+  },
+  "usb-ttl-adapter": { view: "front", rows: [["DTR", "RX", "TX", "VCC", "CTS", "GND"]], kinds: { VCC: "power", GND: "ground" } },
 };

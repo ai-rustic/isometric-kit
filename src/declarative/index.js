@@ -8,8 +8,10 @@
 import { buildScene } from "../core/scene.js";
 import { validateScene } from "../core/validate.js";
 import { resolveAsset } from "../catalog/index.js";
-import { connect, labelFor, placeNextTo, wirePins, zoneAround } from "../layout/index.js";
+import { connect, labelFor, pinLabel, placeNextTo, wirePins, zoneAround } from "../layout/index.js";
 import { arrow, badge, pill, wire, zone } from "../assets/annotations.js";
+import { pinAt } from "../assets/shared/pins.js";
+import { breadboardHole } from "../assets/embedded/basic-components.js";
 
 /**
  * JSON Schema (Draft 2020-12) for declarative isometric-kit scenes.
@@ -32,6 +34,7 @@ export const SCENE_SCHEMA = Object.freeze({
         idPrefix: { type: "string" },
         size: { type: "array", items: { type: "number" }, minItems: 2, maxItems: 2 },
         step: { type: ["integer", "null"] },
+        checkElectrical: { type: "boolean", description: "Check wires for obvious power-to-ground shorts or self-loops." },
       },
     },
     nodes: {
@@ -108,6 +111,7 @@ export const SCENE_SCHEMA = Object.freeze({
               { type: "string", description: "Source node id." },
               { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 },
               { type: "object", required: ["node", "pin"], properties: { node: { type: "string" }, pin: { type: "string" } } },
+              { type: "object", required: ["node", "hole"], properties: { node: { type: "string" }, hole: { type: "string" } } },
             ],
           },
           to: {
@@ -115,10 +119,13 @@ export const SCENE_SCHEMA = Object.freeze({
               { type: "string", description: "Target node id." },
               { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 },
               { type: "object", required: ["node", "pin"], properties: { node: { type: "string" }, pin: { type: "string" } } },
+              { type: "object", required: ["node", "hole"], properties: { node: { type: "string" }, hole: { type: "string" } } },
             ],
           },
           fromAnchor: { type: "string" },
           toAnchor: { type: "string" },
+          via: { type: "array", items: { type: "array", items: { type: "number" }, minItems: 3, maxItems: 3 } },
+          cornerRadius: { type: "number" },
           ends: { enum: ["female-female", "male-male", "male-female", "female-male"] },
           lift: { type: "number" },
           gap: { type: "number" },
@@ -244,8 +251,24 @@ export function buildDeclarativeScene(spec, overrideOpts = {}) {
   }
 
   const linkItems = [];
+  const resolveWirePoint = (ep) => {
+    if (Array.isArray(ep)) return { point: ep, under: false, kind: null };
+    if (ep?.node && ep?.pin) {
+      const node = nodesById[ep.node];
+      if (!node) throw new Error(`Wire references unknown node "${ep.node}".`);
+      const pin = node.pins?.find((p) => p.id === ep.pin);
+      return { point: pinAt(node, ep.pin), under: Boolean(pin?.under), kind: pin?.kind ?? null };
+    }
+    if (ep?.node && ep?.hole) {
+      const node = nodesById[ep.node];
+      if (!node) throw new Error(`Wire references unknown breadboard node "${ep.node}".`);
+      return { point: breadboardHole(node, ep.hole), under: false, kind: null };
+    }
+    return null;
+  };
+
   for (const l of spec.links ?? []) {
-    const kind = l.kind ?? (l.from?.pin || l.to?.pin ? "wire" : "arrow");
+    const kind = l.kind ?? (l.from?.pin || l.to?.pin || l.from?.hole || l.to?.hole ? "wire" : "arrow");
     if (kind === "wire") {
       if (l.from?.node && l.from?.pin && l.to?.node && l.to?.pin) {
         const a = nodesById[l.from.node], b = nodesById[l.to.node];
@@ -254,24 +277,32 @@ export function buildDeclarativeScene(spec, overrideOpts = {}) {
         linkItems.push(wirePins(a, l.from.pin, b, l.to.pin, {
           ends: l.ends,
           lift: l.lift,
-          tone: l.tone,
-          layer: l.layer,
-          steps: l.steps,
-          id: l.id,
-        }));
-      } else if (Array.isArray(l.from) && Array.isArray(l.to)) {
-        linkItems.push(wire({
-          from: l.from,
-          to: l.to,
-          ends: l.ends,
-          lift: l.lift,
+          via: l.via,
+          cornerRadius: l.cornerRadius,
           tone: l.tone,
           layer: l.layer,
           steps: l.steps,
           id: l.id,
         }));
       } else {
-        throw new Error(`Wire link requires either { node, pin } endpoints or [x, y, z] arrays.`);
+        const a = resolveWirePoint(l.from), b = resolveWirePoint(l.to);
+        if (!a || !b) {
+          throw new Error(`Wire link requires { node, pin }, { node, hole }, or [x, y, z] endpoints.`);
+        }
+        const hasUnder = a.under || b.under;
+        const autoTone = (a.kind === "power" || b.kind === "power") ? "red" : (a.kind === "ground" || b.kind === "ground") ? "charcoal" : "blue";
+        linkItems.push(wire({
+          from: a.point,
+          to: b.point,
+          via: l.via,
+          cornerRadius: l.cornerRadius,
+          ends: l.ends ?? (l.from?.hole || l.to?.hole ? (l.from?.hole && l.to?.hole ? "male-male" : l.from?.hole ? "male-female" : "female-male") : undefined),
+          lift: l.lift ?? (hasUnder ? -8 : 12),
+          tone: l.tone ?? autoTone,
+          layer: l.layer ?? (hasUnder ? "ground" : "overlay"),
+          steps: l.steps,
+          id: l.id,
+        }));
       }
     } else if (typeof l.from === "string" && typeof l.to === "string") {
       const a = nodesById[l.from], b = nodesById[l.to];
@@ -310,6 +341,17 @@ export function buildDeclarativeScene(spec, overrideOpts = {}) {
       const at = lbl.node ? (nodesById[lbl.node]?.head ?? [nodesById[lbl.node].box.x + nodesById[lbl.node].box.w / 2, nodesById[lbl.node].box.y + nodesById[lbl.node].box.d / 2, nodesById[lbl.node].box.z + nodesById[lbl.node].box.h]) : lbl.at;
       if (!at) throw new Error(`Badge label "${lbl.text}" requires either "node" or "at".`);
       labelItems.push(badge({ at, offset: lbl.offset ?? [0, -18], text: lbl.text, tone: lbl.tone, steps: lbl.steps, id: lbl.id }));
+    } else if (lbl.node && lbl.pin) {
+      const target = nodesById[lbl.node];
+      if (!target) throw new Error(`Label "${lbl.text}" references unknown node "${lbl.node}".`);
+      labelItems.push(pinLabel(target, lbl.pin, {
+        text: lbl.text,
+        offset: lbl.offset,
+        icon: lbl.icon,
+        tone: lbl.tone,
+        steps: lbl.steps,
+        id: lbl.id,
+      }));
     } else if (lbl.node) {
       const target = nodesById[lbl.node];
       if (!target) throw new Error(`Label "${lbl.text}" references unknown node "${lbl.node}".`);
@@ -337,7 +379,7 @@ export function buildDeclarativeScene(spec, overrideOpts = {}) {
   }
 
   const items = [...zoneItems, ...nodeItems, ...linkItems, ...labelItems];
-  const validation = validateScene(items);
+  const validation = validateScene(items, { checkElectrical: Boolean(spec.options?.checkElectrical) });
   const sceneOpts = {
     grid: true,
     background: true,

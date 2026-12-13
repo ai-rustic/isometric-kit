@@ -9,10 +9,10 @@
 
 import { cylinder, onFace, roundedBox } from "../../core/shapes.js";
 import { contacts, row } from "../shared/pins.js";
-import { box2, circle, dot, fill2, line2, line3, panel } from "../shared/parts.js";
+import { box2, circle, dot, fill2, line2, line3, panel, waves } from "../shared/parts.js";
 import { slab } from "../shared/props.js";
 import { componentsOf } from "./kit.js";
-import { dome, ic, pcb, pinRow } from "./parts.js";
+import { dome, ic, pcb, pinRow, terminal } from "./parts.js";
 
 const component = componentsOf("sensors");
 const f2 = (n) => n.toFixed(2);
@@ -36,6 +36,15 @@ const SOIL = contacts([row({ ids: ["GND", "VCC", "AOUT"], from: [-10.6, 2.2, 44]
 const IMU = legRow(["VCC", "GND", "SCL", "SDA", "XDA", "XCL", "AD0", "INT"], -17.5, 13, 5);
 // The end of the 15-way ribbon cable: one connector, so one pin.
 const CAMERA = contacts([row({ ids: ["CSI"], from: [0, 23.8, 1.2], step: [0, 0, 0], size: 1.8 })]);
+// Bosch BME280 I2C environmental breakout (temperature, humidity, barometric pressure).
+const BME280 = legRow(["VCC", "GND", "SCL", "SDA"], -8.1, 12.5, 5.4);
+// INA219 high-side I2C current and power sensor with screw terminal for load sensing.
+const CURRENT = contacts([
+  row({ ids: ["VCC", "GND", "SCL", "SDA"], from: [-8.1, 14, 0], step: [5.4, 0, 0], kinds: RAILS, look: "round", size: 1.15 }),
+  row({ ids: ["VIN+", "VIN-"], from: [-2.9, -11.2, 21], step: [5.8, 0, 0], kind: "passive", look: "round", size: 1.3 }),
+]);
+// INMP441 omnidirectional I2S MEMS microphone breakout.
+const MIC = legRow(["VDD", "GND", "SD", "WS", "SCK", "L/R"], -10.5, 12, 4.2);
 
 /* ---------- props ---------- */
 
@@ -178,6 +187,49 @@ function cameraProp(ctx, c) {
   return out + `<g class="iso-lens">${lens}</g>`;
 }
 
+function bme280Prop(ctx, c) {
+  // A compact purple breakout board carrying the tiny silver Bosch sensor can with its pressure vent pinhole.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  let out = pinRow(ctx, c, BME280, { top: low });
+  out += pcb(ctx, { x: x - 17, y: y - 14, z: low, w: 34, d: 28, material: "purple" });
+  out += onFace(ctx, "top", x, y, top,
+    dot(ctx, -13, -10, 2, "paperwhite-top", 0.7) + dot(ctx, 13, -10, 2, "paperwhite-top", 0.7) +
+    box2(ctx, -12, 2, 3, 1.8, "yellow-top") + box2(ctx, 9, 2, 3, 1.8, "yellow-top") +
+    line2(ctx, "M-8 10V5M-2.7 10V5M2.7 10V5M8 10V5", "yellow-top", 0.9, 0.7));
+  // Silver metal environmental sensor lid with its tiny barometric vent pinhole.
+  out += roundedBox(ctx, { x: x - 6, y: y - 6, z: top, w: 12, d: 10, h: 3.2, r: 0.6, material: "metal" });
+  return out + onFace(ctx, "top", x - 6, y - 6, top + 3.2, dot(ctx, 8.6, 5, 1.3, "charcoal-top", 0.8) + line2(ctx, "M2.4 3.4H5.4M2.4 6.6H5.4", "ink", 0.7, 0.35));
+}
+
+function currentProp(ctx, c) {
+  // A blue board with a green screw terminal and a wide black shunt resistor: measures current and bus voltage over I2C.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  const frontRow = contacts([row({ ids: ["VCC", "GND", "SCL", "SDA"], from: [-8.1, 14, 0], step: [5.4, 0, 0], kinds: RAILS, look: "round", size: 1.15 })]);
+  let out = pinRow(ctx, c, frontRow, { top: low });
+  // Replace frontRow draw with CURRENT row 0 so data-pin matches once cleanly.
+  out = out.replace(/<g data-pin="[^"]+">.*?<\/g>/g, "") + CURRENT.draw(ctx, c, 0);
+  out += pcb(ctx, { x: x - 21, y: y - 16, z: low, w: 42, d: 32, material: "blue" });
+  out += onFace(ctx, "top", x, y, top, dot(ctx, -17, -12, 1.7, "paperwhite-top", 0.7) + dot(ctx, 17, -12, 1.7, "paperwhite-top", 0.7) + dot(ctx, 16, 10, 1.2, "green-top"));
+  // Green screw terminal along the back edge for VIN+ and VIN-.
+  out += terminal(ctx, { x: x - 5.8, y: y - 15, z: top, n: 2, pitch: 5.8, depth: 7.6, h: 7.6, material: "green" }) + CURRENT.draw(ctx, c, 1);
+  // Wide current-sense shunt resistor block with silver end caps and the INA219 chip beside it.
+  out += roundedBox(ctx, { x: x - 14, y: y - 2, z: top, w: 14, d: 7, h: 2.8, r: 0.4, material: "metal" });
+  out += roundedBox(ctx, { x: x - 11.4, y: y - 2, z: top, w: 8.8, d: 7, h: 3, r: 0.3, material: "charcoal" });
+  return out + ic(ctx, { x: x + 6, y: y - 1, z: top, w: 8, d: 7, h: 2, n: 4 });
+}
+
+function micProp(ctx, c) {
+  // A round purple breakout disc with a gold-ringed acoustic port in its center: turns sound into digital I2S audio.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  let out = pinRow(ctx, c, MIC, { top: low });
+  out += cylinder(ctx, { cx: x, cy: y - 2, z: low, r: 16.5, h: 2.4, material: "purple" });
+  out += onFace(ctx, "top", x, y - 2, top,
+    dot(ctx, 0, 0, 6.2, "yellow-top", 1) +
+    dot(ctx, 0, 0, 3.2, "charcoal-top", 0.9) +
+    dot(ctx, -11, -3, 1.3, "paperwhite-top", 0.7) + dot(ctx, 11, -3, 1.3, "paperwhite-top", 0.7));
+  return out + waves(ctx, [x, y - 2, top + 4], { n: 3, r0: 6, step: 4.5, color: "aws-storage-top", sw: 1.9 });
+}
+
 /* ---------- components ---------- */
 
 export const embeddedTemperatureHumiditySensor = component({
@@ -220,8 +272,23 @@ export const embeddedCameraModule = component({
   keywords: ["camera", "csi", "imx708", "raspberry pi", "video"],
   pins: CAMERA.pins, prop: cameraProp, propH: 50,
 });
+export const embeddedBme280Sensor = component({
+  id: "bme280-sensor", name: "Barometric / Env Sensor", desc: "Measures temperature, humidity, and air pressure over I2C", part: "Bosch BME280 breakout",
+  keywords: ["bme280", "bmp280", "pressure", "barometer", "temperature", "humidity", "i2c"],
+  pins: BME280.pins, prop: bme280Prop, propH: 19,
+});
+export const embeddedCurrentSensor = component({
+  id: "current-sensor", name: "Current / Power Sensor", desc: "Measures DC current, voltage, and power over I2C", part: "TI INA219 breakout",
+  keywords: ["ina219", "current", "voltage", "power", "shunt", "i2c", "energy"],
+  pins: CURRENT.pins, prop: currentProp, propH: 24,
+});
+export const embeddedMicrophoneModule = component({
+  id: "microphone-module", name: "I2S Microphone", desc: "Captures digital audio over I2S", part: "InvenSense INMP441 breakout",
+  keywords: ["inmp441", "microphone", "mic", "i2s", "audio", "voice", "sound"],
+  pins: MIC.pins, prop: micProp, propH: 34,
+});
 
 /** The Sensors components, in catalog order. */
 export const EMBEDDED_SENSORS_COMPONENTS = Object.freeze([
-  embeddedTemperatureHumiditySensor, embeddedUltrasonicSensor, embeddedMotionSensor, embeddedLightSensor, embeddedGasSensor, embeddedSoilMoistureSensor, embeddedAccelerometerImu, embeddedCameraModule,
+  embeddedTemperatureHumiditySensor, embeddedUltrasonicSensor, embeddedMotionSensor, embeddedLightSensor, embeddedGasSensor, embeddedSoilMoistureSensor, embeddedAccelerometerImu, embeddedCameraModule, embeddedBme280Sensor, embeddedCurrentSensor, embeddedMicrophoneModule,
 ]);

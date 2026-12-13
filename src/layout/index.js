@@ -259,7 +259,9 @@ export function connect(fromItem, toItem, opts = {}) {
 /**
  * Connects two pins of placed Embedded components with a jumper `wire()`.
  * Automatically places the wire on `layer: "ground"` when either pin is marked
- * `under: true` (unless `opts.layer` is explicitly set).
+ * `under: true` (unless `opts.layer` is explicitly set), and picks a standard
+ * electronics cable colour when `opts.tone` is omitted (`power` -> red,
+ * `ground` -> charcoal, signal/passive -> blue).
  * @param {any} fromItem
  * @param {string} fromPin
  * @param {any} toItem
@@ -267,6 +269,8 @@ export function connect(fromItem, toItem, opts = {}) {
  * @param {object} [opts]
  * @param {"female-female"|"male-male"|"male-female"|"female-male"} [opts.ends]
  * @param {number} [opts.lift]
+ * @param {number[][]} [opts.via] optional world waypoints `[x, y, z][]` for routed wires
+ * @param {number} [opts.cornerRadius] screen-space corner radius for `via` waypoints
  * @param {string} [opts.tone]
  * @param {"ground"|"overlay"} [opts.layer]
  * @param {number[]} [opts.steps]
@@ -279,13 +283,50 @@ export function wirePins(fromItem, fromPin, toItem, toPin, opts = {}) {
   const pA = fromItem.pins?.find((p) => p.id === fromPin);
   const pB = toItem.pins?.find((p) => p.id === toPin);
   const hasUnder = Boolean(pA?.under || pB?.under);
+  const autoTone = (pA?.kind === "power" || pB?.kind === "power")
+    ? "red"
+    : (pA?.kind === "ground" || pB?.kind === "ground")
+      ? "charcoal"
+      : "blue";
   return wire({
     from,
     to,
+    via: opts.via,
+    cornerRadius: opts.cornerRadius,
     ends: opts.ends,
     lift: opts.lift ?? (hasUnder ? -8 : 12),
-    tone: opts.tone,
+    tone: opts.tone ?? autoTone,
     layer: opts.layer ?? (hasUnder ? "ground" : "overlay"),
+    steps: opts.steps,
+    id: opts.id,
+    attrs: opts.attrs,
+  });
+}
+
+/**
+ * Creates a compact `pill()` callout anchored directly at a component pin.
+ * Automatically picks a pill tone from the pin kind when `opts.tone` is omitted.
+ * @param {any} item placed Embedded component
+ * @param {string} pinId pin id on `item`
+ * @param {object} [opts]
+ * @param {string} [opts.text] override label text (default `pinId`)
+ * @param {[number, number]} [opts.offset] screen `[dx, dy]` offset (default `[0, -18]`)
+ * @param {string} [opts.tone] pill tone override
+ * @param {string} [opts.icon] optional icon key
+ * @param {number[]} [opts.steps]
+ * @param {string} [opts.id]
+ * @param {string} [opts.attrs]
+ */
+export function pinLabel(item, pinId, opts = {}) {
+  const at = pinAt(item, pinId);
+  const pin = item.pins?.find((p) => p.id === pinId);
+  const defaultTone = pin?.kind === "power" ? "red" : pin?.kind === "ground" ? "label" : pin?.kind === "passive" ? "yellow" : "teal";
+  return pill({
+    at,
+    offset: opts.offset ?? [0, -18],
+    text: opts.text ?? pinId,
+    tone: opts.tone ?? defaultTone,
+    icon: opts.icon,
     steps: opts.steps,
     id: opts.id,
     attrs: opts.attrs,

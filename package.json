@@ -394,6 +394,10 @@
       "types": "./dist/types/assets/embedded/basic-components.d.ts",
       "default": "./src/assets/embedded/basic-components.js"
     },
+    "./embedded/interfaces": {
+      "types": "./dist/types/assets/embedded/interfaces.d.ts",
+      "default": "./src/assets/embedded/interfaces.js"
+    },
     "./scenes": {
       "types": "./dist/types/scenes/index.d.ts",
       "default": "./src/scenes/index.js"
