@@ -28,6 +28,8 @@ const DIODE = legRow(["Anode", "Cathode"], -24.5, 0, 49);
 // onsemi P2N2222A in TO-92, flat side toward the viewer.
 const TRANSISTOR = legRow(["C", "B", "E"], -8, 2, 8);
 const CRYSTAL = legRow(["1", "2"], -9, 2, 18);
+// Infineon IRLZ44N N-channel logic-level power MOSFET in TO-220, front face toward viewer: Gate, Drain, Source.
+const MOSFET = legRow(["G", "D", "S"], -8, 2, 8);
 
 /* ---------- props ---------- */
 
@@ -103,6 +105,64 @@ function crystalProp(ctx, c) {
   return out + onFace(ctx, "top", x, y, low + 18.6, `<rect x="-19.6" y="-5.6" width="39.2" height="11.2" rx="5.6" ${ctx.paint({ stroke: "ink", sw: 0.8, opacity: 0.35 })}/>` + line2(ctx, `M${wave}`, "aws-management-right", 1.8));
 }
 
+function mosfetProp(ctx, c) {
+  // A black TO-220 power package with a tall metal heatsink tab and mounting hole on three straight legs.
+  const { x, y, z } = c, low = z + 15, w = 24, d = 9;
+  let out = pinRow(ctx, c, MOSFET, { top: low + 2, w: 2.2, strip: false });
+  // Tall brushed-metal heatsink backing tab rising above the black plastic body.
+  out += roundedBox(ctx, { x: x - w / 2, y: y - d / 2, z: low + 14, w, d: 2.6, h: 16, r: 0.6, material: "metal" });
+  out += onFace(ctx, "left", x - w / 2, y - d / 2 + 2.6, low + 30, dot(ctx, w / 2, 7.5, 4, "paperwhite-top", 1));
+  // Molded black epoxy transistor body in front of the lower half of the tab.
+  out += roundedBox(ctx, { x: x - w / 2, y: y - d / 2, z: low, w, d, h: 16, r: 1, material: "charcoal" });
+  return out + onFace(ctx, "left", x - w / 2, y + d / 2, low + 16, line2(ctx, "M4 5.5H20M4 9.5H15", "metal-top", 1.3, 0.55));
+}
+
+/**
+ * World point `[x, y, z]` of a tie-point hole on a placed `embeddedBreadboard`.
+ * Lets a `wire()` (typically `male-male` or `male-female`) plug directly into
+ * a breadboard hole or power rail without adding pins to `embeddedBreadboard.meta.pins`.
+ *
+ * Accepted hole identifiers:
+ *  - Main matrix: `"A1"`..`"J19"` (rows A–E upper, F–J lower; columns 1–19)
+ *  - Power rails: `"top+1"`..`"top+19"`, `"top-1"`..`"top-19"`, `"bot+1"`..`"bot+19"`, `"bot-1"`..`"bot-19"`
+ *                 (shorthand `"+1"` / `"-1"` addresses the top power rails)
+ *
+ * @param {{ box: { x: number, y: number, z: number, w: number, d: number }, [key: string]: any }} item
+ * @param {string} hole
+ * @returns {[number, number, number]}
+ */
+export function breadboardHole(item, hole) {
+  if (!item?.box) throw new Error(`breadboardHole("${hole}"): item has no bounding box`);
+  const s = String(hole ?? "").trim();
+  let v = null;
+  let col = 0;
+
+  const grid = /^([a-jA-J])(\d{1,2})$/.exec(s);
+  const rail = /^(top|bot)?([+-])(\d{1,2})$/i.exec(s);
+  if (grid) {
+    const idx = grid[1].toUpperCase().charCodeAt(0) - 65; // 0..9
+    col = Number(grid[2]);
+    v = idx < 5 ? 11.4 + idx * 2.2 : 24.8 + (idx - 5) * 2.2;
+  } else if (rail) {
+    const side = (rail[1] ?? "top").toLowerCase();
+    const pol = rail[2];
+    col = Number(rail[3]);
+    v = side === "top" ? (pol === "+" ? 3.9 : 6.5) : (pol === "+" ? 38.5 : 41.1);
+  }
+
+  if (v == null || col < 1 || col > 19) {
+    throw new Error(`Unknown breadboard hole "${hole}". Use "A1".."J19", "top+1".."top+19", "top-1".."top-19", "bot+1".."bot+19", or "bot-1".."bot-19".`);
+  }
+  const u = 3.65 + (col - 1) * 2.7;
+  const cx = item.box.x + item.box.w / 2;
+  const cy = item.box.y + item.box.d / 2;
+  return [
+    Math.round((cx - 27.5 + u) * 100) / 100,
+    Math.round((cy - 22.5 + v) * 100) / 100,
+    item.box.z + 9,
+  ];
+}
+
 /* ---------- components ---------- */
 
 export const embeddedBreadboard = component({
@@ -136,8 +196,13 @@ export const embeddedCrystalOscillator = component({
   keywords: ["crystal", "16mhz", "hc-49", "clock", "quartz"],
   pins: CRYSTAL.pins, prop: crystalProp, propH: 33,
 });
+export const embeddedMosfet = component({
+  id: "mosfet", name: "Power MOSFET", desc: "Switches heavy DC loads from a logic pin", part: "Infineon IRLZ44N (TO-220)",
+  keywords: ["mosfet", "irlz44n", "irf520", "to-220", "n-channel", "switch", "pwm"],
+  pins: MOSFET.pins, prop: mosfetProp, propH: 46,
+});
 
 /** The Basic Components, in catalog order. */
 export const EMBEDDED_BASIC_COMPONENTS_COMPONENTS = Object.freeze([
-  embeddedBreadboard, embeddedResistor, embeddedCapacitor, embeddedDiode, embeddedTransistor, embeddedCrystalOscillator,
+  embeddedBreadboard, embeddedResistor, embeddedCapacitor, embeddedDiode, embeddedTransistor, embeddedCrystalOscillator, embeddedMosfet,
 ]);

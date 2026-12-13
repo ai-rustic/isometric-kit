@@ -69,11 +69,13 @@ function pointNear(a, b, tol = 1.5) {
  * @param {object} [opts]
  * @param {number} [opts.overlapEpsilon] minimum 3D box overlap in world units to warn (default 0.5)
  * @param {number} [opts.labelGap] minimum screen px gap between labels (default 0)
+ * @param {boolean} [opts.checkElectrical] flag obvious electrical wiring mistakes such as direct power-to-ground shorts (default false)
  * @returns {ValidationResult}
  */
 export function validateScene(rawItems, opts = {}) {
   const eps = opts.overlapEpsilon ?? 0.5;
   const labelGap = opts.labelGap ?? 0;
+  const checkElectrical = Boolean(opts.checkElectrical);
   const flat = (Array.isArray(rawItems) ? rawItems : [rawItems]).flat(Infinity).filter((v) => v != null && v !== false);
 
   /** @type {ValidationIssue[]} */
@@ -157,23 +159,26 @@ export function validateScene(rawItems, opts = {}) {
     }
   }
 
-  // 3. Collect all `under: true` pins on placed hardware components and check wires.
+  // 3. Collect all pins on placed hardware components for under-pin and electrical checks.
+  const allPins = [];
   const underPins = [];
   for (const e of validItems) {
     if (!e.item.pins?.length || !e.item.box) continue;
     const { x, y, z, w, d } = e.item.box;
     for (const p of e.item.pins) {
-      if (p.under) {
-        underPins.push({
-          owner: e.label,
-          pinId: p.id,
-          world: [x + w / 2 + p.at[0], y + d / 2 + p.at[1], z + p.at[2]],
-        });
-      }
+      const rec = {
+        owner: e.label,
+        pinId: p.id,
+        kind: p.kind,
+        under: Boolean(p.under),
+        world: [x + w / 2 + p.at[0], y + d / 2 + p.at[1], z + p.at[2]],
+      };
+      allPins.push(rec);
+      if (p.under) underPins.push(rec);
     }
   }
 
-  // 4. Check links (arrows & wires) for zero length and wire-over-under-pin mistakes.
+  // 4. Check links (arrows & wires) for zero length, wire-over-under-pin, and optional electrical checks.
   for (const e of validItems) {
     if ((e.item.kind === "arrow" || e.item.kind === "wire") && Array.isArray(e.item.endpoints)) {
       const [from, to] = e.item.endpoints;
@@ -196,6 +201,29 @@ export function validateScene(rawItems, opts = {}) {
               details: { pinId: up.pinId, owner: up.owner },
             });
             break;
+          }
+        }
+      }
+      if (checkElectrical && e.item.kind === "wire" && allPins.length) {
+        const hitFrom = allPins.find((p) => pointNear(from, p.world));
+        const hitTo = allPins.find((p) => pointNear(to, p.world));
+        if (hitFrom && hitTo) {
+          if ((hitFrom.kind === "power" && hitTo.kind === "ground") || (hitFrom.kind === "ground" && hitTo.kind === "power")) {
+            warnings.push({
+              severity: "warning",
+              code: "power-ground-short",
+              message: `${e.label} connects ${hitFrom.kind} pin "${hitFrom.pinId}" (${hitFrom.owner}) directly to ${hitTo.kind} pin "${hitTo.pinId}" (${hitTo.owner}).`,
+              items: [e.label, hitFrom.owner, hitTo.owner],
+              details: { from: hitFrom.pinId, to: hitTo.pinId },
+            });
+          } else if (hitFrom.owner === hitTo.owner && hitFrom.pinId !== hitTo.pinId) {
+            warnings.push({
+              severity: "warning",
+              code: "self-loop-wire",
+              message: `${e.label} connects two pins ("${hitFrom.pinId}" and "${hitTo.pinId}") on the same component ${hitFrom.owner}.`,
+              items: [e.label, hitFrom.owner],
+              details: { from: hitFrom.pinId, to: hitTo.pinId },
+            });
           }
         }
       }

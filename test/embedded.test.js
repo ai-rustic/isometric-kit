@@ -12,37 +12,46 @@ const {
   arrow, awsEc2, buildScene, cloud, pinAt, toSVG,
 } = kit;
 
-// The components of COMP-965 by group, in order: [id, name].
+// The components of the Embedded pack by group, in order: [id, name].
 const CATALOG = {
   boards: [
     ["arduino-uno", "Arduino Uno"], ["arduino-nano", "Arduino Nano"], ["esp32", "ESP32"], ["esp8266", "ESP8266"],
     ["raspberry-pi-pico", "Raspberry Pi Pico"], ["raspberry-pi-5", "Raspberry Pi 5"], ["stm32-blue-pill", "STM32 Blue Pill"],
-    ["microcontroller-chip", "Microcontroller Chip"],
+    ["microcontroller-chip", "Microcontroller Chip"], ["esp32-cam", "ESP32-CAM"],
   ],
   sensors: [
     ["temperature-humidity-sensor", "Temperature & Humidity Sensor"], ["ultrasonic-sensor", "Ultrasonic Sensor"], ["motion-sensor", "Motion Sensor (PIR)"],
     ["light-sensor", "Light Sensor"], ["gas-sensor", "Gas Sensor"], ["soil-moisture-sensor", "Soil Moisture Sensor"],
     ["accelerometer-imu", "Accelerometer / IMU"], ["camera-module", "Camera Module"],
+    ["bme280-sensor", "Barometric / Env Sensor"], ["current-sensor", "Current / Power Sensor"], ["microphone-module", "I2S Microphone"],
   ],
   actuators: [
     ["servo-motor", "Servo Motor"], ["dc-motor", "DC Motor"], ["stepper-motor", "Stepper Motor"], ["motor-driver", "Motor Driver"],
     ["relay-module", "Relay Module"], ["water-pump", "Water Pump"],
+    ["stepper-driver", "Stepper Motor Driver"], ["solenoid-lock", "Solenoid Lock"], ["cooling-fan", "Cooling Fan"],
   ],
   "displays-controls": [
     ["led", "LED"], ["led-strip", "LED Strip"], ["oled-display", "OLED Display"], ["lcd-display", "LCD Display"], ["push-button", "Push Button"],
     ["potentiometer", "Potentiometer"], ["keypad", "Keypad"], ["buzzer", "Buzzer"],
+    ["tft-display", "TFT Color Display"], ["rotary-encoder", "Rotary Encoder"],
   ],
   connectivity: [
     ["wifi-bluetooth-module", "Wi-Fi & Bluetooth Module"], ["lora-module", "LoRa Module"], ["cellular-4g-module", "4G Cellular Module"],
     ["gps-module", "GPS Module"], ["rfid-reader", "RFID Reader"], ["rs485-can-transceiver", "RS-485 / CAN Transceiver"],
+    ["ethernet-module", "Ethernet Module"], ["can-bus-module", "CAN Bus Module"],
   ],
   power: [
     ["li-ion-battery", "Li-ion Battery"], ["aa-battery-holder", "AA Battery Holder"], ["charger-module", "Charger Module"],
     ["buck-converter", "Buck Converter"], ["power-adapter", "Power Adapter"], ["solar-panel", "Solar Panel"],
+    ["boost-converter", "Boost Converter"], ["lipo-battery", "LiPo Battery"],
   ],
   "basic-components": [
     ["breadboard", "Breadboard"], ["resistor", "Resistor"], ["capacitor", "Capacitor"], ["diode", "Diode"], ["transistor", "Transistor"],
-    ["crystal-oscillator", "Crystal Oscillator"],
+    ["crystal-oscillator", "Crystal Oscillator"], ["mosfet", "Power MOSFET"],
+  ],
+  interfaces: [
+    ["microsd-module", "MicroSD Card Module"], ["rtc-module", "Real-Time Clock (RTC)"],
+    ["level-shifter", "Logic Level Shifter"], ["usb-ttl-adapter", "USB-to-TTL Adapter"],
   ],
 };
 
@@ -50,7 +59,7 @@ const idOf = (make) => make.meta.id;
 const exportName = (id) => `embedded${id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join("")}`;
 const near = (a, b, msg) => assert.ok(Math.hypot(a[0] - b[0], a[1] - b[1]) < 0.05, `${msg}: ${a} is not ${b}`);
 
-test("there are 7 groups, numbered 1..7, each with an existing colour", () => {
+test("there are 8 groups, numbered 1..8, each with an existing colour", () => {
   assert.deepEqual(EMBEDDED_GROUPS.map((g) => [g.no, g.key, g.name, g.material]), [
     [1, "boards", "Boards & Microcontrollers", "aws-healthcare"],
     [2, "sensors", "Sensors", "aws-storage"],
@@ -59,6 +68,7 @@ test("there are 7 groups, numbered 1..7, each with an existing colour", () => {
     [5, "connectivity", "Connectivity", "aws-iot"],
     [6, "power", "Power", "aws-quantum"],
     [7, "basic-components", "Basic Components", "aws-management"],
+    [8, "interfaces", "Interfaces & Modules", "aws-developer-tools"],
   ]);
   for (const g of EMBEDDED_GROUPS) {
     assert.equal(g.color, GROUP_MATERIALS[g.material], g.key);
@@ -76,8 +86,8 @@ test("every component of the catalog has an asset, in catalog order, under its o
       assert.equal(kit[exportName(idOf(make))], make, exportName(idOf(make)));
     }
   }
-  assert.deepEqual(EMBEDDED_GROUPS.map((g) => embeddedComponentsOf(g.key).length), [8, 8, 6, 8, 6, 6, 6]);
-  assert.equal(EMBEDDED_COMPONENTS.length, 48);
+  assert.deepEqual(EMBEDDED_GROUPS.map((g) => embeddedComponentsOf(g.key).length), [9, 11, 9, 10, 8, 8, 7, 4]);
+  assert.equal(EMBEDDED_COMPONENTS.length, 66);
   assert.equal(EMBEDDED_COMPONENTS.length, Object.values(CATALOG).flat().length);
   assert.equal(Object.keys(EMBEDDED_CATALOG).length, EMBEDDED_COMPONENTS.length);
   assert.equal(new Set(EMBEDDED_COMPONENTS.map((m) => m.meta.name)).size, EMBEDDED_COMPONENTS.length);

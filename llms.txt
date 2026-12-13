@@ -13,14 +13,14 @@
 ## Subpath Exports
 
 - `@ai-rustic/isometric-kit/core`: `toSVG`, `buildScene`, `measure`, `validateScene`, `themeCSS`, `palette`, `project`, `unproject`, `roundedBox`, `cylinder`, `sphere`, `polyhedron`
-- `@ai-rustic/isometric-kit/layout`: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `labelFor`, `zoneAround`
+- `@ai-rustic/isometric-kit/layout`: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `pinLabel`, `labelFor`, `zoneAround`
 - `@ai-rustic/isometric-kit/catalog`: `getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`
 - `@ai-rustic/isometric-kit/declarative`: `SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`
 - `@ai-rustic/isometric-kit/general`: vendor-neutral infra, data, clients, characters, security, zones, pills, badges, arrows, jumper wires, 22 icons
 - `@ai-rustic/isometric-kit/aws/<group>`: 30 AWS groups (425 services)
 - `@ai-rustic/isometric-kit/azure/<group>`: 19 Azure groups (188 services)
 - `@ai-rustic/isometric-kit/gcp/<group>`: 19 Google Cloud groups (225 services)
-- `@ai-rustic/isometric-kit/embedded/<group>`: 7 Embedded hardware groups (48 components) + `pinAt`
+- `@ai-rustic/isometric-kit/embedded/<group>`: 8 Embedded hardware groups (66 components) + `pinAt`, `breadboardHole`
 - `@ai-rustic/isometric-kit/scenes`: `mountStepScene`, `stepSVG`, `stageCSS`, `ensureStyles`, `secureMessage`, `secureMessageEn`
 
 ## Key Documentation

@@ -23,6 +23,7 @@ import { EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS } from "./displays-controls.js";
 import { EMBEDDED_CONNECTIVITY_COMPONENTS } from "./connectivity.js";
 import { EMBEDDED_POWER_COMPONENTS } from "./power.js";
 import { EMBEDDED_BASIC_COMPONENTS_COMPONENTS } from "./basic-components.js";
+import { EMBEDDED_INTERFACES_COMPONENTS } from "./interfaces.js";
 
 export { EMBEDDED_GROUPS, embeddedGroup } from "./groups.js";
 export { pinAt } from "../shared/pins.js";
@@ -33,6 +34,7 @@ export * from "./displays-controls.js";
 export * from "./connectivity.js";
 export * from "./power.js";
 export * from "./basic-components.js";
+export * from "./interfaces.js";
 
 const pack = servicePack({
   provider: "embedded", label: "Embedded", groups: EMBEDDED_GROUPS, groupOf: embeddedGroup,
@@ -44,6 +46,7 @@ const pack = servicePack({
     connectivity: EMBEDDED_CONNECTIVITY_COMPONENTS,
     power: EMBEDDED_POWER_COMPONENTS,
     "basic-components": EMBEDDED_BASIC_COMPONENTS_COMPONENTS,
+    interfaces: EMBEDDED_INTERFACES_COMPONENTS,
   },
 });
 

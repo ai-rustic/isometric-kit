@@ -38,7 +38,7 @@ Unlike generic flat icon packs or static PNG clip-art libraries, `@ai-rustic/iso
   - **AWS (`AWS_CATALOG`)**: 425 services across all 30 color-coded `AWS_GROUPS`
   - **Azure (`AZURE_CATALOG`)**: 188 services across 19 `AZURE_GROUPS` (reusing equivalent AWS drawings where appropriate)
   - **Google Cloud (`GCP_CATALOG`)**: 225 services across 19 `GCP_GROUPS` (reusing equivalent AWS/Azure drawings where appropriate)
-  - **Embedded (`EMBEDDED_CATALOG`)**: 48 electronic components in 7 groups, each with a real reference part and its key pins
+  - **Embedded (`EMBEDDED_CATALOG`)**: 66 electronic components in 8 groups (including Interfaces & Modules), each with a real reference part, key pins, routed jumper wires (`via`), and `breadboardHole()` support
   - **Line Icons (`ICONS`)**: 22 stroke/fill 16×16 glyphs for pill labels
   - **Materials & Tokens**: 15 core `MATERIALS` + 30 AWS `GROUP_MATERIALS` + extra Azure/GCP group materials (each deriving `top`, `left`, `right` shades in both light and dark themes)
   - **Step Scenes**: Interactive multi-step scene player (`mountStepScene` with configurable `labels`, `secureMessage`, and English `secureMessageEn`)

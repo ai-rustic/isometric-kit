@@ -1,5 +1,5 @@
 /**
- * The 7 groups of the Embedded pack: electronic parts for system
+ * The 8 groups of the Embedded pack: electronic parts for system
  * illustrations (sensor → microcontroller → radio → cloud).
  *
  * `key` names the code file (`src/assets/embedded/<key>.js`). The groups use
@@ -17,6 +17,7 @@ export const EMBEDDED_GROUPS = Object.freeze([
   G(5, "connectivity", "CONNECT", "Connectivity", "aws-iot"),
   G(6, "power", "POWER", "Power", "aws-quantum"),
   G(7, "basic-components", "BASICS", "Basic Components", "aws-management"),
+  G(8, "interfaces", "INTERFACES", "Interfaces & Modules", "aws-developer-tools"),
 ]);
 
 /** Group by key. Throws on an unknown key so typos fail early. */

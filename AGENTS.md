@@ -13,6 +13,7 @@ This file gives coding agents the shortest reliable path to **discover**, **comp
 - **Themes**:
   - Live SVGs (`theme: null`, default) emit `--iso-*` CSS custom properties with light fallbacks. Inject `themeCSS()` once; switch dark mode with `data-iso-theme="dark"`.
   - Static SVGs (`theme: "light"` or `"dark"`) emit plain hex colors and strict XML valid for `<img>` and vector editors.
+- **Embedded (`@ai-rustic/isometric-kit/embedded`)**: 66 components across 8 groups, `pinAt()`, `breadboardHole(bb, "E12")`, multi-point `wire({ via })`, `wirePins()` (auto wire color + under-board `layer: "ground"`), and `pinLabel()`.
 
 ## 2. Fast Discovery (Do Not Guess Export Names or Pin IDs)
 
@@ -78,7 +79,7 @@ const svg = toSVG(items, { theme: "light", grid: true, background: true, idPrefi
 
 ## 4. Critical Rules & Pitfalls
 
-1. **Under-board pins**: Embedded pins with `under: true` sit beneath their board. Use `wirePins()` (auto-selects `layer: "ground"`) or explicitly pass `layer: "ground"` to `wire()`.
+1. **Under-board pins & electrical sanity**: Embedded pins with `under: true` sit beneath their board. Use `wirePins()` (auto-selects `layer: "ground"` and standard red/charcoal/blue cable colors) or explicitly pass `layer: "ground"` to `wire()`. Pass `{ checkElectrical: true }` to `validateScene()` to catch direct power-to-ground shorts. Use `wire({ via: [[x, y, z], ...] })` for clean multi-segment wire routing and `breadboardHole(bb, "E12")` to plug into breadboards.
 2. **Step scenes (`steps`, `track`, `bob`)**: Supported on all General, AWS, Azure, GCP, and Embedded items. Pass `idPrefix` explicitly when generating deterministic SVGs for tests/snapshots.
 3. **Missing an asset?** Install the companion drawing skills from `ai-rustic/isometric-skills` (`npx skills add ai-rustic/isometric-skills --skill "*"`).
 

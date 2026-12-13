@@ -11,7 +11,7 @@ import { cylinder, onFace, roundedBox } from "../../core/shapes.js";
 import { contacts, row } from "../shared/pins.js";
 import { box2, dot, line2, panel, waves } from "../shared/parts.js";
 import { componentsOf } from "./kit.js";
-import { dome, lead, pinRow } from "./parts.js";
+import { dome, lead, pcb, pinRow } from "./parts.js";
 
 const component = componentsOf("displays-controls");
 const f2 = (n) => n.toFixed(2);
@@ -38,6 +38,10 @@ const POT = legRow(["1", "2", "3"], -9, 19, 9, { kind: "passive", size: 1.3 });
 // The ribbon connector; the source counts these contacts from 8 down to 1.
 const KEYPAD = contacts([row({ ids: ["R1", "R2", "R3", "R4", "C1", "C2", "C3", "C4"], from: [-10.5, 24.6, 4.6], step: [3, 0, 0], size: 0.95 })]);
 const BUZZER = legRow(["+", "-"], -6, 7, 12, { size: 1.3 });
+// 2.4-inch ILI9341 SPI color TFT display module standing on 8 front pins.
+const TFT = legRow(["VCC", "GND", "CS", "RESET", "DC", "MOSI", "SCK", "LED"], -15.4, -1, 4.4);
+// KY-040 rotary encoder breakout with push switch.
+const ENCODER = legRow(["CLK", "DT", "SW", "+", "GND"], -10, 14, 5);
 
 /* ---------- props ---------- */
 
@@ -161,6 +165,42 @@ function buzzerProp(ctx, c) {
   return out + waves(ctx, [x, y, low + 15], { n: 3, r0: 8, step: 5, color: "aws-databases-top", sw: 2 });
 }
 
+function tftProp(ctx, c) {
+  // An upright red board with a crisp full-color graphic TFT display showing charts and status bars.
+  const { x, y, z } = c, low = z + 11, f = y - 0.2;
+  let out = pinRow(ctx, c, TFT, { top: low + 1 });
+  out += panel(ctx, {
+    x: x - 26, y: f - 2.4, z: low, w: 52, h: 36, t: 2.4, material: "red",
+    draw: (w, h) => [[2.8, 2.8], [w - 2.8, 2.8], [2.8, h - 2.8], [w - 2.8, h - 2.8]].map(([u, v]) => dot(ctx, u, v, 1.4, "paperwhite-top", 0.7)).join(""),
+  });
+  out += roundedBox(ctx, { x: x - 22.5, y: f, z: low + 4, w: 45, d: 2.6, h: 28, r: 0.8, material: "charcoal" });
+  const ui =
+    box2(ctx, 2.2, 2.2, 40.6, 23.6, "panel-right", { rx: 0.7, sw: 0.8 }) +
+    box2(ctx, 4.2, 4.2, 36.6, 3.6, "teal-top", { rx: 0.6, sw: 0.6 }) +
+    box2(ctx, 4.8, 17, 6, 7, "blue-top", { rx: 0.5, sw: 0.6 }) +
+    box2(ctx, 12.6, 13.5, 6, 10.5, "green-top", { rx: 0.5, sw: 0.6 }) +
+    box2(ctx, 20.4, 10.5, 6, 13.5, "yellow-top", { rx: 0.5, sw: 0.6 }) +
+    box2(ctx, 28.2, 15, 6, 9, "orange-top", { rx: 0.5, sw: 0.6 }) +
+    dot(ctx, 38.2, 11.4, 2, "red-top", 0.5) + dot(ctx, 38.2, 17, 2, "teal-top", 0.5);
+  return out + onFace(ctx, "left", x - 22.5, f + 2.6, low + 32, ui);
+}
+
+function rotaryEncoderProp(ctx, c) {
+  // A dark breakout board with a square metal encoder housing and a tall fluted silver shaft that turns endlessly and clicks.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  let out = pinRow(ctx, c, ENCODER, { top: low });
+  out += pcb(ctx, { x: x - 18, y: y - 16, z: low, w: 36, d: 32, material: "charcoal" });
+  out += onFace(ctx, "top", x, y, top, dot(ctx, -14, -12, 1.6, "paperwhite-top", 0.7) + dot(ctx, 14, -12, 1.6, "paperwhite-top", 0.7) + box2(ctx, -14, 6, 3, 1.8, "yellow-top") + box2(ctx, 11, 6, 3, 1.8, "yellow-top"));
+  // Square encoder body with blue base and silver cap.
+  out += roundedBox(ctx, { x: x - 10, y: y - 11, z: top, w: 20, d: 18, h: 6, r: 1, material: "blue" });
+  out += roundedBox(ctx, { x: x - 10, y: y - 11, z: top + 6, w: 20, d: 18, h: 2.2, r: 1, material: "metal" });
+  // Threaded collar and fluted metal D-shaft.
+  out += cylinder(ctx, { cx: x, cy: y - 2, z: top + 8.2, r: 5.8, h: 4.4, material: "metal" });
+  out += cylinder(ctx, { cx: x, cy: y - 2, z: top + 12.6, r: 4.2, h: 15, material: "stone" });
+  // Subtle notch on the top of the shaft indicating rotation.
+  return out + onFace(ctx, "top", x, y - 2, top + 27.6, line2(ctx, "M-3.2 0H3.2", "ink", 1.1, 0.55));
+}
+
 /* ---------- components ---------- */
 
 export const embeddedLed = component({
@@ -203,8 +243,18 @@ export const embeddedBuzzer = component({
   keywords: ["buzzer", "ky-012", "beep", "alarm", "sound"],
   pins: BUZZER.pins, prop: buzzerProp, propH: 49,
 });
+export const embeddedTftDisplay = component({
+  id: "tft-display", name: "TFT Color Display", desc: "Full-color SPI graphic screen", part: "2.4-inch ILI9341 SPI TFT module",
+  keywords: ["tft", "ili9341", "st7789", "color display", "spi", "screen", "lcd"],
+  pins: TFT.pins, prop: tftProp, propH: 48,
+});
+export const embeddedRotaryEncoder = component({
+  id: "rotary-encoder", name: "Rotary Encoder", desc: "Endless step dial with push switch", part: "KY-040 rotary encoder module",
+  keywords: ["ky-040", "rotary", "encoder", "dial", "knob", "menu"],
+  pins: ENCODER.pins, prop: rotaryEncoderProp, propH: 42,
+});
 
 /** The Displays & Controls components, in catalog order. */
 export const EMBEDDED_DISPLAYS_CONTROLS_COMPONENTS = Object.freeze([
-  embeddedLed, embeddedLedStrip, embeddedOledDisplay, embeddedLcdDisplay, embeddedPushButton, embeddedPotentiometer, embeddedKeypad, embeddedBuzzer,
+  embeddedLed, embeddedLedStrip, embeddedOledDisplay, embeddedLcdDisplay, embeddedPushButton, embeddedPotentiometer, embeddedKeypad, embeddedBuzzer, embeddedTftDisplay, embeddedRotaryEncoder,
 ]);

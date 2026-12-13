@@ -1,12 +1,12 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildScene, toSVG, validateScene } from "@ai-rustic/isometric-kit/core";
-import { anchor, connect, gridLayout, labelFor, placeNextTo, rowLayout, wirePins, zoneAround } from "@ai-rustic/isometric-kit/layout";
+import { anchor, connect, gridLayout, labelFor, pinLabel, placeNextTo, rowLayout, wirePins, zoneAround } from "@ai-rustic/isometric-kit/layout";
 import { bank, character, envelope, packet, padlock, pill, serverRack, wire } from "@ai-rustic/isometric-kit/general";
 import { awsEc2, awsLambda } from "@ai-rustic/isometric-kit/aws/compute";
 import { embeddedEsp32 } from "@ai-rustic/isometric-kit/embedded/boards";
 import { embeddedUltrasonicSensor } from "@ai-rustic/isometric-kit/embedded/sensors";
-import { pinAt } from "@ai-rustic/isometric-kit/embedded";
+import { breadboardHole, embeddedBreadboard, pinAt } from "@ai-rustic/isometric-kit/embedded";
 import { secureMessageEn, stepSVG } from "@ai-rustic/isometric-kit/scenes";
 
 test("serviceKit and general assets pass steps, track, bob, and z at runtime", () => {
@@ -121,4 +121,45 @@ test("secureMessageEn renders all 3 English steps cleanly", () => {
   assert.match(s1, /balance\?/);
   assert.match(s3, /received/);
   assert.doesNotMatch(s1, /số dư/);
+});
+
+test("routed wire via waypoints, breadboardHole, pinLabel, auto wire tones, and electrical checks work", () => {
+  const board = embeddedEsp32({ x: 0, y: 0, id: "esp" });
+  const bb = placeNextTo(board, embeddedBreadboard, { direction: "+x", gap: 48, props: { id: "bb" } });
+  const sensor = placeNextTo(bb, embeddedUltrasonicSensor, { direction: "+x", gap: 48, props: { id: "sens" } });
+
+  const holeA = breadboardHole(bb, "E5");
+  const holeRail = breadboardHole(bb, "top+10");
+  assert.equal(holeA[2], bb.box.z + 9);
+  assert.equal(holeRail[2], bb.box.z + 9);
+  assert.throws(() => breadboardHole(bb, "Z99"), /Unknown breadboard hole/);
+
+  // Routed wire with multi-point waypoints.
+  const routed = wire({
+    from: pinAt(board, "IO5"),
+    via: [[48, 35, 10], [80, 35, 10]],
+    to: holeA,
+    ends: "female-male",
+    tone: "blue",
+    id: "routed-wire",
+  });
+  const svg = toSVG([board, bb, sensor, routed, pinLabel(board, "IO5", { id: "pl-io5" })], { theme: "light", idPrefix: "rt" });
+  assert.match(svg, /iso-wire-core/);
+  assert.match(svg, /IO5/);
+
+  // Auto-selected wire tones: power -> red, ground -> charcoal, signal -> blue.
+  const pwrWire = wirePins(board, "5V", sensor, "Vcc");
+  const gndWire = wirePins(board, "GND2", sensor, "GND");
+  const sigWire = wirePins(board, "IO5", sensor, "Trig");
+  assert.match(toSVG([pwrWire], { theme: "light", idPrefix: "w1" }), /#ec6b5b/); // red-top
+  assert.match(toSVG([gndWire], { theme: "light", idPrefix: "w2" }), /#4d4843/); // charcoal-top
+  assert.match(toSVG([sigWire], { theme: "light", idPrefix: "w3" }), /#a9cbee/); // blue-top
+
+  // Electrical check flags direct power-to-ground short and self-loop.
+  const shortWire = wirePins(board, "5V", sensor, "GND", { id: "short" });
+  const loopWire = wirePins(board, "IO5", board, "IO18", { id: "loop" });
+  const report = validateScene([board, sensor, shortWire, loopWire], { checkElectrical: true });
+  const codes = new Set(report.warnings.map((w) => w.code));
+  assert.ok(codes.has("power-ground-short"), "flags power-to-ground short");
+  assert.ok(codes.has("self-loop-wire"), "flags self-loop wire");
 });

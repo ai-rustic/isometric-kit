@@ -1,6 +1,6 @@
 # @ai-rustic/isometric-kit
 
-Procedural 30° isometric SVG asset library for visual explainers and architecture diagrams: rounded solids with crisp thin ink outlines, pastel materials, warm cream paper ground, pill labels, characters on circular pedestals, and cloud architecture illustrations for AWS (30 groups), Azure (19 groups), and Google Cloud (19 groups), and 48 electronic components (boards, sensors, motors, displays, radios, power) whose pins you can wire together. Supports both light and dark themes.
+Procedural 30° isometric SVG asset library for visual explainers and architecture diagrams: rounded solids with crisp thin ink outlines, pastel materials, warm cream paper ground, pill labels, characters on circular pedestals, cloud architecture illustrations for AWS (30 groups), Azure (19 groups), and Google Cloud (19 groups), and 66 electronic components across 8 groups (boards, sensors, actuators, displays, connectivity, power, basic components, and interfaces) whose pins you can wire together. Supports both light and dark themes.
 
 Written in pure JavaScript (ES modules) with `0` runtime dependencies and bundled TypeScript declarations (`.d.ts`) for every subpath export. Runs in both browsers and Node.js (`>= 18`).
 
@@ -83,7 +83,7 @@ const svg = toSVG([
 embeddedEsp32.meta.pins; // [{ id: "3V3", kind: "power", at: [x, y, z], under: true }, ...]
 ```
 
-Jumper wires come in three types: `ends: "male-female"`, `"male-male"` and `"female-female"` (default). A pin with `under: true` lies below its own board; give a wire to it `layer: "ground"`. Pin data supports illustration; it is not a wiring reference. `wire()` does not check whether a connection is electrically correct.
+Jumper wires come in three types: `ends: "male-female"`, `"male-male"` and `"female-female"` (default), and support multi-point routing via `via: [[x, y, z], ...]`. Use `breadboardHole(bb, "E12")` (or `"top+5"`, `"bot-10"`) to plug wires directly into breadboard holes, `wirePins(a, pinA, b, pinB)` for automatic under-board grounding and standard wire colors, and `pinLabel(item, pinId)` for compact pin callouts. A pin with `under: true` lies below its own board; give a wire to it `layer: "ground"`. Pin data supports illustration; it is not a wiring reference. Pass `{ checkElectrical: true }` to `validateScene()` for optional power-to-ground short warnings.
 
 To add a new group or service, see [docs/flows/aws-service-assets.md](docs/flows/aws-service-assets.md), [docs/flows/azure-service-assets.md](docs/flows/azure-service-assets.md), [docs/flows/gcp-service-assets.md](docs/flows/gcp-service-assets.md), and [docs/flows/embedded-component-assets.md](docs/flows/embedded-component-assets.md). The last one also explains how to add another domain.
 
@@ -141,13 +141,13 @@ See [AGENTS.md](AGENTS.md) and [llms.txt](llms.txt) for AI coding agent integrat
 
 ## Subpath exports (tree-shakeable imports)
 
-Instead of importing the full package (all 425 AWS services, 188 Azure services, 225 Google Cloud services, and 48 Embedded components), import only what you need:
+Instead of importing the full package (all 425 AWS services, 188 Azure services, 225 Google Cloud services, and 66 Embedded components), import only what you need:
 
 | Import path | Contents |
 |---|---|
 | `@ai-rustic/isometric-kit` | Full library (core + General assets + AWS + Azure + Google Cloud + Embedded + scenes) |
 | `@ai-rustic/isometric-kit/core` | Drawing core only: projection, shapes, palette, scene builder, `validateScene` |
-| `@ai-rustic/isometric-kit/layout` | Semantic layout & connection helpers: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `labelFor`, `zoneAround` |
+| `@ai-rustic/isometric-kit/layout` | Semantic layout & connection helpers: `anchor`, `placeNextTo`, `rowLayout`, `gridLayout`, `connect`, `wirePins`, `pinLabel`, `labelFor`, `zoneAround` |
 | `@ai-rustic/isometric-kit/catalog` | Unified searchable manifest across all packs (`getCatalog`, `searchCatalog`, `getAssetInfo`, `resolveAsset`, `importPathFor`) |
 | `@ai-rustic/isometric-kit/declarative` | Declarative JSON scene renderer & schema (`SCENE_SCHEMA`, `buildDeclarativeScene`, `renderDeclarativeSVG`) |
 | `@ai-rustic/isometric-kit/general` | General vendor-neutral assets only (servers, networking, data, clients, characters, security, zones, annotations; no cloud provider packs loaded) |
@@ -162,9 +162,9 @@ Instead of importing the full package (all 425 AWS services, 188 Azure services,
 | `@ai-rustic/isometric-kit/gcp` | All 19 Google Cloud service groups |
 | `@ai-rustic/isometric-kit/gcp/groups` | `GCP_GROUPS` list and `gcpGroup` lookup |
 | `@ai-rustic/isometric-kit/gcp/<group>` | Single Google Cloud service group (e.g., `compute`, `serverless`, `data-analytics`, …) |
-| `@ai-rustic/isometric-kit/embedded` | All 7 Embedded component groups and `pinAt` |
+| `@ai-rustic/isometric-kit/embedded` | All 8 Embedded component groups, `pinAt`, and `breadboardHole` |
 | `@ai-rustic/isometric-kit/embedded/groups` | `EMBEDDED_GROUPS` list and `embeddedGroup` lookup |
-| `@ai-rustic/isometric-kit/embedded/<group>` | Single Embedded group (e.g., `boards`, `sensors`, `displays-controls`, …) |
+| `@ai-rustic/isometric-kit/embedded/<group>` | Single Embedded group (e.g., `boards`, `sensors`, `displays-controls`, `interfaces`, …) |
 | `@ai-rustic/isometric-kit/scenes` | Step scene player (`mountStepScene`, `stepSVG`, `secureMessage`, `secureMessageEn`) |
 
 Example importing only the core engine and the AWS Compute group:

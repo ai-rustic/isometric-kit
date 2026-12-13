@@ -20,7 +20,7 @@ test("CLI search, inspect, schema, and catalog return valid structured JSON", ()
   assert.equal(schema.title, "IsometricKitScene");
 
   const embeddedList = JSON.parse(run(["catalog", "--pack", "embedded", "--json"]));
-  assert.equal(embeddedList.length, 48);
+  assert.equal(embeddedList.length, 66);
 });
 
 test("CLI validate and render work over stdin JSON", () => {

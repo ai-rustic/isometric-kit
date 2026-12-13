@@ -3,7 +3,7 @@
 > Active · Updated 2026-12-11 · COMP-965
 
 ## Purpose
-This flow gives every common electronic part an isometric illustration whose pins can be connected. It serves system illustrations such as *sensor → microcontroller → cloud*. For example, a wire can run from the `Echo` pin of the Ultrasonic Sensor to the `IO18` pin of the ESP32. The pack covers 48 components in 7 groups and shares one scene with the AWS, Azure and Google Cloud packs.
+This flow gives every common electronic part an isometric illustration whose pins can be connected. It serves system illustrations such as *sensor → microcontroller → cloud*. For example, a wire can run from the `Echo` pin of the Ultrasonic Sensor to the `IO18` pin of the ESP32. The pack covers 66 components in 8 groups and shares one scene with the AWS, Azure and Google Cloud packs.
 
 ## Diagram
 ```mermaid
@@ -31,14 +31,15 @@ flowchart TD
 ## Groups and component counts
 | Group | Components |
 |---|---:|
-| 1. Boards & Microcontrollers | 8 |
-| 2. Sensors | 8 |
-| 3. Actuators | 6 |
-| 4. Displays & Controls | 8 |
-| 5. Connectivity | 6 |
-| 6. Power | 6 |
-| 7. Basic Components | 6 |
-| **Total** | **48** |
+| 1. Boards & Microcontrollers | 9 |
+| 2. Sensors | 11 |
+| 3. Actuators | 9 |
+| 4. Displays & Controls | 10 |
+| 5. Connectivity | 8 |
+| 6. Power | 8 |
+| 7. Basic Components | 7 |
+| 8. Interfaces & Modules | 4 |
+| **Total** | **66** |
 
 Groups reuse existing group colors; this pack adds no new color.
 

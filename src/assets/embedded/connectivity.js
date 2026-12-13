@@ -46,6 +46,13 @@ const BUS = standing({
   x: [-19, 19], y: -9.6, step: 5.4, w: 45, d: 33, kinds: RAILS,
   ids: [["R", "RE", "DE", "D"], ["VCC", "B", "A", "GND"]],
 });
+// W5500 SPI Ethernet module with RJ45 jack.
+const ETHERNET = legRow(["3V3", "GND", "MOSI", "MISO", "SCK", "SCS", "RST", "INT"], -14.7, 17, 4.2);
+// MCP2515 SPI CAN bus controller + TJA1050 transceiver with screw terminal for CANH/CANL.
+const CAN_BUS = contacts([
+  row({ ids: ["INT", "SCK", "SI", "SO", "CS", "GND", "VCC"], from: [-15, 13, 0], step: [5, 0, 0], kinds: RAILS, look: "round", size: 1.05 }),
+  row({ ids: ["CANH", "CANL"], from: [18.8, -2.9, 21], step: [0, 5.8, 0], kind: "signal", look: "round", size: 1.3 }),
+]);
 
 /* ---------- props ---------- */
 
@@ -133,6 +140,41 @@ function busProp(ctx, c) {
   return out + parts.map(([i, j], k) => { const u = cord(ctx, p.slice(i, j + 1), "yellow-top", 2), v = cord(ctx, q.slice(i, j + 1), "green-right", 2); return k % 2 ? u + v : v + u; }).join("");
 }
 
+function ethernetProp(ctx, c) {
+  // A blue board carrying a tall metallic RJ45 network socket with link LEDs and the W5500 controller chip.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  let out = pinRow(ctx, c, ETHERNET, { top: low });
+  out += pcb(ctx, { x: x - 22, y: y - 22, z: low, w: 44, d: 42, material: "blue" });
+  // Tall metallic RJ45 magjack housing along the back half of the board.
+  out += roundedBox(ctx, { x: x - 12, y: y - 20, z: top, w: 24, d: 22, h: 17, r: 1, material: "metal" });
+  // Recessed Ethernet port opening with gold pins and green/yellow link LEDs on its front face.
+  const port =
+    box2(ctx, 5, 4, 14, 10, "charcoal-top", { rx: 0.8, sw: 0.9 }) +
+    box2(ctx, 8.5, 2.2, 7, 2.6, "charcoal-top", { rx: 0.4, sw: 0.7 }) +
+    line2(ctx, "M7 11.5V13.8M9 11.5V13.8M11 11.5V13.8M13 11.5V13.8M15 11.5V13.8M17 11.5V13.8", "yellow-top", 0.8) +
+    box2(ctx, 2, 1.8, 3, 2.2, "green-top", { rx: 0.4, sw: 0.6 }) +
+    box2(ctx, 19, 1.8, 3, 2.2, "yellow-top", { rx: 0.4, sw: 0.6 });
+  out += onFace(ctx, "left", x - 12, y + 2, top + 17, port);
+  // W5500 controller chip and crystal in front of the jack.
+  out += ic(ctx, { x: x - 11, y: y + 6, z: top, w: 10, d: 8, h: 1.8, n: 4 });
+  return out + roundedBox(ctx, { x: x + 4, y: y + 7, z: top, w: 9, d: 4.5, h: 2.2, r: 2, material: "metal" });
+}
+
+function canBusProp(ctx, c) {
+  // A blue board with controller and transceiver chips beside a two-way screw terminal for automotive and industrial CAN bus.
+  const { x, y, z } = c, low = z + 11, top = low + 2.4;
+  const frontRow = contacts([row({ ids: ["INT", "SCK", "SI", "SO", "CS", "GND", "VCC"], from: [-15, 13, 0], step: [5, 0, 0], kinds: RAILS, look: "round", size: 1.05 })]);
+  let out = pinRow(ctx, c, frontRow, { top: low }).replace(/<g data-pin="[^"]+">.*?<\/g>/g, "") + CAN_BUS.draw(ctx, c, 0);
+  out += pcb(ctx, { x: x - 24, y: y - 15, z: low, w: 48, d: 30, material: "blue" });
+  out += onFace(ctx, "top", x, y, top, dot(ctx, -20.5, -11.5, 1.5, "paperwhite-top", 0.7) + dot(ctx, -20.5, 11.5, 1.5, "paperwhite-top", 0.7) + dot(ctx, -18, 2, 1.1, "red-top"));
+  // MCP2515 SPI controller IC, 8 MHz crystal, and TJA1050 transceiver IC.
+  out += ic(ctx, { x: x - 15, y: y - 10, z: top, w: 15, d: 8, h: 2.2, n: 6, axis: "x" });
+  out += roundedBox(ctx, { x: x - 12, y: y + 1, z: top, w: 9, d: 4.2, h: 2.2, r: 2, material: "metal" });
+  out += ic(ctx, { x: x + 3, y: y - 6, z: top, w: 8, d: 8, h: 2, n: 4 });
+  // Two-way blue screw terminal on the right edge for CANH and CANL.
+  return out + terminal(ctx, { x: x + 15, y: y - 5.8, z: top, n: 2, pitch: 5.8, depth: 7.6, h: 7.6, face: "right", material: "aws-iot" }) + CAN_BUS.draw(ctx, c, 1);
+}
+
 /* ---------- components ---------- */
 
 export const embeddedWifiBluetoothModule = component({
@@ -165,8 +207,18 @@ export const embeddedRs485CanTransceiver = component({
   keywords: ["rs-485", "rs485", "max485", "can bus", "sn65hvd230", "tja1050", "modbus"],
   pins: BUS.pins, prop: busProp, propH: 24,
 });
+export const embeddedEthernetModule = component({
+  id: "ethernet-module", name: "Ethernet Module", desc: "Wired TCP/IP network interface over SPI", part: "WIZnet W5500 Ethernet module",
+  keywords: ["w5500", "enc28j60", "ethernet", "rj45", "lan", "spi", "tcp", "industrial"],
+  pins: ETHERNET.pins, prop: ethernetProp, propH: 34,
+});
+export const embeddedCanBusModule = component({
+  id: "can-bus-module", name: "CAN Bus Module", desc: "SPI controller and transceiver for CAN networks", part: "Microchip MCP2515 + TJA1050 module",
+  keywords: ["mcp2515", "tja1050", "can", "canbus", "automotive", "obd2", "spi", "industrial"],
+  pins: CAN_BUS.pins, prop: canBusProp, propH: 23,
+});
 
 /** The Connectivity components, in catalog order. */
 export const EMBEDDED_CONNECTIVITY_COMPONENTS = Object.freeze([
-  embeddedWifiBluetoothModule, embeddedLoraModule, embeddedCellular4gModule, embeddedGpsModule, embeddedRfidReader, embeddedRs485CanTransceiver,
+  embeddedWifiBluetoothModule, embeddedLoraModule, embeddedCellular4gModule, embeddedGpsModule, embeddedRfidReader, embeddedRs485CanTransceiver, embeddedEthernetModule, embeddedCanBusModule,
 ]);
