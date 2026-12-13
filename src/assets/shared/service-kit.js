@@ -30,6 +30,7 @@ export const SPAN = 56;
  * @typedef {object} ServiceItemOptions
  * @property {number} [x] world position of the back corner
  * @property {number} [y] world position of the back corner
+ * @property {number} [z] world elevation above the ground plane (default 0)
  * @property {string} [id] item id
  * @property {string} [attrs] extra attributes on the item group
  * @property {number[]} [steps] step numbers where the item is visible
@@ -42,8 +43,11 @@ export const SPAN = 56;
  * @property {string} kind
  * @property {string | undefined} id
  * @property {string} attrs
+ * @property {number[]} [steps]
+ * @property {Record<number, number[]>} [track]
+ * @property {boolean} [bob]
  * @property {{ x: number, y: number, z: number, w: number, d: number, h: number }} box
- * @property {(ctx: any) => string} shadow
+ * @property {((ctx: any) => string) | undefined} shadow
  * @property {(ctx: any) => string} render
  * @property {readonly import("./pins.js").Pin[]} [pins] hardware packs: connection points, see `pinAt`
  */
@@ -99,16 +103,19 @@ export function serviceKit({ provider, label, groupOf, sources = false, noun = "
    * @param {readonly import("./pins.js").Pin[]} [o.pins] connection points (hardware packs)
    */
   function item(o) {
-    const x = o.x ?? 0, y = o.y ?? 0, s = SPAN;
+    const x = o.x ?? 0, y = o.y ?? 0, z = o.z ?? 0, s = SPAN;
     const g = groupOf(o.group);
-    const c = { x: x + s / 2, y: y + s / 2, z: 0 };
+    const c = { x: x + s / 2, y: y + s / 2, z };
     const data = `data-${provider}-group="${esc(g.key)}"${o.serviceId ? ` data-${provider}-${noun}="${esc(o.serviceId)}"` : ""}`;
     return {
       kind: `${provider}-${noun}`,
       id: o.id,
       attrs: [data, o.attrs].filter(Boolean).join(" "),
-      box: { x, y, z: 0, w: s, d: s, h: o.propH ?? 30 },
-      shadow: (ctx) => groundShadow(ctx, { x: x + 6, y: y + 6, w: s - 12, d: s - 12, r: 6, grow: 5 }),
+      ...(o.steps !== undefined ? { steps: o.steps } : {}),
+      ...(o.track !== undefined ? { track: o.track } : {}),
+      ...(o.bob !== undefined ? { bob: o.bob } : {}),
+      box: { x, y, z, w: s, d: s, h: o.propH ?? 30 },
+      shadow: z > 0 ? undefined : (ctx) => groundShadow(ctx, { x: x + 6, y: y + 6, w: s - 12, d: s - 12, r: 6, grow: 5 }),
       render: (ctx) => o.prop(ctx, c),
       ...(hardware ? { pins: o.pins } : {}),
     };

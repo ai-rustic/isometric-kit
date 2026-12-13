@@ -40,8 +40,26 @@
           <span class="theme-btn__icon" id="theme-icon" aria-hidden="true"></span>
           <span id="theme-label">Light</span>
         </button>
+        <button
+          type="button"
+          class="icon-btn mobile-nav-btn"
+          id="mobile-nav-trigger"
+          popovertarget="mobile-nav-popover"
+          aria-label="Open navigation menu"
+          aria-expanded="false"
+          aria-controls="mobile-nav-popover"
+        >
+          <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.2h11M2.5 8h11M2.5 11.8h11"/></svg>
+        </button>
       </div>
     </div>
+
+    <nav id="mobile-nav-popover" popover="auto" class="mobile-nav-pop" aria-label="Mobile navigation">
+      <a href="#catalog">Assets</a>
+      <a href="#materials">Materials</a>
+      <a href="#scenes">Scenes</a>
+      <a href="#skills">AI skills</a>
+    </nav>
   </header>
 
   <main id="top">
@@ -270,9 +288,13 @@
             <h2 class="section-title" id="scenes-title">Interactive Step Scenes</h2>
             <p class="section-sub">Compose assets into keyboard-navigable walkthroughs with pure CSS motion and automatic <code>prefers-reduced-motion</code> support.</p>
           </div>
+          <div class="seg" id="scene-mode-tabs" role="tablist" aria-label="Choose scene demo">
+            <button type="button" role="tab" data-scene-mode="event-driven" aria-selected="true">Event-Driven Split</button>
+            <button type="button" role="tab" data-scene-mode="step-player" aria-selected="false">Step Player (<code>mountStepScene</code>)</button>
+          </div>
         </div>
 
-        <div class="scene-grid">
+        <div class="scene-grid" id="scene-grid-event">
           <div class="curtain-stage" id="scene-curtain-stage" data-active-step="all" style="--split: 50%;">
             <div class="curtain-stage__layer curtain-stage__layer--light" data-iso-theme="light" id="scene-diorama-light"></div>
             <div class="curtain-stage__layer curtain-stage__layer--dark" data-iso-theme="dark" id="scene-diorama-dark" aria-hidden="true"></div>
@@ -333,6 +355,24 @@
             </div>
             <p class="scene-panel__note">
               Drag the divider or step through the flow above to inspect synchronized <code>--iso-*</code> light and dark tokens live.
+            </p>
+          </aside>
+        </div>
+
+        <div class="scene-grid scene-grid--player" id="scene-grid-player" hidden>
+          <div class="scene-player-host" id="scene-player-host"></div>
+          <aside class="scene-panel">
+            <h3 id="scene-player-title">Built-in Step Player</h3>
+            <p id="scene-player-sub"></p>
+            <div class="codebox">
+              <div class="codebox__head">
+                <code>ESM · @ai-rustic/isometric-kit/scenes</code>
+                <button type="button" class="chip-btn" id="scene-player-copy-code">Copy JS</button>
+              </div>
+              <pre><code id="scene-player-code-block"></code></pre>
+            </div>
+            <p class="scene-panel__note">
+              Rendered live via <code>mountStepScene(el, secureMessageEn)</code>. Focus the stage and use <code>←</code> / <code>→</code> / <code>Home</code> / <code>End</code> keys.
             </p>
           </aside>
         </div>
@@ -540,8 +580,14 @@
         <section class="drawer__section">
           <div class="codebox">
             <div class="codebox__head">
-              <code>JavaScript · ESM</code>
-              <button type="button" class="chip-btn" id="inspector-copy-js">Copy JS</button>
+              <code id="inspector-js-label">JavaScript · ESM</code>
+              <div class="drawer__code-actions">
+                <div class="seg seg--mono" id="inspector-import-style" role="group" aria-label="Import style">
+                  <button type="button" data-import-style="subpath" aria-pressed="true" title="Tree-shakeable subpath import">Subpath</button>
+                  <button type="button" data-import-style="root" title="Single root barrel import">Full</button>
+                </div>
+                <button type="button" class="chip-btn" id="inspector-copy-js">Copy JS</button>
+              </div>
             </div>
             <pre><code id="inspector-js-code"></code></pre>
           </div>

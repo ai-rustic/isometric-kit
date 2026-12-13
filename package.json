@@ -38,6 +38,9 @@
   "sideEffects": false,
   "main": "./src/index.js",
   "types": "./dist/types/index.d.ts",
+  "bin": {
+    "isometric-kit": "./bin/isometric-kit.mjs"
+  },
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
@@ -395,19 +398,36 @@
       "types": "./dist/types/scenes/index.d.ts",
       "default": "./src/scenes/index.js"
     },
+    "./layout": {
+      "types": "./dist/types/layout/index.d.ts",
+      "default": "./src/layout/index.js"
+    },
+    "./catalog": {
+      "types": "./dist/types/catalog/index.d.ts",
+      "default": "./src/catalog/index.js"
+    },
+    "./declarative": {
+      "types": "./dist/types/declarative/index.d.ts",
+      "default": "./src/declarative/index.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "src",
+    "bin",
     "dist/types",
+    "dist/catalog.json",
+    "AGENTS.md",
+    "llms.txt",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"
   ],
   "scripts": {
     "build:types": "node scripts/build-types.mjs",
-    "prepack": "npm run build:types",
+    "build:catalog": "node scripts/build-catalog.mjs",
+    "prepack": "npm run build:types && npm run build:catalog",
     "test": "node --test \"test/*.test.js\"",
-    "prepublishOnly": "npm run build:types && npm test",
+    "prepublishOnly": "npm run build:types && npm run build:catalog && npm test",
     "export:svg": "node scripts/export-svg.mjs",
     "preview": "node scripts/serve.mjs",
     "check:browser": "node scripts/check-browser.mjs"

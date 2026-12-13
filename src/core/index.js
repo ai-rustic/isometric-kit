@@ -4,3 +4,4 @@ export { createContext, esc, polyPath, openPath } from "./context.js";
 export { roundedBox, cylinder, polyhedron, boxFaces, sphere, sphereRadius, groundShadow, onFace, normalOf, shadeFor } from "./shapes.js";
 export { sortByDepth, compareBoxes, screenBounds } from "./depth.js";
 export * from "./scene.js";
+export { validateScene } from "./validate.js";

@@ -10,6 +10,10 @@ import { roundedBox, cylinder, polyhedron, onFace, groundShadow } from "../core/
  * @param {string} [o.emblem] emblem colour token
  * @param {string} [o.sign] text on the entablature
  * @param {string} [o.id]
+ * @param {string} [o.attrs]
+ * @param {number[]} [o.steps]
+ * @param {Record<number, number[]>} [o.track]
+ * @param {boolean} [o.bob]
  */
 export function bank(o = {}) {
   const x = o.x ?? 0, y = o.y ?? 0;
@@ -23,6 +27,9 @@ export function bank(o = {}) {
     kind: "bank",
     id: o.id,
     attrs: o.attrs,
+    steps: o.steps,
+    track: o.track,
+    bob: o.bob,
     box: { x, y, z: 0, w, d, h: H },
     shadow: (ctx) => groundShadow(ctx, { x, y, w, d, r: 4, grow: 7 }),
     render(ctx) {

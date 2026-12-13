@@ -34,13 +34,16 @@ Unlike generic flat icon packs or static PNG clip-art libraries, `@ai-rustic/iso
 - **Zero runtime dependencies & no build step**: all assets render live in the browser by importing directly from `./src/index.js`.
 - **Extensible multi-pack architecture**: AWS is only the first domain pack; the user plans to add many more asset packs/collections over time. Navigation, search, filtering, and registry code must treat every asset family as a generic **Collection/Pack** (with optional sub-groups and metadata) rather than hardcoding AWS into the top-level chrome.
 - **Current real catalog scope**:
-  - **Core (`CATALOG`)**: 14 assets (`server-rack`, `bank`, 4 `character` presets, `envelope`, `envelope-scrambled`, `packet`, `padlock-locked`, `padlock-open`, `label-pill`, `label-pill-tones`, `dashed-arrow`)
-  - **AWS (`AWS_CATALOG`)**: dynamically loaded from `src/assets/aws/index.js` (currently 69 services across Compute, Containers, Storage, and Databases out of 30 defined `AWS_GROUPS` color materials)
-  - **Embedded (`EMBEDDED_CATALOG`)**: 48 electronic components in 7 groups, each with a real reference part and its key pins; the first pack outside the cloud domain
-  - **Line Icons (`ICONS`)**: 14 stroke/fill 16×16 glyphs for pill labels
-  - **Materials & Tokens**: 15 core `MATERIALS` + 30 `GROUP_MATERIALS` (each deriving `top`, `left`, `right` shades in both light and dark themes)
-  - **Step Scenes**: 1 interactive multi-step scene (`secureMessage` via `mountStepScene`), extensible to future scenes
-- **Unpublished status**: package is currently `0.1.0` (`private: true`, not yet published to npm); do not fabricate npm install claims, star counts, or user testimonials.
+  - **General (`CATALOG` / `GENERAL_CATALOG`)**: 38 vendor-neutral assets across Compute & Infra, Networking, Data & Ops, Clients, Characters, Messages & Security, and Zones & Annotations (including jumper wires)
+  - **AWS (`AWS_CATALOG`)**: 425 services across all 30 color-coded `AWS_GROUPS`
+  - **Azure (`AZURE_CATALOG`)**: 188 services across 19 `AZURE_GROUPS` (reusing equivalent AWS drawings where appropriate)
+  - **Google Cloud (`GCP_CATALOG`)**: 225 services across 19 `GCP_GROUPS` (reusing equivalent AWS/Azure drawings where appropriate)
+  - **Embedded (`EMBEDDED_CATALOG`)**: 48 electronic components in 7 groups, each with a real reference part and its key pins
+  - **Line Icons (`ICONS`)**: 22 stroke/fill 16×16 glyphs for pill labels
+  - **Materials & Tokens**: 15 core `MATERIALS` + 30 AWS `GROUP_MATERIALS` + extra Azure/GCP group materials (each deriving `top`, `left`, `right` shades in both light and dark themes)
+  - **Step Scenes**: Interactive multi-step scene player (`mountStepScene` with configurable `labels`, `secureMessage`, and English `secureMessageEn`)
+  - **Layout, Validation & Agent Tooling**: Semantic layout helpers (`@ai-rustic/isometric-kit/layout`), fast browser-free `validateScene()`, unified searchable `@ai-rustic/isometric-kit/catalog` (`dist/catalog.json`), declarative JSON renderer (`@ai-rustic/isometric-kit/declarative`), and `isometric-kit` CLI
+- **Release status**: package is currently `0.1.0` with public npm metadata (`publishConfig.access: "public"`); do not fabricate npm download counts, star counts, or user testimonials.
 
 ## Brand Commitments
 
