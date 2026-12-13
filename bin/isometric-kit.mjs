@@ -10,12 +10,14 @@
  *   isometric-kit validate <scene.json|-> [--json]
  *   isometric-kit schema
  *   isometric-kit catalog [--pack <p>] [--json]
+ *   isometric-kit mcp
  */
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { getAssetInfo, getCatalog, searchCatalog } from "../src/catalog/index.js";
 import { buildDeclarativeScene, SCENE_SCHEMA } from "../src/declarative/index.js";
+import { startMcpServer } from "../src/mcp/index.js";
 
 const argv = process.argv.slice(2);
 const cmd = argv[0];
@@ -68,6 +70,7 @@ Commands:
                      Flags: --json
   schema             Print the JSON Schema for declarative scenes
   catalog            List catalog summary or full entries (--pack <p> --json)
+  mcp                Start the stdio MCP (Model Context Protocol) server for AI clients
 `);
 }
 
@@ -185,6 +188,8 @@ try {
       console.log(`Total assets: ${all.length}`);
       for (const [k, v] of Object.entries(counts)) console.log(`  ${k.padEnd(12)} ${v}`);
     }
+  } else if (cmd === "mcp") {
+    await startMcpServer();
   } else {
     throw new Error(`Unknown command "${cmd}". Run "isometric-kit --help" for usage.`);
   }

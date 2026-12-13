@@ -49,6 +49,7 @@ Print the JSON Schema with `npx isometric-kit schema`, then render and validate 
 ```bash
 npx isometric-kit render diagram.json -o diagram.svg --theme light --validate
 npx isometric-kit validate diagram.json --json
+npx isometric-kit mcp   # zero-dependency stdio MCP server (search_assets, inspect_asset, validate_scene, render_scene)
 ```
 
 ### Option B — Tree-shakeable JS + Semantic Layout Helpers
