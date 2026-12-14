@@ -82,7 +82,7 @@ const svg = toSVG(items, { theme: "light", grid: true, background: true, idPrefi
 
 1. **Under-board pins & electrical sanity**: Embedded pins with `under: true` sit beneath their board. Use `wirePins()` (auto-selects `layer: "ground"` and standard red/charcoal/blue cable colors) or explicitly pass `layer: "ground"` to `wire()`. Pass `{ checkElectrical: true }` to `validateScene()` to catch direct power-to-ground shorts. Use `wire({ via: [[x, y, z], ...] })` for clean multi-segment wire routing and `breadboardHole(bb, "E12")` to plug into breadboards.
 2. **Step scenes (`steps`, `track`, `bob`)**: Supported on all General, AWS, Azure, GCP, and Embedded items. Pass `idPrefix` explicitly when generating deterministic SVGs for tests/snapshots.
-3. **Missing an asset?** Install the companion drawing skills from `ai-rustic/isometric-skills` (`npx skills add ai-rustic/isometric-skills --skill "*"`).
+3. **Missing an asset?** Install the companion drawing skills from `ai-rustic/isometric-skill` (`npx skills add ai-rustic/isometric-skill --skill "*"`).
 
 ## 5. Repository Contributor Verification
 

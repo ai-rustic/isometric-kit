@@ -14,11 +14,11 @@ npm install @ai-rustic/isometric-kit
 
 Give Claude Code, Cursor, Codex, Antigravity, Windsurf, or Claude Desktop structured access to all 960+ assets, pin maps, layout validation, and declarative SVG rendering:
 
-- **Agent Skills + Plugin (recommended for coding agents)**: install [`ai-rustic/isometric-skills`](https://github.com/ai-rustic/isometric-skills) to add the `isometric-diagram` workflow skill (plus custom-asset drawing and browser verification) and auto-register the MCP server in Claude Code:
+- **Agent Skills + Plugin (recommended for coding agents)**: install [`ai-rustic/isometric-skill`](https://github.com/ai-rustic/isometric-skill) to add the `isometric-diagram` workflow skill (plus custom-asset drawing and browser verification) and auto-register the MCP server in Claude Code:
 
   ```bash
   # Universal (Claude Code, Codex, Cursor, Copilot, Antigravity, Gemini CLI, OpenCode)
-  npx skills add ai-rustic/isometric-skills --skill "*"
+  npx skills add ai-rustic/isometric-skill --skill "*"
   ```
 
 - **MCP Server (Claude Desktop, Cursor, Claude Code, VS Code, Antigravity)**: zero-dependency stdio MCP server exposing `search_assets`, `inspect_asset`, `list_packs`, `get_scene_schema`, `validate_scene`, and `render_scene`:
@@ -241,17 +241,17 @@ npm run check:browser  # run headless Chrome verification; screenshots saved to 
 
 ## Missing an asset?
 
-The [isometric-skills](https://github.com/ai-rustic/isometric-skills) repository teaches an AI coding agent to draw new isometric objects in the same style and to check them in a browser. In Claude Code, run these commands one at a time:
+The [isometric-skill](https://github.com/ai-rustic/isometric-skill) repository teaches an AI coding agent to draw new isometric objects in the same style and to check them in a browser. In Claude Code, run these commands one at a time:
 
 ```text
-/plugin marketplace add ai-rustic/isometric-skills
-/plugin install isometric-skills@isometric-skills
+/plugin marketplace add ai-rustic/isometric-skill
+/plugin install isometric-skill@isometric-skill
 ```
 
 For Codex, Cursor, GitHub Copilot, Antigravity, OpenCode and other agents, run this in your project folder and pick your agent (needs Node 22.20 or later):
 
 ```bash
-npx skills add ai-rustic/isometric-skills --skill "*"
+npx skills add ai-rustic/isometric-skill --skill "*"
 ```
 
 ## Coordinate convention

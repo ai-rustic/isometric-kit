@@ -664,7 +664,7 @@ function initScenes() {
 
 /* ---------- AI Agent Skills ---------- */
 
-const SKILLS_REPO = "ai-rustic/isometric-skills";
+const SKILLS_REPO = "ai-rustic/isometric-skill";
 const SKILLS_MANUAL_URL = `https://github.com/${SKILLS_REPO}#by-hand-claude-code-or-any-agent-that-reads-agent-skills`;
 const SKILLS_STORAGE_KEY = "iso-kit-skill-agent";
 
@@ -687,7 +687,7 @@ const SKILL_METHODS = [
     id: "claude-code",
     label: "Claude Code",
     kind: "steps",
-    commands: [`/plugin marketplace add ${SKILLS_REPO}`, "/plugin install isometric-skills@isometric-skills"],
+    commands: [`/plugin marketplace add ${SKILLS_REPO}`, "/plugin install isometric-skill@isometric-skill"],
     hintHtml: "Run inside Claude Code, one command at a time. No Node required.",
   },
 ];
