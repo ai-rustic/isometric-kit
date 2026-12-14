@@ -1,9 +1,9 @@
 # Missing asset to AI agent skills
 
-> Active · Updated 2026-12-11 · COMP-968
+> Active · Updated 2026-12-14 · COMP-971
 
 ## Purpose
-This flow helps a visitor who cannot find an asset in the library. The showcase page leads them to the public isometric-skills repository, which teaches an AI agent to draw new assets in the same style. For example, a visitor searches for "vault", finds nothing, and asks their agent to draw one.
+This flow helps a visitor who cannot find an asset in the library. The showcase page leads them to the public isometric-skill repository, which teaches an AI agent to draw new assets in the same style. For example, a visitor searches for "vault", finds nothing, and asks their agent to draw one.
 
 ## Diagram
 ```mermaid
@@ -37,3 +37,4 @@ flowchart TD
 | Date | Issue | Change |
 |---|---|---|
 | 12/11 | COMP-968 | First version, with install commands for several agents |
+| 12/14 | COMP-971 | Repository renamed to isometric-skill; links and install commands updated |

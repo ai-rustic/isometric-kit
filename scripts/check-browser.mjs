@@ -332,8 +332,8 @@ try {
   check(!(await page.locator("#inspector-pins-wrap").isVisible()), "showcase: cloud services show no pin section");
 
   // 8. The AI agent skills section: ways in, links, copy buttons, and layout at three widths in both themes.
-  const REPO = "https://github.com/ai-rustic/isometric-skills";
-  const INSTALL = ["/plugin marketplace add ai-rustic/isometric-skills", "/plugin install isometric-skills@isometric-skills"];
+  const REPO = "https://github.com/ai-rustic/isometric-skill";
+  const INSTALL = ["/plugin marketplace add ai-rustic/isometric-skill", "/plugin install isometric-skill@isometric-skill"];
   const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
   const skillsInView = () => page.waitForFunction(() => {
     const top = document.querySelector("#skills")?.getBoundingClientRect().top;
@@ -364,7 +364,7 @@ try {
     check((await page.locator('a[href*="ai-rustic/isometric-kit"]').count()) === 0, "skills: no link to the private isometric-kit repository");
 
     // Default tab is universal `npx skills`; switching to Claude Code via keyboard ArrowRight reveals the 2 numbered plugin steps.
-    const ADD = 'npx skills add ai-rustic/isometric-skills --skill "*"';
+    const ADD = 'npx skills add ai-rustic/isometric-skill --skill "*"';
     const PROMPT = "Draw an isometric laptop, a floating cloud, and a three-tier database. Give me light and dark SVGs.";
     const picker = page.getByRole("tablist", { name: "Choose install method" });
     check((await picker.getByRole("tab").allTextContents()).join() === "npx skills,Claude Code", "skills: the visitor can choose between npx skills and Claude Code");

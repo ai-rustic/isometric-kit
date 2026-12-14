@@ -31,4 +31,4 @@
 - [README.md](https://github.com/ai-rustic/isometric-kit/blob/main/README.md): Installation, usage examples, subpath table, and CLI reference
 - [docs/flows/README.md](https://github.com/ai-rustic/isometric-kit/blob/main/docs/flows/README.md): Architecture flows and limitations
 - Static JSON catalog: `@ai-rustic/isometric-kit/catalog.json` (`dist/catalog.json`)
-- Companion drawing skills: https://github.com/ai-rustic/isometric-skills
+- Companion drawing skills: https://github.com/ai-rustic/isometric-skill
